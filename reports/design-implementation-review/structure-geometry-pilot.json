@@ -1,0 +1,4028 @@
+{
+  "scope": "同尺寸桌面外壳试算，10组人工语义映射；不是52个状态的自动树匹配结论。",
+  "approvedRevision": "40f93b9c-4e4b-49d7-8615-46762c30e2c6",
+  "capturedAt": "2026-11-12T16:39:41.605Z",
+  "method": "DOM语义树+CSS包围盒/矩形裁剪面积；未扣除遮挡、圆角、透明与阴影，不代表真实绘制像素面积。",
+  "limitations": [
+    "两侧目录、成员和评论数据不相同，只对可比壳层给出几何数值。",
+    "没有自动将DOM树差异判为缺陷，也没有匹配卡片/结束页等全部状态。",
+    "未采集跨源iframe内部业务结构；iframe内容按独立坐标系另行评估。"
+  ],
+  "snapshots": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "dpr": 1
+      },
+      "components": [
+        {
+          "id": "navigation",
+          "name": "左侧导航",
+          "selector": ".sidebar",
+          "note": "目录数量/搜索不同，树差异需按功能判断",
+          "tag": "aside",
+          "role": "complementary",
+          "geometry": {
+            "x": 0,
+            "y": 0,
+            "width": 192,
+            "height": 900,
+            "boundingBoxArea": 172800,
+            "clippedBoxArea": 172800,
+            "viewportFraction": 0.15,
+            "physicalBoundingBoxArea": 172800
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "20px 14px",
+            "gap": "normal",
+            "background": "rgb(251, 252, 250)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "aside",
+              "role": "complementary",
+              "geometry": {
+                "x": 0,
+                "y": 0,
+                "width": 192,
+                "height": 900,
+                "boundingBoxArea": 172800,
+                "clippedBoxArea": 172800,
+                "viewportFraction": 0.15,
+                "physicalBoundingBoxArea": 172800
+              },
+              "children": [
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 20,
+                    "width": 163,
+                    "height": 40,
+                    "boundingBoxArea": 6520,
+                    "clippedBoxArea": 6520,
+                    "viewportFraction": 0.005659722222222222,
+                    "physicalBoundingBoxArea": 6520
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 113.046875,
+                    "width": 163,
+                    "height": 41,
+                    "boundingBoxArea": 6683,
+                    "clippedBoxArea": 6683,
+                    "viewportFraction": 0.0058012152777777775,
+                    "physicalBoundingBoxArea": 6683
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 157.046875,
+                    "width": 163,
+                    "height": 41,
+                    "boundingBoxArea": 6683,
+                    "clippedBoxArea": 6683,
+                    "viewportFraction": 0.0058012152777777775,
+                    "physicalBoundingBoxArea": 6683
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 201.046875,
+                    "width": 163,
+                    "height": 41,
+                    "boundingBoxArea": 6683,
+                    "clippedBoxArea": 6683,
+                    "viewportFraction": 0.0058012152777777775,
+                    "physicalBoundingBoxArea": 6683
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 245.046875,
+                    "width": 163,
+                    "height": 41,
+                    "boundingBoxArea": 6683,
+                    "clippedBoxArea": 6683,
+                    "viewportFraction": 0.0058012152777777775,
+                    "physicalBoundingBoxArea": 6683
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 345.09375,
+                    "width": 163,
+                    "height": 41,
+                    "boundingBoxArea": 6683,
+                    "clippedBoxArea": 6683,
+                    "viewportFraction": 0.0058012152777777775,
+                    "physicalBoundingBoxArea": 6683
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 14,
+                    "y": 389.09375,
+                    "width": 163,
+                    "height": 41,
+                    "boundingBoxArea": 6683,
+                    "clippedBoxArea": 6683,
+                    "viewportFraction": 0.0058012152777777775,
+                    "physicalBoundingBoxArea": 6683
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "name": "预览按钮",
+          "selector": ".sidebar .preview-button",
+          "note": "版本文本不同，不按文本长度判缺陷",
+          "tag": "button",
+          "role": "button",
+          "geometry": {
+            "x": 14,
+            "y": 20,
+            "width": 163,
+            "height": 40,
+            "boundingBoxArea": 6520,
+            "clippedBoxArea": 6520,
+            "viewportFraction": 0.005659722222222222,
+            "physicalBoundingBoxArea": 6520
+          },
+          "style": {
+            "fontSize": "12px",
+            "lineHeight": "18.6px",
+            "padding": "8px 12px",
+            "gap": "7px",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "7px"
+          },
+          "semanticTree": [
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 14,
+                "y": 20,
+                "width": 163,
+                "height": 40,
+                "boundingBoxArea": 6520,
+                "clippedBoxArea": 6520,
+                "viewportFraction": 0.005659722222222222,
+                "physicalBoundingBoxArea": 6520
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "toolbar",
+          "name": "工具栏",
+          "selector": ".canvas-toolbar",
+          "note": "可直接比较壳层位置、尺寸",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 192,
+            "y": 0,
+            "width": 756,
+            "height": 88,
+            "boundingBoxArea": 66528,
+            "clippedBoxArea": 66528,
+            "viewportFraction": 0.05775,
+            "physicalBoundingBoxArea": 66528
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "12px 22px",
+            "gap": "10px",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h1",
+              "role": "heading",
+              "headingLevel": 1,
+              "geometry": {
+                "x": 214,
+                "y": 20.796875,
+                "width": 142.5,
+                "height": 26.34375,
+                "boundingBoxArea": 3753.984375,
+                "clippedBoxArea": 3753.984375,
+                "viewportFraction": 0.0032586669921875,
+                "physicalBoundingBoxArea": 3753.984375
+              },
+              "children": []
+            },
+            {
+              "tag": "select",
+              "role": "combobox",
+              "disabled": false,
+              "geometry": {
+                "x": 711,
+                "y": 38,
+                "width": 104,
+                "height": 34,
+                "boundingBoxArea": 3536,
+                "clippedBoxArea": 3536,
+                "viewportFraction": 0.0030694444444444445,
+                "physicalBoundingBoxArea": 3536
+              },
+              "children": []
+            },
+            {
+              "tag": "select",
+              "role": "combobox",
+              "disabled": false,
+              "geometry": {
+                "x": 827,
+                "y": 38,
+                "width": 99,
+                "height": 34,
+                "boundingBoxArea": 3366,
+                "clippedBoxArea": 3366,
+                "viewportFraction": 0.002921875,
+                "physicalBoundingBoxArea": 3366
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "title",
+          "name": "标题",
+          "selector": ".canvas-toolbar h1",
+          "note": "页面/状态文案不同，宽度与面积不作为一致性结论",
+          "tag": "h1",
+          "role": "heading",
+          "geometry": {
+            "x": 214,
+            "y": 20.796875,
+            "width": 142.5,
+            "height": 26.34375,
+            "boundingBoxArea": 3753.984375,
+            "clippedBoxArea": 3753.984375,
+            "viewportFraction": 0.0032586669921875,
+            "physicalBoundingBoxArea": 3753.984375
+          },
+          "style": {
+            "fontSize": "17px",
+            "lineHeight": "26.35px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h1",
+              "role": "heading",
+              "headingLevel": 1,
+              "geometry": {
+                "x": 214,
+                "y": 20.796875,
+                "width": 142.5,
+                "height": 26.34375,
+                "boundingBoxArea": 3753.984375,
+                "clippedBoxArea": 3753.984375,
+                "viewportFraction": 0.0032586669921875,
+                "physicalBoundingBoxArea": 3753.984375
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "feedback",
+          "name": "反馈栏",
+          "selector": ".discussion-panel",
+          "note": "可直接比较壳层位置、尺寸",
+          "tag": "aside",
+          "role": "complementary",
+          "geometry": {
+            "x": 948,
+            "y": 0,
+            "width": 332,
+            "height": 900,
+            "boundingBoxArea": 298800,
+            "clippedBoxArea": 298800,
+            "viewportFraction": 0.259375,
+            "physicalBoundingBoxArea": 298800
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "aside",
+              "role": "complementary",
+              "geometry": {
+                "x": 948,
+                "y": 0,
+                "width": 332,
+                "height": 900,
+                "boundingBoxArea": 298800,
+                "clippedBoxArea": 298800,
+                "viewportFraction": 0.259375,
+                "physicalBoundingBoxArea": 298800
+              },
+              "children": [
+                {
+                  "tag": "h2",
+                  "role": "heading",
+                  "headingLevel": 2,
+                  "geometry": {
+                    "x": 969,
+                    "y": 26.375,
+                    "width": 77.234375,
+                    "height": 23.25,
+                    "boundingBoxArea": 1795.69921875,
+                    "clippedBoxArea": 1795.69921875,
+                    "viewportFraction": 0.0015587666829427083,
+                    "physicalBoundingBoxArea": 1795.69921875
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1117,
+                    "y": 23,
+                    "width": 30,
+                    "height": 30,
+                    "boundingBoxArea": 900,
+                    "clippedBoxArea": 900,
+                    "viewportFraction": 0.00078125,
+                    "physicalBoundingBoxArea": 900
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1142,
+                    "y": 23,
+                    "width": 30,
+                    "height": 30,
+                    "boundingBoxArea": 900,
+                    "clippedBoxArea": 900,
+                    "viewportFraction": 0.00078125,
+                    "physicalBoundingBoxArea": 900
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1167,
+                    "y": 23,
+                    "width": 30,
+                    "height": 30,
+                    "boundingBoxArea": 900,
+                    "clippedBoxArea": 900,
+                    "viewportFraction": 0.00078125,
+                    "physicalBoundingBoxArea": 900
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1203,
+                    "y": 22,
+                    "width": 57,
+                    "height": 32,
+                    "boundingBoxArea": 1824,
+                    "clippedBoxArea": 1824,
+                    "viewportFraction": 0.0015833333333333333,
+                    "physicalBoundingBoxArea": 1824
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "div",
+                  "role": "tablist",
+                  "geometry": {
+                    "x": 949,
+                    "y": 70,
+                    "width": 331,
+                    "height": 46.046875,
+                    "boundingBoxArea": 15241.515625,
+                    "clippedBoxArea": 15241.515625,
+                    "viewportFraction": 0.013230482313368055,
+                    "physicalBoundingBoxArea": 15241.515625
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "role": "tab",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 963,
+                        "y": 70,
+                        "width": 55.375,
+                        "height": 33.046875,
+                        "boundingBoxArea": 1829.970703125,
+                        "clippedBoxArea": 1829.970703125,
+                        "viewportFraction": 0.0015885162353515626,
+                        "physicalBoundingBoxArea": 1829.970703125
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "button",
+                      "role": "tab",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 1021.375,
+                        "y": 70,
+                        "width": 40,
+                        "height": 33.046875,
+                        "boundingBoxArea": 1321.875,
+                        "clippedBoxArea": 1321.875,
+                        "viewportFraction": 0.0011474609375,
+                        "physicalBoundingBoxArea": 1321.875
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "button",
+                      "role": "tab",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 1064.375,
+                        "y": 70,
+                        "width": 62,
+                        "height": 33.046875,
+                        "boundingBoxArea": 2048.90625,
+                        "clippedBoxArea": 2048.90625,
+                        "viewportFraction": 0.001778564453125,
+                        "physicalBoundingBoxArea": 2048.90625
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "button",
+                      "role": "tab",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 1129.375,
+                        "y": 70,
+                        "width": 66.375,
+                        "height": 33.046875,
+                        "boundingBoxArea": 2193.486328125,
+                        "clippedBoxArea": 2193.486328125,
+                        "viewportFraction": 0.0019040679931640624,
+                        "physicalBoundingBoxArea": 2193.486328125
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "h3",
+                  "role": "heading",
+                  "headingLevel": 3,
+                  "geometry": {
+                    "x": 996,
+                    "y": 134.046875,
+                    "width": 268,
+                    "height": 18.59375,
+                    "boundingBoxArea": 4983.125,
+                    "clippedBoxArea": 4983.125,
+                    "viewportFraction": 0.004325629340277777,
+                    "physicalBoundingBoxArea": 4983.125
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 990,
+                    "y": 181.328125,
+                    "width": 74,
+                    "height": 29,
+                    "boundingBoxArea": 2146,
+                    "clippedBoxArea": 2146,
+                    "viewportFraction": 0.0018628472222222221,
+                    "physicalBoundingBoxArea": 2146
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 974,
+                    "y": 309.515625,
+                    "width": 34,
+                    "height": 28,
+                    "boundingBoxArea": 952,
+                    "clippedBoxArea": 952,
+                    "viewportFraction": 0.0008263888888888889,
+                    "physicalBoundingBoxArea": 952
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1008,
+                    "y": 309.515625,
+                    "width": 54,
+                    "height": 28,
+                    "boundingBoxArea": 1512,
+                    "clippedBoxArea": 1512,
+                    "viewportFraction": 0.0013125,
+                    "physicalBoundingBoxArea": 1512
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 974,
+                    "y": 470.890625,
+                    "width": 34,
+                    "height": 28,
+                    "boundingBoxArea": 952,
+                    "clippedBoxArea": 952,
+                    "viewportFraction": 0.0008263888888888889,
+                    "physicalBoundingBoxArea": 952
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1008,
+                    "y": 470.890625,
+                    "width": 54,
+                    "height": 28,
+                    "boundingBoxArea": 1512,
+                    "clippedBoxArea": 1512,
+                    "viewportFraction": 0.0013125,
+                    "physicalBoundingBoxArea": 1512
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 612.078125,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 671.078125,
+                    "width": 299,
+                    "height": 40,
+                    "boundingBoxArea": 11960,
+                    "clippedBoxArea": 11960,
+                    "viewportFraction": 0.010381944444444444,
+                    "physicalBoundingBoxArea": 11960
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "feedback-heading",
+          "name": "反馈标题区",
+          "selector": ".discussion-head",
+          "note": "人数与身份不同，子节点不做逐字匹配",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 949,
+            "y": 0,
+            "width": 331,
+            "height": 70,
+            "boundingBoxArea": 23170,
+            "clippedBoxArea": 23170,
+            "viewportFraction": 0.020112847222222223,
+            "physicalBoundingBoxArea": 23170
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "21px 20px 15px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h2",
+              "role": "heading",
+              "headingLevel": 2,
+              "geometry": {
+                "x": 969,
+                "y": 26.375,
+                "width": 77.234375,
+                "height": 23.25,
+                "boundingBoxArea": 1795.69921875,
+                "clippedBoxArea": 1795.69921875,
+                "viewportFraction": 0.0015587666829427083,
+                "physicalBoundingBoxArea": 1795.69921875
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1117,
+                "y": 23,
+                "width": 30,
+                "height": 30,
+                "boundingBoxArea": 900,
+                "clippedBoxArea": 900,
+                "viewportFraction": 0.00078125,
+                "physicalBoundingBoxArea": 900
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1142,
+                "y": 23,
+                "width": 30,
+                "height": 30,
+                "boundingBoxArea": 900,
+                "clippedBoxArea": 900,
+                "viewportFraction": 0.00078125,
+                "physicalBoundingBoxArea": 900
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1167,
+                "y": 23,
+                "width": 30,
+                "height": 30,
+                "boundingBoxArea": 900,
+                "clippedBoxArea": 900,
+                "viewportFraction": 0.00078125,
+                "physicalBoundingBoxArea": 900
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1203,
+                "y": 22,
+                "width": 57,
+                "height": 32,
+                "boundingBoxArea": 1824,
+                "clippedBoxArea": 1824,
+                "viewportFraction": 0.0015833333333333333,
+                "physicalBoundingBoxArea": 1824
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "tabs",
+          "name": "筛选区",
+          "selector": ".unified-tabs",
+          "note": "计数不同，比较容器尺寸、控件语义与顺序",
+          "tag": "div",
+          "role": "tablist",
+          "geometry": {
+            "x": 949,
+            "y": 70,
+            "width": 331,
+            "height": 46.046875,
+            "boundingBoxArea": 15241.515625,
+            "clippedBoxArea": 15241.515625,
+            "viewportFraction": 0.013230482313368055,
+            "physicalBoundingBoxArea": 15241.515625
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "0px 14px 12px",
+            "gap": "3px",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "div",
+              "role": "tablist",
+              "geometry": {
+                "x": 949,
+                "y": 70,
+                "width": 331,
+                "height": 46.046875,
+                "boundingBoxArea": 15241.515625,
+                "clippedBoxArea": 15241.515625,
+                "viewportFraction": 0.013230482313368055,
+                "physicalBoundingBoxArea": 15241.515625
+              },
+              "children": [
+                {
+                  "tag": "button",
+                  "role": "tab",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 963,
+                    "y": 70,
+                    "width": 55.375,
+                    "height": 33.046875,
+                    "boundingBoxArea": 1829.970703125,
+                    "clippedBoxArea": 1829.970703125,
+                    "viewportFraction": 0.0015885162353515626,
+                    "physicalBoundingBoxArea": 1829.970703125
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "tab",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1021.375,
+                    "y": 70,
+                    "width": 40,
+                    "height": 33.046875,
+                    "boundingBoxArea": 1321.875,
+                    "clippedBoxArea": 1321.875,
+                    "viewportFraction": 0.0011474609375,
+                    "physicalBoundingBoxArea": 1321.875
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "tab",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1064.375,
+                    "y": 70,
+                    "width": 62,
+                    "height": 33.046875,
+                    "boundingBoxArea": 2048.90625,
+                    "clippedBoxArea": 2048.90625,
+                    "viewportFraction": 0.001778564453125,
+                    "physicalBoundingBoxArea": 2048.90625
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "tab",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1129.375,
+                    "y": 70,
+                    "width": 66.375,
+                    "height": 33.046875,
+                    "boundingBoxArea": 2193.486328125,
+                    "clippedBoxArea": 2193.486328125,
+                    "viewportFraction": 0.0019040679931640624,
+                    "physicalBoundingBoxArea": 2193.486328125
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "name": "讨论滚动区",
+          "selector": ".discussion-content",
+          "note": "实际评论均已归档，不能据此判定卡片缺失",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 949,
+            "y": 116.046875,
+            "width": 331,
+            "height": 783.953125,
+            "boundingBoxArea": 259488.484375,
+            "clippedBoxArea": 259488.484375,
+            "viewportFraction": 0.2252504204644097,
+            "physicalBoundingBoxArea": 259488.484375
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "18px 16px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h3",
+              "role": "heading",
+              "headingLevel": 3,
+              "geometry": {
+                "x": 996,
+                "y": 134.046875,
+                "width": 268,
+                "height": 18.59375,
+                "boundingBoxArea": 4983.125,
+                "clippedBoxArea": 4983.125,
+                "viewportFraction": 0.004325629340277777,
+                "physicalBoundingBoxArea": 4983.125
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 990,
+                "y": 181.328125,
+                "width": 74,
+                "height": 29,
+                "boundingBoxArea": 2146,
+                "clippedBoxArea": 2146,
+                "viewportFraction": 0.0018628472222222221,
+                "physicalBoundingBoxArea": 2146
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 974,
+                "y": 309.515625,
+                "width": 34,
+                "height": 28,
+                "boundingBoxArea": 952,
+                "clippedBoxArea": 952,
+                "viewportFraction": 0.0008263888888888889,
+                "physicalBoundingBoxArea": 952
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1008,
+                "y": 309.515625,
+                "width": 54,
+                "height": 28,
+                "boundingBoxArea": 1512,
+                "clippedBoxArea": 1512,
+                "viewportFraction": 0.0013125,
+                "physicalBoundingBoxArea": 1512
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 974,
+                "y": 470.890625,
+                "width": 34,
+                "height": 28,
+                "boundingBoxArea": 952,
+                "clippedBoxArea": 952,
+                "viewportFraction": 0.0008263888888888889,
+                "physicalBoundingBoxArea": 952
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1008,
+                "y": 470.890625,
+                "width": 54,
+                "height": 28,
+                "boundingBoxArea": 1512,
+                "clippedBoxArea": 1512,
+                "viewportFraction": 0.0013125,
+                "physicalBoundingBoxArea": 1512
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 612.078125,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 671.078125,
+                "width": 299,
+                "height": 40,
+                "boundingBoxArea": 11960,
+                "clippedBoxArea": 11960,
+                "viewportFraction": 0.010381944444444444,
+                "physicalBoundingBoxArea": 11960
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "canvas",
+          "name": "画布滚动区",
+          "selector": ".canvas-body",
+          "note": "只比较容器，不把不同样例内容缩放当作像素还原证据",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 192,
+            "y": 88,
+            "width": 756,
+            "height": 753,
+            "boundingBoxArea": 569268,
+            "clippedBoxArea": 569268,
+            "viewportFraction": 0.49415625,
+            "physicalBoundingBoxArea": 569268
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "25px 24px 35px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 839.484375,
+                "y": 113,
+                "width": 84.515625,
+                "height": 30,
+                "boundingBoxArea": 2535.46875,
+                "clippedBoxArea": 2535.46875,
+                "viewportFraction": 0.002200927734375,
+                "physicalBoundingBoxArea": 2535.46875
+              },
+              "children": []
+            },
+            {
+              "tag": "h2",
+              "role": "heading",
+              "headingLevel": 2,
+              "geometry": {
+                "x": 243,
+                "y": 311.71875,
+                "width": 343.78125,
+                "height": 99.1875,
+                "boundingBoxArea": 34098.802734375,
+                "clippedBoxArea": 34098.802734375,
+                "viewportFraction": 0.02959965515136719,
+                "physicalBoundingBoxArea": 34098.802734375
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 243,
+                "y": 519.90625,
+                "width": 108,
+                "height": 41.046875,
+                "boundingBoxArea": 4433.0625,
+                "clippedBoxArea": 4433.0625,
+                "viewportFraction": 0.00384814453125,
+                "physicalBoundingBoxArea": 4433.0625
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "footer",
+          "name": "版本栏",
+          "selector": ".bottom-toolbar",
+          "note": "版本号和时间不同，比较容器尺寸",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 192,
+            "y": 841,
+            "width": 756,
+            "height": 59,
+            "boundingBoxArea": 44604,
+            "clippedBoxArea": 44604,
+            "viewportFraction": 0.03871875,
+            "physicalBoundingBoxArea": 44604
+          },
+          "style": {
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "padding": "11px 22px",
+            "gap": "normal",
+            "background": "rgb(251, 252, 250)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 832,
+                "y": 853,
+                "width": 94,
+                "height": 36,
+                "boundingBoxArea": 3384,
+                "clippedBoxArea": 3384,
+                "viewportFraction": 0.0029375,
+                "physicalBoundingBoxArea": 3384
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "dpr": 1
+      },
+      "components": [
+        {
+          "id": "navigation",
+          "name": "左侧导航",
+          "selector": ".navigation",
+          "note": "目录数量/搜索不同，树差异需按功能判断",
+          "tag": "aside",
+          "role": "complementary",
+          "geometry": {
+            "x": 0,
+            "y": 0,
+            "width": 192,
+            "height": 900,
+            "boundingBoxArea": 172800,
+            "clippedBoxArea": 172800,
+            "viewportFraction": 0.15,
+            "physicalBoundingBoxArea": 172800
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "20px 14px",
+            "gap": "normal",
+            "background": "rgb(251, 252, 250)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "aside",
+              "role": "complementary",
+              "geometry": {
+                "x": 0,
+                "y": 0,
+                "width": 192,
+                "height": 900,
+                "boundingBoxArea": 172800,
+                "clippedBoxArea": 172800,
+                "viewportFraction": 0.15,
+                "physicalBoundingBoxArea": 172800
+              },
+              "children": [
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": true,
+                  "geometry": {
+                    "x": 14,
+                    "y": 20,
+                    "width": 163,
+                    "height": 40,
+                    "boundingBoxArea": 6520,
+                    "clippedBoxArea": 6520,
+                    "viewportFraction": 0.005659722222222222,
+                    "physicalBoundingBoxArea": 6520
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "nav",
+                  "role": "navigation",
+                  "geometry": {
+                    "x": 14,
+                    "y": 84,
+                    "width": 163,
+                    "height": 0,
+                    "boundingBoxArea": 0,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 0
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "role": "status",
+                  "geometry": {
+                    "x": 62,
+                    "y": 859,
+                    "width": 46,
+                    "height": 19,
+                    "boundingBoxArea": 874,
+                    "clippedBoxArea": 874,
+                    "viewportFraction": 0.0007586805555555555,
+                    "physicalBoundingBoxArea": 874
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "name": "预览按钮",
+          "selector": "#preview-toggle",
+          "note": "版本文本不同，不按文本长度判缺陷",
+          "tag": "button",
+          "role": "button",
+          "geometry": {
+            "x": 14,
+            "y": 20,
+            "width": 163,
+            "height": 40,
+            "boundingBoxArea": 6520,
+            "clippedBoxArea": 6520,
+            "viewportFraction": 0.005659722222222222,
+            "physicalBoundingBoxArea": 6520
+          },
+          "style": {
+            "fontSize": "12px",
+            "lineHeight": "18.6px",
+            "padding": "8px 10px",
+            "gap": "7px",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "7px"
+          },
+          "semanticTree": [
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": true,
+              "geometry": {
+                "x": 14,
+                "y": 20,
+                "width": 163,
+                "height": 40,
+                "boundingBoxArea": 6520,
+                "clippedBoxArea": 6520,
+                "viewportFraction": 0.005659722222222222,
+                "physicalBoundingBoxArea": 6520
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "toolbar",
+          "name": "工具栏",
+          "selector": ".toolbar",
+          "note": "可直接比较壳层位置、尺寸",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 192,
+            "y": 0,
+            "width": 756,
+            "height": 88,
+            "boundingBoxArea": 66528,
+            "clippedBoxArea": 66528,
+            "viewportFraction": 0.05775,
+            "physicalBoundingBoxArea": 66528
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "12px 22px",
+            "gap": "10px",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h1",
+              "role": "heading",
+              "headingLevel": 1,
+              "geometry": {
+                "x": 214,
+                "y": 20.796875,
+                "width": 83.265625,
+                "height": 26.34375,
+                "boundingBoxArea": 2193.52880859375,
+                "clippedBoxArea": 2193.52880859375,
+                "viewportFraction": 0.0019041048685709636,
+                "physicalBoundingBoxArea": 2193.52880859375
+              },
+              "children": []
+            },
+            {
+              "tag": "select",
+              "role": "combobox",
+              "disabled": false,
+              "geometry": {
+                "x": 803.46875,
+                "y": 37.296875,
+                "width": 56.265625,
+                "height": 34,
+                "boundingBoxArea": 1913.03125,
+                "clippedBoxArea": 1913.03125,
+                "viewportFraction": 0.0016606174045138888,
+                "physicalBoundingBoxArea": 1913.03125
+              },
+              "children": []
+            },
+            {
+              "tag": "select",
+              "role": "combobox",
+              "disabled": false,
+              "geometry": {
+                "x": 869.734375,
+                "y": 37.296875,
+                "width": 56.265625,
+                "height": 34,
+                "boundingBoxArea": 1913.03125,
+                "clippedBoxArea": 1913.03125,
+                "viewportFraction": 0.0016606174045138888,
+                "physicalBoundingBoxArea": 1913.03125
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "title",
+          "name": "标题",
+          "selector": ".toolbar h1",
+          "note": "页面/状态文案不同，宽度与面积不作为一致性结论",
+          "tag": "h1",
+          "role": "heading",
+          "geometry": {
+            "x": 214,
+            "y": 20.796875,
+            "width": 83.265625,
+            "height": 26.34375,
+            "boundingBoxArea": 2193.52880859375,
+            "clippedBoxArea": 2193.52880859375,
+            "viewportFraction": 0.0019041048685709636,
+            "physicalBoundingBoxArea": 2193.52880859375
+          },
+          "style": {
+            "fontSize": "17px",
+            "lineHeight": "26.35px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h1",
+              "role": "heading",
+              "headingLevel": 1,
+              "geometry": {
+                "x": 214,
+                "y": 20.796875,
+                "width": 83.265625,
+                "height": 26.34375,
+                "boundingBoxArea": 2193.52880859375,
+                "clippedBoxArea": 2193.52880859375,
+                "viewportFraction": 0.0019041048685709636,
+                "physicalBoundingBoxArea": 2193.52880859375
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "feedback",
+          "name": "反馈栏",
+          "selector": ".feedback",
+          "note": "可直接比较壳层位置、尺寸",
+          "tag": "aside",
+          "role": "complementary",
+          "geometry": {
+            "x": 948,
+            "y": 0,
+            "width": 332,
+            "height": 900,
+            "boundingBoxArea": 298800,
+            "clippedBoxArea": 298800,
+            "viewportFraction": 0.259375,
+            "physicalBoundingBoxArea": 298800
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "0px",
+            "gap": "0px",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "aside",
+              "role": "complementary",
+              "geometry": {
+                "x": 948,
+                "y": 0,
+                "width": 332,
+                "height": 900,
+                "boundingBoxArea": 298800,
+                "clippedBoxArea": 298800,
+                "viewportFraction": 0.259375,
+                "physicalBoundingBoxArea": 298800
+              },
+              "children": [
+                {
+                  "tag": "h2",
+                  "role": "heading",
+                  "headingLevel": 2,
+                  "geometry": {
+                    "x": 969,
+                    "y": 25.59375,
+                    "width": 64,
+                    "height": 24.796875,
+                    "boundingBoxArea": 1587,
+                    "clippedBoxArea": 1587,
+                    "viewportFraction": 0.0013776041666666667,
+                    "physicalBoundingBoxArea": 1587
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1171,
+                    "y": 23,
+                    "width": 30,
+                    "height": 30,
+                    "boundingBoxArea": 900,
+                    "clippedBoxArea": 900,
+                    "viewportFraction": 0.00078125,
+                    "physicalBoundingBoxArea": 900
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1207,
+                    "y": 22,
+                    "width": 57,
+                    "height": 32,
+                    "boundingBoxArea": 1824,
+                    "clippedBoxArea": 1824,
+                    "viewportFraction": 0.0015833333333333333,
+                    "physicalBoundingBoxArea": 1824
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "div",
+                  "role": "group",
+                  "geometry": {
+                    "x": 949,
+                    "y": 70,
+                    "width": 331,
+                    "height": 46,
+                    "boundingBoxArea": 15226,
+                    "clippedBoxArea": 15226,
+                    "viewportFraction": 0.01321701388888889,
+                    "physicalBoundingBoxArea": 15226
+                  },
+                  "children": [
+                    {
+                      "tag": "button",
+                      "role": "button",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 963,
+                        "y": 70,
+                        "width": 38,
+                        "height": 33,
+                        "boundingBoxArea": 1254,
+                        "clippedBoxArea": 1254,
+                        "viewportFraction": 0.0010885416666666667,
+                        "physicalBoundingBoxArea": 1254
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "button",
+                      "role": "button",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 1004,
+                        "y": 70,
+                        "width": 38,
+                        "height": 33,
+                        "boundingBoxArea": 1254,
+                        "clippedBoxArea": 1254,
+                        "viewportFraction": 0.0010885416666666667,
+                        "physicalBoundingBoxArea": 1254
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "button",
+                      "role": "button",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 1045,
+                        "y": 70,
+                        "width": 60,
+                        "height": 33,
+                        "boundingBoxArea": 1980,
+                        "clippedBoxArea": 1980,
+                        "viewportFraction": 0.00171875,
+                        "physicalBoundingBoxArea": 1980
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "button",
+                      "role": "button",
+                      "disabled": false,
+                      "geometry": {
+                        "x": 1108,
+                        "y": 70,
+                        "width": 68.734375,
+                        "height": 33,
+                        "boundingBoxArea": 2268.234375,
+                        "clippedBoxArea": 2268.234375,
+                        "viewportFraction": 0.001968953450520833,
+                        "physicalBoundingBoxArea": 2268.234375
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "h3",
+                  "role": "heading",
+                  "headingLevel": 3,
+                  "geometry": {
+                    "x": 996,
+                    "y": 134,
+                    "width": 268,
+                    "height": 18.59375,
+                    "boundingBoxArea": 4983.125,
+                    "clippedBoxArea": 4983.125,
+                    "viewportFraction": 0.004325629340277777,
+                    "physicalBoundingBoxArea": 4983.125
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 990,
+                    "y": 178.09375,
+                    "width": 71,
+                    "height": 29,
+                    "boundingBoxArea": 2059,
+                    "clippedBoxArea": 2059,
+                    "viewportFraction": 0.0017873263888888889,
+                    "physicalBoundingBoxArea": 2059
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1064,
+                    "y": 178.09375,
+                    "width": 81,
+                    "height": 29,
+                    "boundingBoxArea": 2349,
+                    "clippedBoxArea": 2349,
+                    "viewportFraction": 0.0020390625,
+                    "physicalBoundingBoxArea": 2349
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 294.890625,
+                    "width": 299,
+                    "height": 40,
+                    "boundingBoxArea": 11960,
+                    "clippedBoxArea": 11960,
+                    "viewportFraction": 0.010381944444444444,
+                    "physicalBoundingBoxArea": 11960
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 354.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 413.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 472.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 531.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 590.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 649.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 708.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 767.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 826.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 11661,
+                    "viewportFraction": 0.010122395833333334,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 885.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 4218.703125,
+                    "viewportFraction": 0.0036620686848958333,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 944.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1003.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1062.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1121.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1180.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1239.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1298.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1357.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1416.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1475.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1534.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1593.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1652.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1711.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1770.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1829.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1888.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 1947.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2006.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2065.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2124.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2183.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2242.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2301.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2360.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2419.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2478.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2537.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2596.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2655.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2714.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2773.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2832.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2891.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 2950.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 965,
+                    "y": 3009.890625,
+                    "width": 299,
+                    "height": 39,
+                    "boundingBoxArea": 11661,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 11661
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "role": "status",
+                  "geometry": {
+                    "x": 948,
+                    "y": -1,
+                    "width": 1,
+                    "height": 1,
+                    "boundingBoxArea": 1,
+                    "clippedBoxArea": 0,
+                    "viewportFraction": 0,
+                    "physicalBoundingBoxArea": 1
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "feedback-heading",
+          "name": "反馈标题区",
+          "selector": ".feedback-heading",
+          "note": "人数与身份不同，子节点不做逐字匹配",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 949,
+            "y": 0,
+            "width": 331,
+            "height": 70,
+            "boundingBoxArea": 23170,
+            "clippedBoxArea": 23170,
+            "viewportFraction": 0.020112847222222223,
+            "physicalBoundingBoxArea": 23170
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "21px 16px 15px 20px",
+            "gap": "6px",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h2",
+              "role": "heading",
+              "headingLevel": 2,
+              "geometry": {
+                "x": 969,
+                "y": 25.59375,
+                "width": 64,
+                "height": 24.796875,
+                "boundingBoxArea": 1587,
+                "clippedBoxArea": 1587,
+                "viewportFraction": 0.0013776041666666667,
+                "physicalBoundingBoxArea": 1587
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1171,
+                "y": 23,
+                "width": 30,
+                "height": 30,
+                "boundingBoxArea": 900,
+                "clippedBoxArea": 900,
+                "viewportFraction": 0.00078125,
+                "physicalBoundingBoxArea": 900
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1207,
+                "y": 22,
+                "width": 57,
+                "height": 32,
+                "boundingBoxArea": 1824,
+                "clippedBoxArea": 1824,
+                "viewportFraction": 0.0015833333333333333,
+                "physicalBoundingBoxArea": 1824
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "tabs",
+          "name": "筛选区",
+          "selector": ".comment-tabs",
+          "note": "计数不同，比较容器尺寸、控件语义与顺序",
+          "tag": "div",
+          "role": "group",
+          "geometry": {
+            "x": 949,
+            "y": 70,
+            "width": 331,
+            "height": 46,
+            "boundingBoxArea": 15226,
+            "clippedBoxArea": 15226,
+            "viewportFraction": 0.01321701388888889,
+            "physicalBoundingBoxArea": 15226
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "0px 14px 12px",
+            "gap": "3px",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "div",
+              "role": "group",
+              "geometry": {
+                "x": 949,
+                "y": 70,
+                "width": 331,
+                "height": 46,
+                "boundingBoxArea": 15226,
+                "clippedBoxArea": 15226,
+                "viewportFraction": 0.01321701388888889,
+                "physicalBoundingBoxArea": 15226
+              },
+              "children": [
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 963,
+                    "y": 70,
+                    "width": 38,
+                    "height": 33,
+                    "boundingBoxArea": 1254,
+                    "clippedBoxArea": 1254,
+                    "viewportFraction": 0.0010885416666666667,
+                    "physicalBoundingBoxArea": 1254
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1004,
+                    "y": 70,
+                    "width": 38,
+                    "height": 33,
+                    "boundingBoxArea": 1254,
+                    "clippedBoxArea": 1254,
+                    "viewportFraction": 0.0010885416666666667,
+                    "physicalBoundingBoxArea": 1254
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1045,
+                    "y": 70,
+                    "width": 60,
+                    "height": 33,
+                    "boundingBoxArea": 1980,
+                    "clippedBoxArea": 1980,
+                    "viewportFraction": 0.00171875,
+                    "physicalBoundingBoxArea": 1980
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "button",
+                  "role": "button",
+                  "disabled": false,
+                  "geometry": {
+                    "x": 1108,
+                    "y": 70,
+                    "width": 68.734375,
+                    "height": 33,
+                    "boundingBoxArea": 2268.234375,
+                    "clippedBoxArea": 2268.234375,
+                    "viewportFraction": 0.001968953450520833,
+                    "physicalBoundingBoxArea": 2268.234375
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "name": "讨论滚动区",
+          "selector": "#comments",
+          "note": "实际评论均已归档，不能据此判定卡片缺失",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 949,
+            "y": 116,
+            "width": 331,
+            "height": 784,
+            "boundingBoxArea": 259504,
+            "clippedBoxArea": 259504,
+            "viewportFraction": 0.2252638888888889,
+            "physicalBoundingBoxArea": 259504
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "18px 16px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "h3",
+              "role": "heading",
+              "headingLevel": 3,
+              "geometry": {
+                "x": 996,
+                "y": 134,
+                "width": 268,
+                "height": 18.59375,
+                "boundingBoxArea": 4983.125,
+                "clippedBoxArea": 4983.125,
+                "viewportFraction": 0.004325629340277777,
+                "physicalBoundingBoxArea": 4983.125
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 990,
+                "y": 178.09375,
+                "width": 71,
+                "height": 29,
+                "boundingBoxArea": 2059,
+                "clippedBoxArea": 2059,
+                "viewportFraction": 0.0017873263888888889,
+                "physicalBoundingBoxArea": 2059
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 1064,
+                "y": 178.09375,
+                "width": 81,
+                "height": 29,
+                "boundingBoxArea": 2349,
+                "clippedBoxArea": 2349,
+                "viewportFraction": 0.0020390625,
+                "physicalBoundingBoxArea": 2349
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 294.890625,
+                "width": 299,
+                "height": 40,
+                "boundingBoxArea": 11960,
+                "clippedBoxArea": 11960,
+                "viewportFraction": 0.010381944444444444,
+                "physicalBoundingBoxArea": 11960
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 354.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 413.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 472.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 531.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 590.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 649.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 708.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 767.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 826.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 11661,
+                "viewportFraction": 0.010122395833333334,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 885.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 4218.703125,
+                "viewportFraction": 0.0036620686848958333,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 944.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1003.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1062.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1121.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1180.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1239.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1298.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1357.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1416.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1475.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1534.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1593.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1652.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1711.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1770.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1829.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1888.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 1947.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2006.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2065.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2124.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2183.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2242.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2301.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2360.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2419.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2478.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2537.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2596.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2655.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2714.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2773.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2832.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2891.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 2950.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            },
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 965,
+                "y": 3009.890625,
+                "width": 299,
+                "height": 39,
+                "boundingBoxArea": 11661,
+                "clippedBoxArea": 0,
+                "viewportFraction": 0,
+                "physicalBoundingBoxArea": 11661
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "canvas",
+          "name": "画布滚动区",
+          "selector": ".canvas-stage",
+          "note": "只比较容器，不把不同样例内容缩放当作像素还原证据",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 192,
+            "y": 88,
+            "width": 756,
+            "height": 754,
+            "boundingBoxArea": 570024,
+            "clippedBoxArea": 570024,
+            "viewportFraction": 0.4948125,
+            "physicalBoundingBoxArea": 570024
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "21.7px",
+            "padding": "24px",
+            "gap": "normal",
+            "background": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 851.265625,
+                "y": 112,
+                "width": 72.734375,
+                "height": 28,
+                "boundingBoxArea": 2036.5625,
+                "clippedBoxArea": 2036.5625,
+                "viewportFraction": 0.0017678493923611112,
+                "physicalBoundingBoxArea": 2036.5625
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "footer",
+          "name": "版本栏",
+          "selector": ".bottom-toolbar",
+          "note": "版本号和时间不同，比较容器尺寸",
+          "tag": "div",
+          "role": null,
+          "geometry": {
+            "x": 192,
+            "y": 842,
+            "width": 756,
+            "height": 58,
+            "boundingBoxArea": 43848,
+            "clippedBoxArea": 43848,
+            "viewportFraction": 0.0380625,
+            "physicalBoundingBoxArea": 43848
+          },
+          "style": {
+            "fontSize": "10px",
+            "lineHeight": "15.5px",
+            "padding": "11px 22px",
+            "gap": "12px",
+            "background": "rgb(251, 252, 250)",
+            "borderRadius": "0px"
+          },
+          "semanticTree": [
+            {
+              "tag": "button",
+              "role": "button",
+              "disabled": false,
+              "geometry": {
+                "x": 849,
+                "y": 855.5,
+                "width": 77,
+                "height": 32,
+                "boundingBoxArea": 2464,
+                "clippedBoxArea": 2464,
+                "viewportFraction": 0.002138888888888889,
+                "physicalBoundingBoxArea": 2464
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "navigation",
+      "name": "左侧导航",
+      "note": "目录数量/搜索不同，树差异需按功能判断",
+      "approved": {
+        "x": 0,
+        "y": 0,
+        "width": 192,
+        "height": 900,
+        "boundingBoxArea": 172800,
+        "clippedBoxArea": 172800,
+        "viewportFraction": 0.15,
+        "physicalBoundingBoxArea": 172800
+      },
+      "actual": {
+        "x": 0,
+        "y": 0,
+        "width": 192,
+        "height": 900,
+        "boundingBoxArea": 172800,
+        "clippedBoxArea": 172800,
+        "viewportFraction": 0.15,
+        "physicalBoundingBoxArea": 172800
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "boundingAreaPercent": 0,
+        "viewportPercentagePoints": 0
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "20px 14px",
+        "gap": "normal",
+        "background": "rgb(251, 252, 250)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "20px 14px",
+        "gap": "normal",
+        "background": "rgb(251, 252, 250)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "preview",
+      "name": "预览按钮",
+      "note": "版本文本不同，不按文本长度判缺陷",
+      "approved": {
+        "x": 14,
+        "y": 20,
+        "width": 163,
+        "height": 40,
+        "boundingBoxArea": 6520,
+        "clippedBoxArea": 6520,
+        "viewportFraction": 0.005659722222222222,
+        "physicalBoundingBoxArea": 6520
+      },
+      "actual": {
+        "x": 14,
+        "y": 20,
+        "width": 163,
+        "height": 40,
+        "boundingBoxArea": 6520,
+        "clippedBoxArea": 6520,
+        "viewportFraction": 0.005659722222222222,
+        "physicalBoundingBoxArea": 6520
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "boundingAreaPercent": 0,
+        "viewportPercentagePoints": 0
+      },
+      "approvedStyle": {
+        "fontSize": "12px",
+        "lineHeight": "18.6px",
+        "padding": "8px 12px",
+        "gap": "7px",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "7px"
+      },
+      "actualStyle": {
+        "fontSize": "12px",
+        "lineHeight": "18.6px",
+        "padding": "8px 10px",
+        "gap": "7px",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "7px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "toolbar",
+      "name": "工具栏",
+      "note": "可直接比较壳层位置、尺寸",
+      "approved": {
+        "x": 192,
+        "y": 0,
+        "width": 756,
+        "height": 88,
+        "boundingBoxArea": 66528,
+        "clippedBoxArea": 66528,
+        "viewportFraction": 0.05775,
+        "physicalBoundingBoxArea": 66528
+      },
+      "actual": {
+        "x": 192,
+        "y": 0,
+        "width": 756,
+        "height": 88,
+        "boundingBoxArea": 66528,
+        "clippedBoxArea": 66528,
+        "viewportFraction": 0.05775,
+        "physicalBoundingBoxArea": 66528
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "boundingAreaPercent": 0,
+        "viewportPercentagePoints": 0
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "12px 22px",
+        "gap": "10px",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "12px 22px",
+        "gap": "10px",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "title",
+      "name": "标题",
+      "note": "页面/状态文案不同，宽度与面积不作为一致性结论",
+      "approved": {
+        "x": 214,
+        "y": 20.796875,
+        "width": 142.5,
+        "height": 26.34375,
+        "boundingBoxArea": 3753.984375,
+        "clippedBoxArea": 3753.984375,
+        "viewportFraction": 0.0032586669921875,
+        "physicalBoundingBoxArea": 3753.984375
+      },
+      "actual": {
+        "x": 214,
+        "y": 20.796875,
+        "width": 83.265625,
+        "height": 26.34375,
+        "boundingBoxArea": 2193.52880859375,
+        "clippedBoxArea": 2193.52880859375,
+        "viewportFraction": 0.0019041048685709636,
+        "physicalBoundingBoxArea": 2193.52880859375
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": -59.234375,
+        "height": 0,
+        "boundingAreaPercent": -41.56798245614035,
+        "viewportPercentagePoints": -0.13545621236165364
+      },
+      "approvedStyle": {
+        "fontSize": "17px",
+        "lineHeight": "26.35px",
+        "padding": "0px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "17px",
+        "lineHeight": "26.35px",
+        "padding": "0px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "feedback",
+      "name": "反馈栏",
+      "note": "可直接比较壳层位置、尺寸",
+      "approved": {
+        "x": 948,
+        "y": 0,
+        "width": 332,
+        "height": 900,
+        "boundingBoxArea": 298800,
+        "clippedBoxArea": 298800,
+        "viewportFraction": 0.259375,
+        "physicalBoundingBoxArea": 298800
+      },
+      "actual": {
+        "x": 948,
+        "y": 0,
+        "width": 332,
+        "height": 900,
+        "boundingBoxArea": 298800,
+        "clippedBoxArea": 298800,
+        "viewportFraction": 0.259375,
+        "physicalBoundingBoxArea": 298800
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "boundingAreaPercent": 0,
+        "viewportPercentagePoints": 0
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "0px",
+        "gap": "normal",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "0px",
+        "gap": "0px",
+        "background": "rgb(255, 255, 255)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "feedback-heading",
+      "name": "反馈标题区",
+      "note": "人数与身份不同，子节点不做逐字匹配",
+      "approved": {
+        "x": 949,
+        "y": 0,
+        "width": 331,
+        "height": 70,
+        "boundingBoxArea": 23170,
+        "clippedBoxArea": 23170,
+        "viewportFraction": 0.020112847222222223,
+        "physicalBoundingBoxArea": 23170
+      },
+      "actual": {
+        "x": 949,
+        "y": 0,
+        "width": 331,
+        "height": 70,
+        "boundingBoxArea": 23170,
+        "clippedBoxArea": 23170,
+        "viewportFraction": 0.020112847222222223,
+        "physicalBoundingBoxArea": 23170
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "boundingAreaPercent": 0,
+        "viewportPercentagePoints": 0
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "21px 20px 15px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "21px 16px 15px 20px",
+        "gap": "6px",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "tabs",
+      "name": "筛选区",
+      "note": "计数不同，比较容器尺寸、控件语义与顺序",
+      "approved": {
+        "x": 949,
+        "y": 70,
+        "width": 331,
+        "height": 46.046875,
+        "boundingBoxArea": 15241.515625,
+        "clippedBoxArea": 15241.515625,
+        "viewportFraction": 0.013230482313368055,
+        "physicalBoundingBoxArea": 15241.515625
+      },
+      "actual": {
+        "x": 949,
+        "y": 70,
+        "width": 331,
+        "height": 46,
+        "boundingBoxArea": 15226,
+        "clippedBoxArea": 15226,
+        "viewportFraction": 0.01321701388888889,
+        "physicalBoundingBoxArea": 15226
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": -0.046875,
+        "boundingAreaPercent": -0.10179843909060571,
+        "viewportPercentagePoints": -0.0013468424479166213
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "0px 14px 12px",
+        "gap": "3px",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "0px 14px 12px",
+        "gap": "3px",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": false
+    },
+    {
+      "id": "content",
+      "name": "讨论滚动区",
+      "note": "实际评论均已归档，不能据此判定卡片缺失",
+      "approved": {
+        "x": 949,
+        "y": 116.046875,
+        "width": 331,
+        "height": 783.953125,
+        "boundingBoxArea": 259488.484375,
+        "clippedBoxArea": 259488.484375,
+        "viewportFraction": 0.2252504204644097,
+        "physicalBoundingBoxArea": 259488.484375
+      },
+      "actual": {
+        "x": 949,
+        "y": 116,
+        "width": 331,
+        "height": 784,
+        "boundingBoxArea": 259504,
+        "clippedBoxArea": 259504,
+        "viewportFraction": 0.2252638888888889,
+        "physicalBoundingBoxArea": 259504
+      },
+      "delta": {
+        "x": 0,
+        "y": -0.046875,
+        "width": 0,
+        "height": 0.046875,
+        "boundingAreaPercent": 0.005979311581927327,
+        "viewportPercentagePoints": 0.00134684244791905
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "18px 16px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "18px 16px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "canvas",
+      "name": "画布滚动区",
+      "note": "只比较容器，不把不同样例内容缩放当作像素还原证据",
+      "approved": {
+        "x": 192,
+        "y": 88,
+        "width": 756,
+        "height": 753,
+        "boundingBoxArea": 569268,
+        "clippedBoxArea": 569268,
+        "viewportFraction": 0.49415625,
+        "physicalBoundingBoxArea": 569268
+      },
+      "actual": {
+        "x": 192,
+        "y": 88,
+        "width": 756,
+        "height": 754,
+        "boundingBoxArea": 570024,
+        "clippedBoxArea": 570024,
+        "viewportFraction": 0.4948125,
+        "physicalBoundingBoxArea": 570024
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 1,
+        "boundingAreaPercent": 0.13280212483399723,
+        "viewportPercentagePoints": 0.06562499999999694
+      },
+      "approvedStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "25px 24px 35px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "14px",
+        "lineHeight": "21.7px",
+        "padding": "24px",
+        "gap": "normal",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    },
+    {
+      "id": "footer",
+      "name": "版本栏",
+      "note": "版本号和时间不同，比较容器尺寸",
+      "approved": {
+        "x": 192,
+        "y": 841,
+        "width": 756,
+        "height": 59,
+        "boundingBoxArea": 44604,
+        "clippedBoxArea": 44604,
+        "viewportFraction": 0.03871875,
+        "physicalBoundingBoxArea": 44604
+      },
+      "actual": {
+        "x": 192,
+        "y": 842,
+        "width": 756,
+        "height": 58,
+        "boundingBoxArea": 43848,
+        "clippedBoxArea": 43848,
+        "viewportFraction": 0.0380625,
+        "physicalBoundingBoxArea": 43848
+      },
+      "delta": {
+        "x": 0,
+        "y": 1,
+        "width": 0,
+        "height": -1,
+        "boundingAreaPercent": -1.6949152542372836,
+        "viewportPercentagePoints": -0.0656250000000004
+      },
+      "approvedStyle": {
+        "fontSize": "11px",
+        "lineHeight": "17.05px",
+        "padding": "11px 22px",
+        "gap": "normal",
+        "background": "rgb(251, 252, 250)",
+        "borderRadius": "0px"
+      },
+      "actualStyle": {
+        "fontSize": "10px",
+        "lineHeight": "15.5px",
+        "padding": "11px 22px",
+        "gap": "12px",
+        "background": "rgb(251, 252, 250)",
+        "borderRadius": "0px"
+      },
+      "rootTagEqual": true,
+      "rootRoleEqual": true
+    }
+  ]
+}

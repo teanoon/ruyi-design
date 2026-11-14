@@ -1,0 +1,18 @@
+{
+  "temporaryShares": 3,
+  "allClosed": true,
+  "checks": [
+    {
+      "shareIndex": 1,
+      "status": 410
+    },
+    {
+      "shareIndex": 2,
+      "status": 410
+    },
+    {
+      "shareIndex": 3,
+      "status": 410
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+export const HOSTED_PREVIEW_QUERY = "__ruyi_preview";
+
 /** Resolve an application path without discarding the gateway's routing query. */
 export function routedUrl(base: string, relative: string) {
   const source = new URL(base);

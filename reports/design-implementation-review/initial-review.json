@@ -1,0 +1,618 @@
+{
+  "reviewer": "Codex 初审",
+  "reviewedAt": "2026-11-12T16:16:46.450889+00:00",
+  "approvedRevision": "40f93b9c-4e4b-49d7-8615-46762c30e2c6",
+  "implementationImage": "ruyi-hosted:20261112-parity-ready",
+  "overall": "初审不通过，暂不建议标记为设计验收完成。",
+  "scope": "已逐项核对52组截图，并核对相关实现代码；功能判断引用已有测试证据。本轮没有修改产品实现，也没有替用户填写验收结论。",
+  "priorities": {
+    "P1": "影响核心流程、终止/删除状态或关键反馈，应优先修复后复审。",
+    "P2": "明确的结构、信息层级或可用性差异，下一轮对齐。",
+    "P3": "非阻塞润色或控件基本符合，保留能力后复核细节。"
+  },
+  "summary": {
+    "changes": 19,
+    "conditional": 6,
+    "verify": 1
+  },
+  "rows": [
+    {
+      "number": 1,
+      "state": "default",
+      "name": "团队评审 · 参与者",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "框架可保留，补齐讨论上下文",
+      "reason": "工具栏、三栏和卡片主体接近。额外搜索有实际价值，不应仅因稿中没有而删除；但相同元素跨设备/状态的折叠条目只有页面与选择器，难以区分。",
+      "action": "折叠讨论补状态/设备信息，明确全局计数与当前元素列表的范围。讨论级说明与个人需求回复的归属应单独核对。画布缩放另做等价原型验证。",
+      "acceptance": "相同选择器在桌面/手机或不同状态出现时，列表中可辨别并分别定位；真实编号、时间和数量不写死。",
+      "caveat": "两侧画布为不同运行容器中的样例，不能把图文大小差异直接归因于工具 CSS。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/default-desktop-approved.png",
+          "actual": "images/default-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/default-mobile-approved.png",
+          "actual": "images/default-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 2,
+      "state": "guest",
+      "name": "匿名访问 · 未取名",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "取名入口需按稿恢复主次",
+      "reason": "实际取名入口挤在标题行，与分享并列；批准稿是标题下的整行主按钮。手机上入口不够突出。",
+      "action": "恢复独立的“取名参与评审”主按钮与无需注册说明；访客仍可查看，评论/回复前才要求取名。",
+      "acceptance": "桌面和手机均能立即找到参与入口；取名后入口切换为身份信息，不能因未取名而阻止查看。",
+      "caveat": "头像人数与演示值不同不是权限缺陷。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/guest-desktop-approved.png",
+          "actual": "images/guest-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/guest-mobile-approved.png",
+          "actual": "images/guest-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 3,
+      "state": "naming",
+      "name": "取名加入评审",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "保留身份说明，统一弹窗结构",
+      "reason": "实际已说明浏览器身份与清理存储的影响，这比只显示名字更有用；标题、按钮主次、留白和示例提示未对齐。",
+      "action": "采用批准稿的标题和整行加入按钮，保留清楚的身份持久化说明；取消/关闭和键盘退出仍可用。",
+      "acceptance": "重名不共享权限；刷新同一浏览器身份保持；错误就地可见且保留已输入姓名。",
+      "caveat": "不要为了缩短文案去掉“换浏览器无法编辑原评论”的事实。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/naming-desktop-approved.png",
+          "actual": "images/naming-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/naming-mobile-approved.png",
+          "actual": "images/naming-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 4,
+      "state": "owner",
+      "name": "发起人工作区",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "保留最高权限，明确危险操作与身份",
+      "reason": "额外删除能力符合发起人管理需求，不应因稿中未画而直接移除。实际发起人的展示名固定，不能取自己的昵称；删除他人新评论也缺少明确确认。",
+      "action": "保留授权内的代编辑/代验收/删除，删除前说明对象与影响。将角色与显示名分离：是否允许发起人昵称按“用户可取名”要求补齐或明确产品例外。",
+      "acceptance": "昵称改变不改变 owner 凭证或权限；冻结输入与处理历史继续受保护；代操作保留实际操作者。",
+      "caveat": "不要求把真实发起人硬编码为演示姓名“林知”。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/owner-desktop-approved.png",
+          "actual": "images/owner-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/owner-mobile-approved.png",
+          "actual": "images/owner-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 5,
+      "state": "sharing",
+      "name": "分享链接与权限",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "链接已可用，弹窗操作层级需收敛",
+      "reason": "实际可展示独立邀请链接。同步帮助、撤销入口和结束分享目前像同级的大按钮，偏离稿中的说明分组与独立危险区。",
+      "action": "对齐“链接—提出者验收—有限历史—结束分享”的层级；同步帮助作为辅助入口；撤销邀请清楚说明旧链接失效。",
+      "acceptance": "复制的是有效邀请链接且不含管理凭证；撤销不误撤已加入成员；结束分享视觉上属于危险操作。",
+      "caveat": "应保留真实的同步帮助能力；不要只为截图一致删掉它。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/sharing-desktop-approved.png",
+          "actual": "images/sharing-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/sharing-mobile-approved.png",
+          "actual": "images/sharing-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 6,
+      "state": "members",
+      "name": "参与者管理",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "权限可保留，成员信息需对齐",
+      "reason": "成员与移除权限已有依据；实际行内姓名、角色和当前用户标记的层级不一致。头像资料入口与成员页也缺少统一身份呈现。",
+      "action": "统一姓名/角色/“我”的标记与移除位置；只有发起人能移除，普通成员只改自己名字；移除说明保留。",
+      "acceptance": "长姓名在手机不挤掉操作；键盘可到达成员操作；角色和权限不根据姓名推断。",
+      "caveat": "人数、名称、头像颜色属于真实数据差异，不要求照抄样例。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/members-desktop-approved.png",
+          "actual": "images/members-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/members-mobile-approved.png",
+          "actual": "images/members-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 7,
+      "state": "updated",
+      "name": "新版发布 · 独立验收",
+      "verdict": "conditional",
+      "verdictLabel": "有条件通过",
+      "priority": "P2",
+      "title": "独立验收路径基本成立",
+      "reason": "发布提示、处理结果和个人验收已接入。真实计数跨设备，和当前展开的一条讨论不是同一范围，不能只看数字不同判错。",
+      "action": "保留独立验收机制；明确提示与筛选的计数范围，优化结果、普通回复和操作之间的间距。",
+      "acceptance": "查看结果可找到自己的待验收需求；确认一项不影响他人；操作后不自动跳标签，草稿保留。",
+      "caveat": "截图只能确认呈现；验收隔离的功能判断引用已有真实浏览器回归。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/updated-desktop-approved.png",
+          "actual": "images/updated-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/updated-mobile-approved.png",
+          "actual": "images/updated-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 8,
+      "state": "history",
+      "name": "有限版本历史",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "历史能力保留，按统一弹窗对齐",
+      "reason": "实际已有真实版本列表与只读查看，不能把真实版本号/数量当作样式缺陷。顶部关闭入口、行结构和说明层级与稿不同。",
+      "action": "对齐统一标题区与关闭按钮；每行明确当前/可查看/已过期状态；不把过期版本伪装为可打开。",
+      "acceptance": "打开历史不改验收状态；返回最新保留评论草稿；候选/失败版本不列为已发布。",
+      "caveat": "不要求生成不存在的 v05/v04 来贴合演示。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/history-desktop-approved.png",
+          "actual": "images/history-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/history-mobile-approved.png",
+          "actual": "images/history-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "state": "history-expired",
+      "name": "历史版本过期",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "手机上的过期反馈不可见",
+      "reason": "实际只在画布上方显示错误；手机讨论抽屉仍打开时，这条反馈被遮挡。用户难以判断原版本请求是否成功。",
+      "action": "恢复批准稿的就近过期弹窗，说明设计资源已过期而评论仍保留，并给出明确返回当前版本入口。",
+      "acceptance": "桌面/手机点击过期引用都能立即看到反馈；不切到或冒充另一个版本，不丢失草稿。",
+      "caveat": "现有证据支持资源正确拒绝访问；问题是反馈位置和操作闭环，不是证明服务端误放行。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/history-expired-desktop-approved.png",
+          "actual": "images/history-expired-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/history-expired-mobile-approved.png",
+          "actual": "images/history-expired-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 10,
+      "state": "disconnected",
+      "name": "本地离线 · 团队继续评审",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "离线评审可用，但本地同步状态不完整",
+      "reason": "停止本地进程后云端继续工作符合目标；实际远程页无法呈现本地 MCP 已离线。浏览器连上服务不代表本地已同步。",
+      "action": "引入可核验的本地连接/同步状态，区分在线、断开、未知；按稿提供仅发起人可见的告警与恢复入口。",
+      "acceptance": "关闭本地后在约定超时内出现正确状态；团队仍可评论；重连补齐水位，且不自动唤醒智能体修改。",
+      "caveat": "不能通过 CSS 或前端计时器凭空显示“已同步”。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/disconnected-desktop-approved.png",
+          "actual": "images/disconnected-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/disconnected-mobile-approved.png",
+          "actual": "images/disconnected-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 11,
+      "state": "ending",
+      "name": "结束分享确认",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "关闭确认需依据真实同步状态",
+      "reason": "实际远程结束命令固定提交 synchronizedCursor=0，几乎总要走强制确认；表单又以绿色主按钮呈现危险操作，未勾选时仍可提交后被服务端拒绝。",
+      "action": "和第14项一起区分已同步、未同步、状态未知；保留服务端校验。需强制确认时禁用结束按钮，采用明确的危险操作样式。",
+      "acceptance": "已确认同步可正常结束；存在未同步反馈必须明确确认；未知状态不能伪称已同步，取消不触发删除。",
+      "caveat": "不要为顺畅操作移除后端未同步保护，也不能把“永远强制确认”当作已实现状态区分。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/ending-desktop-approved.png",
+          "actual": "images/ending-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/ending-mobile-approved.png",
+          "actual": "images/ending-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 12,
+      "state": "ended",
+      "name": "分享已结束",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "结束状态仍混有可验收的旧界面",
+      "reason": "实际保留旧导航、已加载评论与绿色新版待验收提示，仅清空画布/禁用部分按钮；与独立已结束页明显不符。",
+      "action": "切换到批准稿的独立结束页，停止连接并移除在线页面的评论/发布提示/操作展示，说明远程清理与本地已同步数据保留。",
+      "acceptance": "当前窗口、其他已打开窗口及重新打开链接均得到明确终态；返回/刷新不会恢复可操作的旧工作区。",
+      "caveat": "在线终态展示清理不能误删发起人已同步的本地记录；也不能承诺撤回他人已下载的副本。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/ended-desktop-approved.png",
+          "actual": "images/ended-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/ended-mobile-approved.png",
+          "actual": "images/ended-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 13,
+      "state": "owner-updated",
+      "name": "发起人代验收",
+      "verdict": "conditional",
+      "verdictLabel": "有条件通过",
+      "priority": "P2",
+      "title": "代验收能力可保留，文案要保持明确",
+      "reason": "代为验收入口与待作者验收状态已呈现，符合发起人最高权限。姓名和卡片内容不同不是功能缺陷。",
+      "action": "保持“代为”措辞和实际操作者记录，统一结果块、状态与操作层级。",
+      "acceptance": "发起人能代验收指定需求，普通成员无此权限；其他需求不受影响，记录可辨认代操作者。",
+      "caveat": "界面初审不代替服务端权限测试；已有回归作为功能证据。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/owner-updated-desktop-approved.png",
+          "actual": "images/owner-updated-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/owner-updated-mobile-approved.png",
+          "actual": "images/owner-updated-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 14,
+      "state": "ending-unsynced",
+      "name": "本地未同步 · 结束分享",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "未同步风险未形成独立处理路径",
+      "reason": "实际与普通结束使用相同表单，不能说明究竟是未同步还是未知。仅加一个总是出现的勾选项不足以还原该场景。",
+      "action": "复用第11项的真实同步状态模型；就近说明风险，提供继续评审/恢复同步与明确放弃未同步内容的选择。",
+      "acceptance": "断开本地后新增评论，结束前能看到风险；未确认不删除；确认后清理远程，已同步本地内容仍保留。",
+      "caveat": "这是和第11项同一个根因，不应重复开发两套结束逻辑。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/ending-unsynced-desktop-approved.png",
+          "actual": "images/ending-unsynced-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/ending-unsynced-mobile-approved.png",
+          "actual": "images/ending-unsynced-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "state": "archived",
+      "name": "归档评论",
+      "verdict": "verify",
+      "verdictLabel": "待补证据",
+      "priority": "P2",
+      "title": "归档能力有证据，截图需补拍",
+      "reason": "桌面截图是定位后画布尚未加载完成的中间态，手机也残留“正在打开/定位”提示。不能据此认定画布缺失或宣布视觉通过。",
+      "action": "等待 iframe ready 与定位完成后，对当前设备的同一归档讨论补拍；保留归档不自动重开的既有行为。",
+      "acceptance": "截图中目标和只读内容稳定可见；查看不重开，只有明确回复修改/重开才改变对应状态。",
+      "caveat": "现有归档回归与截图证据分开评价；本项先待核验，不按实现缺陷误报。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/archived-desktop-approved.png",
+          "actual": "images/archived-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/archived-mobile-approved.png",
+          "actual": "images/archived-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 16,
+      "state": "local",
+      "name": "本地评审 · 尚未分享",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "尚未分享场景没有应用批准布局",
+      "reason": "实际本地模式保留旧三栏比例、双标签与旧评论元信息；手机仍是左栏加页面纵向滚动，和新抽屉布局差异很大。",
+      "action": "本地和共享复用同一视觉骨架，按能力显示控件。保留本地操作策略与历史兼容，不以旧视觉作为兼容前提。",
+      "acceptance": "未分享也呈现批准的工具栏、反馈结构和手机导航/讨论方式；开启/结束分享不造成整套布局跳变。",
+      "caveat": "不能为了统一外观自动开云分享或强制改变纯本地存储协议。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/local-desktop-approved.png",
+          "actual": "images/local-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/local-mobile-approved.png",
+          "actual": "images/local-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 17,
+      "state": "create-share",
+      "name": "创建分享",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "创建动作需清楚且与新框架连续",
+      "reason": "摘要、参与权限和历史说明已有；实际按钮排列与稿不同，旧本地背景使创建前后体验断裂。",
+      "action": "先解决第16项共用框架；再对齐摘要和整行创建主按钮，取消作为低权重退出方式保留。",
+      "acceptance": "无需填写托管地址；一次确认只创建一个空间；取消不产生有效分享，创建失败保留本地内容。",
+      "caveat": "官方地址固定是已确认要求，不能为复刻旧样例恢复自定义地址输入。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/create-share-desktop-approved.png",
+          "actual": "images/create-share-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/create-share-mobile-approved.png",
+          "actual": "images/create-share-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 18,
+      "state": "share-creating",
+      "name": "创建分享中",
+      "verdict": "conditional",
+      "verdictLabel": "有条件通过",
+      "priority": "P3",
+      "title": "等待状态有效，图标属于非阻塞润色",
+      "reason": "实际已有“正在创建分享”文字与禁用状态，基本反馈成立；缺少旋转图标和整行按钮样式不是数据或权限缺陷。",
+      "action": "随第17项统一按钮尺寸；可补加载图标，并尊重减少动态效果设置。",
+      "acceptance": "慢请求不重复创建；按钮状态明确，完成或失败可恢复；不只靠动画表示进度。",
+      "caveat": "不应仅因没有 spinner 判定整个分享流程失败。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/share-creating-desktop-approved.png",
+          "actual": "images/share-creating-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/share-creating-mobile-approved.png",
+          "actual": "images/share-creating-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 19,
+      "state": "share-error",
+      "name": "创建分享失败",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "错误可见，但缺少清晰的恢复层级",
+      "reason": "实际以底部红字展示错误，没有稿中的错误面板和明确重试样式；截图中的“测试故障”是请求注入文案。",
+      "action": "按稿提供就近错误容器，明确本地内容保留、重试和必要时取消创建；保留请求幂等。",
+      "acceptance": "真实服务不可用时错误可读且不被遮挡；重试恢复同一待完成分享，不重复生成空间。",
+      "caveat": "不以注入的错误文字判断正式产品文案是否合格，正式错误需另测。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/share-error-desktop-approved.png",
+          "actual": "images/share-error-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/share-error-mobile-approved.png",
+          "actual": "images/share-error-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 20,
+      "state": "share-created",
+      "name": "分享创建成功",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P1",
+      "title": "核心分享意图没有在成功后完成",
+      "reason": "实际成功后关闭弹窗，仅提示再点分享，用户必须重新寻找链接；批准稿直接交付可复制链接。",
+      "action": "创建完成后基于刷新后的分享上下文打开链接弹窗，显示有效邀请链接和复制操作。",
+      "acceptance": "一次创建后即可复制并在无痕窗口打开；不再次创建、不复制管理凭证，复制失败可手动选取。",
+      "caveat": "不要求自动写入剪贴板；应保留用户手动复制的选择。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/share-created-desktop-approved.png",
+          "actual": "images/share-created-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/share-created-mobile-approved.png",
+          "actual": "images/share-created-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 21,
+      "state": "replying",
+      "name": "评论下方回复",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "输入框与滚动使回复上下文变弱",
+      "reason": "实际打开回复后内容滚动到输入框附近，手机上原评论/处理结果容易离开视口；输入框更高，待处理评论也出现“需要再次修改”。",
+      "action": "统一行内表单高度与缩进，合理滚动保留回复对象；按状态显示再次修改选项，保存按钮用“保存回复”。",
+      "acceptance": "能清楚知道正在回复哪条评论；切换目标保留草稿；未处理需求不展示无意义的“再次”修改选项。",
+      "caveat": "保留回复历史和编辑自己回复的能力，不通过隐藏内容来凑截图高度。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/replying-desktop-approved.png",
+          "actual": "images/replying-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/replying-mobile-approved.png",
+          "actual": "images/replying-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 22,
+      "state": "replying-review",
+      "name": "回复与再次修改",
+      "verdict": "conditional",
+      "verdictLabel": "有条件通过",
+      "priority": "P2",
+      "title": "语义基本正确，随共享回复组件修正",
+      "reason": "回复与再次修改已分开，符合普通讨论不撤销验收的目标。表单尺寸、滚动和状态选项需和第21项统一。",
+      "action": "保留默认普通回复；只有明确需要再次修改才重开目标需求；结果摘要在回复时仍易于找到。",
+      "acceptance": "普通回复保持已有验收；勾选后仅重开对应需求，他人状态不变；草稿与原文不丢失。",
+      "caveat": "既有行为回归支持该语义；结构接近不代表所有间距已经通过。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/replying-review-desktop-approved.png",
+          "actual": "images/replying-review-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/replying-review-mobile-approved.png",
+          "actual": "images/replying-review-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 23,
+      "state": "commenting-inline",
+      "name": "元素讨论下方评论",
+      "verdict": "conditional",
+      "verdictLabel": "有条件通过",
+      "priority": "P2",
+      "title": "位置正确，统一表单规格后复核",
+      "reason": "新增评论已在当前元素讨论下方，方向正确；字号、输入高度、操作排列与回复表单还不一致。",
+      "action": "复用同一行内表单规范，保留“评论这个元素”的明确对象，并减少无效留白。",
+      "acceptance": "新评论属于当前元素和当前身份；取消不改历史评论；保存后仍在该讨论，快捷键有效。",
+      "caveat": "新增个人需求与普通回复不能为外观统一而合并为同一种数据。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/commenting-inline-desktop-approved.png",
+          "actual": "images/commenting-inline-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/commenting-inline-mobile-approved.png",
+          "actual": "images/commenting-inline-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 24,
+      "state": "member-profile",
+      "name": "头像与完整姓名",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "本人头像缺少身份资料层",
+      "reason": "实际点击自己的头像直接进入改名，不展示稿中的完整姓名、身份和当前浏览器说明。",
+      "action": "先展示资料卡，再提供修改自己名字；显示名与角色分开，改名不改变身份。",
+      "acceptance": "完整姓名、角色和“这是当前浏览器身份”可见；改名后原评论归属与权限保持。",
+      "caveat": "不能以同名恢复其他浏览器权限；不为资料卡引入强制注册。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/member-profile-desktop-approved.png",
+          "actual": "images/member-profile-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/member-profile-mobile-approved.png",
+          "actual": "images/member-profile-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 25,
+      "state": "sync-info",
+      "name": "发起人同步修复说明",
+      "verdict": "changes",
+      "verdictLabel": "需修改",
+      "priority": "P2",
+      "title": "只有复制按钮，恢复说明不够可检查",
+      "reason": "实际没有可见的排查指令文本框，用户无法确认复制内容；剪贴板被拒绝时也缺少手动选取退路。",
+      "action": "恢复分步说明与只读指令文本，支持手动选取、复制成功/失败反馈，并明确恢复同一会话且不自动修改。",
+      "acceptance": "拒绝剪贴板权限仍可取得完整指令；参与者不获得发起人同步管理入口；不泄露凭证。",
+      "caveat": "这是恢复路径的可用性问题，不能通过一句“复制排查说明”视为完整还原。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/sync-info-desktop-approved.png",
+          "actual": "images/sync-info-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/sync-info-mobile-approved.png",
+          "actual": "images/sync-info-mobile-actual.png"
+        }
+      }
+    },
+    {
+      "number": 26,
+      "state": "participants-overflow",
+      "name": "参与者超过 3 人",
+      "verdict": "conditional",
+      "verdictLabel": "有条件通过",
+      "priority": "P3",
+      "title": "人数控件基本符合，保持真实数据",
+      "reason": "三个头像上限、总人数与完整成员页已接入。右侧样例已发布新版，而稿中仍是待处理，这属于截图场景数据差异。",
+      "action": "保留真实人数；复核完整姓名提示、键盘焦点与手机点击区域，不要求头像配色与演示逐个一致。",
+      "acceptance": "1/3人不显示数字入口，4/5人显示总人数；点击进入成员页；移除后更新，参与者不能移除他人。",
+      "caveat": "本项按成员控件评审，不把背景评论状态不同算作人数控件缺陷。",
+      "evidence": {
+        "desktop": {
+          "approved": "images/participants-overflow-desktop-approved.png",
+          "actual": "images/participants-overflow-desktop-actual.png"
+        },
+        "mobile": {
+          "approved": "images/participants-overflow-mobile-approved.png",
+          "actual": "images/participants-overflow-mobile-actual.png"
+        }
+      }
+    }
+  ]
+}

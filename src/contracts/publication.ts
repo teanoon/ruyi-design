@@ -18,3 +18,8 @@ export const publicationSchema = z.object(publicationFields).superRefine((value,
   }
 });
 export type PublicationInput = z.input<typeof publicationSchema>;
+
+/** A short factual history label; never invent a description of the change. */
+export function publicationSummary(revision: { source?: string; request?: string }) {
+  return revision.request?.trim().replace(/\s+/g, ' ').slice(0, 160) || (revision.source === 'feedback' ? '根据评审反馈更新' : revision.source === 'conversation' ? '按要求更新设计' : '初次发布');
+}

@@ -29,12 +29,14 @@ try{
  const page=await browser.newPage();page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const go=async()=>{await page.goto(server.info().reviewUrl,{waitUntil:'load'});await page.locator('[data-comment-id]').first().waitFor()};await go();
  const card=id=>page.locator(`[data-comment-id="${cases[id]?.id||id}"]`);
- const expected={new:['定位','查看原版本','编辑','删除'],reopened:['定位','查看原版本','回复','编辑','撤销重新打开'],released:['定位','查看原版本','回复','编辑'],queued:['定位','查看原版本','回复'],processing:['定位','查看原版本','回复'],clarification:['定位','查看原版本','回复'],review:['定位','查看原版本','回复','确认解决','重新打开'],resolved:['定位','查看原版本','回复','重新打开'],archived:['定位','查看原版本','回复','重新打开']};
+ const expected={new:['编辑','删除'],reopened:['回复','编辑','撤销重新打开'],released:['回复','编辑'],queued:['回复'],processing:['回复'],clarification:['回复'],review:['回复','确认解决','重新打开'],resolved:['回复','重新打开'],archived:['回复','重新打开']};
  for(const width of [1280,390]){
   await page.setViewportSize({width,height:900});
+  if(width<=760&&!await page.locator('.feedback').isVisible())await page.locator('#feedback-open').click();
   for(const[id,actions]of Object.entries(expected)){
    await page.locator(id==='resolved'||id==='archived'?'#archive-tab':'#active-tab').click();
    assert.deepEqual(await card(id).locator('.comment-actions button').allTextContents(),actions,`${id}/${width}`);
+   assert.deepEqual(await card(id).locator('..').locator('.discussion-tools button').allTextContents(),['定位元素','查看原版本'],`group location tools ${id}/${width}`);
    for(const button of await card(id).locator('.comment-actions button').all())assert(await button.isVisible());
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -44,25 +46,25 @@ try{
  await page.setViewportSize({width:1280,height:900});
  await page.frameLocator('iframe').first().locator('#archived').click();await page.locator('#archive-tab[aria-pressed="true"]').waitFor();assert.equal(await page.locator('#archive-tab').getAttribute('aria-pressed'),'true');assert(await page.locator('#composer').isHidden());assert.equal(f.comment(cases.archived.id).status,'resolved');
  await page.frameLocator('iframe').first().locator('#legacy').click();await page.waitForFunction(()=>document.getElementById('comment-text').value==='Feedback legacy'&&!document.getElementById('composer').hidden);assert.equal(await page.getByLabel('评论内容',{exact:true}).inputValue(),'Feedback legacy');await page.getByRole('button',{name:'取消',exact:true}).click();
- await page.locator('#active-tab').click();await card('queued').getByRole('button',{name:'回复',exact:true}).click();await page.getByLabel('评论内容',{exact:true}).fill('Follow-up while queued');await page.getByRole('button',{name:'保存评论',exact:true}).click();await page.getByText('你：Follow-up while queued',{exact:true}).waitFor();assert.equal(f.comment(cases.queued.id).status,'needs_clarification');assert.equal(store.get('batch','batch-queued').items[0].thread.length,0);
+ await page.locator('#active-tab').click();await card('queued').getByRole('button',{name:'回复',exact:true}).click();await page.getByLabel('评论内容',{exact:true}).fill('Follow-up while queued');await page.getByRole('button',{name:'保存回复',exact:true}).click();await page.locator('.thread .reply-body').getByText('Follow-up while queued',{exact:true}).waitFor();assert.equal(f.comment(cases.queued.id).status,'needs_clarification');assert.equal(store.get('batch','batch-queued').items[0].thread.length,0);
  // Two browsers start independent drafts for one element; the loser retains all text.
  const second=await browser.newPage();await second.goto(server.info().reviewUrl,{waitUntil:'load'});
  await page.frameLocator('iframe').first().locator('#race').click();await second.frameLocator('iframe').first().locator('#race').click();
  await page.getByLabel('评论内容',{exact:true}).fill('First race requirement');await second.getByLabel('评论内容',{exact:true}).fill('Second race requirement');
  await page.getByRole('button',{name:'保存评论',exact:true}).click();await page.getByText('First race requirement',{exact:true}).waitFor();
  await second.getByRole('button',{name:'保存评论',exact:true}).click();await second.getByRole('button',{name:'在已有讨论中补充',exact:true}).waitFor();assert.equal(await second.getByLabel('评论内容',{exact:true}).inputValue(),'Second race requirement');
- await second.getByRole('button',{name:'在已有讨论中补充',exact:true}).click();assert.equal(await second.getByLabel('评论内容',{exact:true}).inputValue(),'Second race requirement');await second.getByRole('button',{name:'保存评论',exact:true}).click();await second.getByText('你：Second race requirement',{exact:true}).waitFor();
+ await second.getByRole('button',{name:'在已有讨论中补充',exact:true}).click();assert.equal(await second.getByLabel('评论内容',{exact:true}).inputValue(),'Second race requirement');await second.getByRole('button',{name:'保存回复',exact:true}).click();await second.locator('.thread .reply-body').getByText('Second race requirement',{exact:true}).waitFor();
  const races=server.session.context().comments.filter(c=>c.target.context.anchor?.reviewId==='race');assert.equal(races.length,1);assert.equal(races[0].text,'First race requirement');await second.close();
  // Release test-only queued fixtures so a direct design publication can proceed.
  for(const id of ['queued','processing']){const batch=store.get('batch',`batch-${id}`);batch.status='awaiting_review';delete batch.leaseToken;store.put('batch',batch);}
  await page.reload();await card('review').getByRole('button',{name:'回复',exact:true}).click();await page.getByLabel('评论内容',{exact:true}).fill('Unsaved historical comparison');
- await card('review').getByRole('button',{name:'查看原版本',exact:true}).click();await page.locator('#history-banner').waitFor();assert((await page.locator('#history-banner').textContent()).includes('正在查看评论原版本 · 只读'));await page.frameLocator('iframe').first().getByRole('heading',{name:'Original',exact:true}).waitFor();
+ await card('review').locator('..').getByRole('button',{name:'查看原版本',exact:true}).click();await page.locator('#history-banner').waitFor();assert((await page.locator('#history-banner').textContent()).includes('正在查看评论原版本 · 只读'));await page.frameLocator('iframe').first().getByRole('heading',{name:'Original',exact:true}).waitFor();
  await page.frameLocator('iframe').first().locator('#historical-input').focus();await page.keyboard.type('must not change');assert.equal(await page.frameLocator('iframe').first().locator('#historical-input').inputValue(),'Original field');
  await writeFile(path.join(design,'index.html'),html('Newest during history'));await server.publish({source:'conversation',request:'Publish while comparing',idempotencyKey:'history-newest',expectedBaseRevision:server.info().revisionId});
  assert.equal(await page.getByLabel('评论内容',{exact:true}).inputValue(),'Unsaved historical comparison');await page.locator('#return-latest').click();await page.frameLocator('iframe').first().getByRole('heading',{name:'Newest during history',exact:true}).waitFor();assert.equal(await page.getByLabel('评论内容',{exact:true}).inputValue(),'Unsaved historical comparison');assert.equal(f.comment(cases.review.id).status,'awaiting_review');
  await page.getByRole('button',{name:'取消',exact:true}).click();
  // Return gracefully when the original object's combination is removed from latest.
- await card('review').getByRole('button',{name:'查看原版本',exact:true}).click();await page.locator('#history-banner').waitFor();
+ await card('review').locator('..').getByRole('button',{name:'查看原版本',exact:true}).click();await page.locator('#history-banner').waitFor();
  const missing={schemaVersion:1,id:'comment-actions',name:'Removed entry',devices:[{id:'desktop',name:'Desktop',width:1000,height:800}],pages:[{id:'other',name:'Other',states:[{id:'default',name:'Default',entries:{desktop:{path:'index.html'}}}]}]};
  await writeFile(path.join(design,'manifest.json'),JSON.stringify(missing));await server.publish({source:'conversation',request:'Remove old combination',idempotencyKey:'remove-combination',expectedBaseRevision:server.info().revisionId});
  await page.locator('#return-latest').click();await page.locator('#history-banner').waitFor({state:'hidden'});await page.getByText('评论对应的页面、状态或设备已不存在，原版本上下文仍保留。',{exact:true}).waitFor();

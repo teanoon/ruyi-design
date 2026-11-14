@@ -18,7 +18,9 @@ export type BridgeMessage = {
     | "restored"
     | "styles"
     | "locate"
-    | "located";
+    | "located"
+    | "markers"
+    | "discussion";
   payload?: any;
 };
 export function isBridgeMessage(value: unknown): value is BridgeMessage {
@@ -43,6 +45,8 @@ export function isBridgeMessage(value: unknown): value is BridgeMessage {
       "styles",
       "locate",
       "located",
+      "markers",
+      "discussion",
     ].includes(m.type)
   );
 }

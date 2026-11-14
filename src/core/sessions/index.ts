@@ -8,6 +8,8 @@ import { Feedback, type Batch, type Comment } from "../feedback/index.js";
 import { snapshot, changeMode, type Revision } from "../revisions/index.js";
 import { ensure } from "../errors.js";
 import { combinations, type Target } from "../../contracts/catalog.js";
+import { HostedConnection } from "../../hosted/client.js";
+import { assetHash } from "../../hosted/assets.js";
 
 export class ReviewSession {
   id: string;
@@ -15,6 +17,8 @@ export class ReviewSession {
   feedback: Feedback;
   closed = false;
   publishing = false;
+  sharingSetup = false;
+  hosted?: HostedConnection;
   constructor(
     public projectRoot: string,
     public designRoot: string,
@@ -40,6 +44,11 @@ export class ReviewSession {
     });
     this.feedback = new Feedback(this.store);
     this.feedback.recover();
+    const association = this.store.get<any>("hosted", "association");
+    if (association && !association.ended) {
+      this.hosted = new HostedConnection(this);
+      if (association.initialized) this.hosted.start();
+    }
   }
   static async open(
     projectRoot: string,
@@ -86,15 +95,18 @@ export class ReviewSession {
   context() {
     this.feedback.recover();
     const batches = this.store.all<Batch>("batch");
+    const shared = this.hosted?.ready ? this.hosted.project() : undefined;
+    const lastAssociation = this.store.get<any>("hosted", "association");
     return {
       sessionId: this.id,
       projectRoot: this.projectRoot,
       designRoot: this.designRoot,
-      revision: this.active(),
-      comments: this.store.all<Comment>("comment"),
-      batches: batches.map(({ leaseToken, ...b }) => b),
+      revision: shared?.revision ? { ...shared.revision, mode: "reload" } : this.active(),
+      comments: shared?.comments ?? this.store.all<Comment>("comment"),
+      batches: shared?.batches ?? batches.map(({ leaseToken, ...b }) => b),
+      ...(this.hosted ? { sharing: this.hosted.info() } : lastAssociation?.ended ? { sharing: { shareId: lastAssociation.shareId, ended: true, connected: false } } : {}),
       cursor: this.store.cursor(),
-      activity: batches.some((b) => b.status === "processing")
+      activity: (shared?.batches ?? batches).some((b) => b.status === "processing")
         ? "working"
         : "idle",
     };
@@ -129,6 +141,8 @@ export class ReviewSession {
       "feedback_active", "Finish or release queued/processing feedback before publishing a conversation request", 409);
   }
   async publish(input: PublicationInput, validate: (revision: Revision) => Promise<void>) {
+    ensure(!this.sharingSetup, "sharing_in_progress", "Wait for initial sharing to finish before publishing", 409);
+    const hosted = this.hosted?.ready ? this.hosted : undefined;
     const args = publicationSchema.parse(input);
     const conversation = args.source === "conversation";
     const previous = this.store.all<Revision>("revision").find(r => r.key === args.idempotencyKey);
@@ -141,18 +155,21 @@ export class ReviewSession {
       return previous;
     }
     ensure(!this.publishing, "publish_busy", "Another publication is running", 409);
-    if (conversation) this.ensureNoActiveFeedback();
-    const batch = conversation ? undefined : this.feedback.lease(args.batchId!, args.leaseToken!);
+    if (conversation && !hosted) this.ensureNoActiveFeedback();
+    const batch = conversation || hosted ? undefined : this.feedback.lease(args.batchId!, args.leaseToken!);
     ensure(this.active()?.id === args.expectedBaseRevision, "stale_revision", "Reload current revision before publishing", 409);
     if (batch) ensure(batch.items.every(item => this.feedback.comment(item.id).results.some(r => r.batchId === batch.id)),
       "missing_results", "Record a result and scope for every batch item before publishing");
     this.publishing = true;
     let revision: Revision | undefined;
     try {
-      revision = await snapshot(this.designRoot, this.dataRoot);
+      const requestHash = assetHash(JSON.stringify(args));
+      const pending = hosted ? this.store.get<{ revision: Revision; requestHash: string }>("hosted-publication", args.idempotencyKey) : undefined;
+      ensure(!pending || pending.requestHash === requestHash, "key_conflict", "Publication key belongs to another request", 409);
+      revision = pending?.revision ?? await snapshot(this.designRoot, this.dataRoot);
       await validate(revision);
-      if (conversation) this.ensureNoActiveFeedback();
-      else this.feedback.lease(args.batchId!, args.leaseToken!);
+      if (conversation && !hosted) this.ensureNoActiveFeedback();
+      else if (!hosted) this.feedback.lease(args.batchId!, args.leaseToken!);
       ensure(this.active()?.id === args.expectedBaseRevision, "stale_revision", "Active revision changed during validation", 409);
       revision.mode = changeMode(this.active()!, revision);
       revision.key = args.idempotencyKey;
@@ -161,6 +178,10 @@ export class ReviewSession {
       if (conversation) revision.request = args.request;
       else revision.batchId = args.batchId;
       const rev = revision;
+      if (hosted) {
+        this.store.put("hosted-publication", { id: args.idempotencyKey, revision: rev, requestHash });
+        await hosted.publish(args, rev);
+      }
       this.store.transaction(() => {
         this.store.put("revision", rev);
         this.store.put("meta", { id: "active", revisionId: rev.id });
@@ -169,13 +190,14 @@ export class ReviewSession {
       });
       return rev;
     } catch (error) {
-      if (revision) await rm(path.join(this.dataRoot, "revisions", revision.id), { recursive: true, force: true });
+      if (revision && !hosted) await rm(path.join(this.dataRoot, "revisions", revision.id), { recursive: true, force: true });
       throw error;
     } finally { this.publishing = false; }
   }
   close() {
     if (!this.closed) {
       this.closed = true;
+      this.hosted?.close();
       this.store.close();
     }
   }

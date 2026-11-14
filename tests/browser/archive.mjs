@@ -20,10 +20,10 @@ try{
  const first=page.locator(`[data-comment-id="${unaddressed.id}"]`),second=page.locator(`[data-comment-id="${reopened.id}"]`);
  assert.equal(await page.getByRole('button',{name:'归档',exact:true}).count(),0);
  await second.getByRole('button',{name:'撤销重新打开',exact:true}).click();
- await page.getByText('已归档（2）',{exact:true}).waitFor();
+ await page.locator('#archive-tab').filter({hasText:'2'}).waitFor();
  await page.locator('#archive-tab').click();await first.getByRole('button',{name:'重新打开',exact:true}).click();
  await page.locator('#active-comments').locator(`[data-comment-id="${unaddressed.id}"]`).getByRole('button',{name:'撤销重新打开',exact:true}).click();
- await page.reload();await page.getByText('已归档（2）',{exact:true}).waitFor();
+ await page.reload();await page.locator('#archive-tab').filter({hasText:'2'}).waitFor();
  assert.equal(f.comment(unaddressed.id).resolution,'archived');
  assert.equal(f.comment(unaddressed.id).results[0].action,'unaddressed');
  assert.equal(f.comment(unaddressed.id).status,'resolved');assert.equal(f.comment(reopened.id).status,'resolved');assert.deepEqual(errors,[]);

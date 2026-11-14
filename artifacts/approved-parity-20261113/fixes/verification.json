@@ -1,0 +1,15 @@
+{
+  "pairs": 54,
+  "states": 27,
+  "allImagePairsLoaded": true,
+  "controlsVerified": [
+    "navigation",
+    "search",
+    "filter",
+    "pixel zoom",
+    "component overlay"
+  ],
+  "mobileNoHorizontalOverflow": true,
+  "pageErrors": [],
+  "httpErrors": []
+}

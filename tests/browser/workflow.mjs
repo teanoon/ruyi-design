@@ -140,16 +140,18 @@ export async function workflow({
     await page.getByRole("button", { name: "设置", exact: true }).click();
     await page.getByLabel("状态", { exact: true }).selectOption("error");
     await page.getByLabel("设备", { exact: true }).selectOption("mobile");
-    await page.locator(".comment-card").filter({ hasText: "增加登录按钮的留白。" }).getByRole("button", { name: "定位", exact: true }).click();
+    await page.locator(".comment-card").filter({ hasText: "增加登录按钮的留白。" }).locator("..").getByRole("button", { name: "定位元素", exact: true }).click();
     await page.getByText("已切换到评论对应的设计并定位元素。", { exact: true }).waitFor();
-    await frame().locator("[data-ruyi-design-overlay]").waitFor({ state: "visible" });
+    await frame().locator("[data-ruyi-design-overlay][aria-hidden=true]").waitFor({ state: "visible" });
     assert.equal(await page.getByLabel("设备", { exact: true }).inputValue(), "desktop");
     assert.equal(await frame().locator("#email").inputValue(), "review@example.test");
     assert.equal((await call("ruyi_design_get_review_context", sid)).comments[0].target.revisionId, info.revisionId);
     await page.getByRole("button", { name: "确认解决" }).click();
-    await page.getByText("已归档（1）", { exact: true }).waitFor();
+    await page.locator("#archive-tab b").filter({ hasText: /^1$/ }).waitFor();
     // A JS reload restores safe fields and preserves unsaved composer content.
-    await frame().getByRole("button", { name: "登录工作空间" }).click();
+    // Reuse the still-pending input discussion; the resolved button discussion
+    // opens its archive rather than creating a second comment on that element.
+    await frame().locator("#email").click();
     await page.getByLabel("评论内容").fill("尚未保存的输入也必须保留");
     const draft = (await call("ruyi_design_get_review_context", sid)).comments.find(
       (c) => c.status === "draft",

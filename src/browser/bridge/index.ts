@@ -1,6 +1,7 @@
 import { bindShortcuts, isShortcutAction, type ShortcutAction } from "../../contracts/shortcuts.js";
 import { BRAND, BRAND_COLORS } from "../../contracts/brand.js";
 import { isBridgeMessage, type BridgeMessage } from "../../contracts/bridge.js";
+import { HOSTED_PREVIEW_QUERY } from "../../contracts/urls.js";
 
 declare global {
   interface Window {
@@ -65,6 +66,35 @@ if (config && window.parent !== window) {
     });
     if (topLayer && !outline.matches(":popover-open")) outline.showPopover();
   };
+  const pins = document.createElement("div"); pins.setAttribute(BRAND.overlayAttribute, ""); pins.setAttribute("aria-label", "元素讨论编号");
+  if (typeof pins.showPopover === "function") pins.setAttribute("popover", "manual");
+  pins.style.cssText = "all:initial;position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100vh;max-width:none;max-height:none;background:transparent;pointer-events:none;overflow:hidden;z-index:2147483646";
+  let markerTargets: { target: Element; button: HTMLButtonElement }[] = [];
+  function positionMarkers() {
+    for (const { target, button } of markerTargets) {
+      const rect = target.getBoundingClientRect(); const shown = mode !== "experience" && visible(target) && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+      button.style.display = shown ? "flex" : "none";
+      if (shown) { button.style.left = Math.min(innerWidth - 26, Math.max(3, rect.right - 9)) + "px"; button.style.top = Math.min(innerHeight - 26, Math.max(3, rect.top - 9)) + "px"; }
+    }
+  }
+  function renderMarkers(markers: any[]) {
+    pins.replaceChildren(); markerTargets = [];
+    if (!pins.isConnected) document.body.append(pins);
+    for (const marker of markers.slice(0, 5000)) {
+      if (typeof marker.id !== "string" || marker.id.length > 80 || !/^\d{2,4}$/.test(marker.number) || typeof marker.anchor?.selector !== "string") continue;
+      try {
+        const matches = document.querySelectorAll(marker.anchor.selector);
+        if (matches.length !== 1 || matches[0].closest(`[${BRAND.overlayAttribute}]`)) continue;
+        const button = document.createElement("button"); button.type = "button"; button.dataset.ruyiDiscussion = marker.id; button.textContent = marker.number; button.setAttribute("aria-label", `查看讨论 ${marker.number}`);
+        button.style.cssText = `all:initial;position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid white;background:${BRAND_COLORS.primary};color:white;font:11px/1.5 system-ui,sans-serif;box-shadow:0 1px 5px #213d3033;pointer-events:auto;cursor:pointer`;
+        button.onfocus = () => { button.style.outline = "2px solid white"; }; button.onblur = () => { button.style.outline = "none"; };
+        pins.append(button); markerTargets.push({ target: matches[0], button });
+      } catch { /* Stale or ambiguous anchors never guess an element. */ }
+    }
+    if (pins.hasAttribute("popover") && !pins.matches(":popover-open")) pins.showPopover();
+    positionMarkers();
+  }
+  window.addEventListener("scroll", positionMarkers, true); window.addEventListener("resize", positionMarkers);
   const key = (e: Element) =>
     e.getAttribute("data-review-id")
       ? `[data-review-id="${CSS.escape(e.getAttribute("data-review-id")!)}"]`
@@ -73,6 +103,11 @@ if (config && window.parent !== window) {
         : e.getAttribute("name")
           ? `${e.tagName.toLowerCase()}[name="${CSS.escape(e.getAttribute("name")!)}"]`
           : undefined;
+  const contextUrl = () => {
+    const url = new URL(location.href);
+    url.searchParams.delete(HOSTED_PREVIEW_QUERY);
+    return url;
+  };
   function selector(e: Element): string {
     const k = key(e);
     if (k) return k;
@@ -84,7 +119,7 @@ if (config && window.parent !== window) {
   function capture() {
     return {
       path: location.pathname,
-      query: location.search,
+      query: contextUrl().search,
       hash: location.hash,
       scroll: { x: scrollX, y: scrollY },
       fields: [...document.querySelectorAll("input,textarea,select")]
@@ -171,8 +206,9 @@ if (config && window.parent !== window) {
     }
     if (m.type === "mode") {
       mode = m.payload;
-      hide();
+      hide(); positionMarkers();
     }
+    if (m.type === "markers" && Array.isArray(m.payload)) renderMarkers(m.payload);
     if (m.type === "capture") {
       try {
         send("captured", capture());
@@ -260,7 +296,7 @@ if (config && window.parent !== window) {
   document.addEventListener(
     "pointermove",
     (e) => {
-      if (mode === "experience" || mode === "readonly") return;
+      if (mode === "experience" || mode === "readonly" || e.target instanceof Element && e.target.closest(`[${BRAND.overlayAttribute}]`)) return;
       if (mode === "region" && start)
         show({
           x: Math.min(start.x, e.clientX),
@@ -306,7 +342,7 @@ if (config && window.parent !== window) {
       start = undefined;
       send("selection", {
         anchor: { kind: "region", rect: r },
-        url: location.href,
+        url: contextUrl().href,
         viewport: { width: innerWidth, height: innerHeight },
         state: capture(),
       });
@@ -317,6 +353,8 @@ if (config && window.parent !== window) {
     "click",
     (e) => {
       if (mode === "experience") return;
+      const pin = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ruyi-discussion]") : null;
+      if (pin && pins.contains(pin)) { e.preventDefault(); e.stopImmediatePropagation(); send("discussion", { id: pin.dataset.ruyiDiscussion }); return; }
       e.preventDefault();
       e.stopImmediatePropagation();
       if (mode !== "element" || !(e.target instanceof Element)) return;
@@ -342,7 +380,7 @@ if (config && window.parent !== window) {
             height: r.height,
           },
         },
-        url: location.href,
+        url: contextUrl().href,
         viewport: { width: innerWidth, height: innerHeight },
         state: capture(),
       });

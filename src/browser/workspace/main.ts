@@ -4,6 +4,11 @@ import { adjacent, bindShortcuts, isShortcutAction, type ShortcutAction } from "
 import { commentActions, commentFacts, findElementComment, type CommentAction } from "../../contracts/comment-actions.js";
 import { BRAND } from "../../contracts/brand.js";
 import "../styles/workspace.css";
+import "../styles/team-workspace.css";
+import { renderTeamComments, followArchiveSelection } from "./team-comments.js";
+import { icon } from "./icons.js";
+import { renderCollaboration, showSynchronizationHelp } from "./collaboration.js";
+import { hostedDialog, browserCredential, dialogShell } from "./hosted.js";
 import "../../../design/components/connection-status.css";
 import { isBridgeMessage, type BridgeMessage } from "../../contracts/bridge.js";
 import { routedUrl } from "../../contracts/urls.js";
@@ -17,12 +22,16 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 const params = new URLSearchParams(location.search);
 const session = params.get("session") ?? "";
+const hostedWorkspace = params.get("hosted") === "1";
+const identityKey = `ruyi-hosted:${session}:identity`;
+const invitationKey = `ruyi-hosted:${session}:invitation`;
 const gatewayPort = params.get("port");
 function apiUrl(route: string) {
   const base = new URL("/", location.origin);
   if (gatewayPort) base.searchParams.set("port", gatewayPort);
   return routedUrl(base.href, `api/sessions/${session}/${route}`).href;
 }
+const suppliedInvitation = new URLSearchParams(location.hash.slice(1)).get("invitation");
 let token = new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
 const tokenKey = `${BRAND.tokenNamespace}:${session}:token`;
 try {
@@ -40,17 +49,34 @@ if (token) {
       history.replaceState(null, "", location.pathname + location.search);
   } catch { /* Keep the fragment when storage is unavailable. */ }
 }
+if (hostedWorkspace && !token) {
+  try { token = localStorage.getItem(identityKey) ?? localStorage.getItem(invitationKey) ?? ""; } catch { /* The error below explains missing access. */ }
+}
 let context: any;
 let historicalRevision: any;
 let originalCommentId: string | undefined = params.get("comment") ?? undefined;
 const displayedRevision = () => historicalRevision ?? context.revision;
 let selection: Target | undefined;
 let editing: string | undefined;
+let editingVersion: number | undefined;
+let selectedHostedTarget: Target | undefined;
+let replyIntent = "discussion";
+let hostedFilter = "all";
+let selectedDiscussionId: string | undefined;
+const replyDrafts = new Map<string, { text: string; change: boolean }>();
+function rememberReply() {
+  if (context && editing?.startsWith("reply:") && !el("composer").hidden)
+    replyDrafts.set(editing.slice(6), { text: el<HTMLTextAreaElement>("comment-text").value, change: el<HTMLInputElement>("reply-change").checked });
+}
+let composerGeneration = 0;
+let saveOperation: { payload: string; id: string } | undefined;
 let activeCommentId: string | undefined;
 let mode = "element";
 let composerBeforePreview = false;
 let cursor = 0;
 let connected = false;
+let accessStopped = false;
+let eventController: AbortController | undefined;
 type View = {
   kind: "page" | "component" | "tokens";
   id: string;
@@ -83,22 +109,49 @@ function notice(text: string, tone: "info" | "error" | "warning" = "info") {
   node.dataset.tone = tone;
   node.setAttribute("role", tone === "error" ? "alert" : "status");
 }
-async function api(route: string, body?: unknown, method?: string) {
+async function api(route: string, body?: unknown, method?: string, operationId?: string) {
   const r = await fetch(apiUrl(route), {
     method: method ?? (body ? "POST" : "GET"),
     headers: {
       Authorization: `Bearer ${token}`,
       ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(operationId ? { "Idempotency-Key": operationId } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await r.json();
+  if (hostedWorkspace && (data.error?.code === "share_closed" || r.status === 401)) stopHostedView(r.status === 410 ? "分享已结束，远程数据正在清理。" : "访问权限已失效或被撤销。");
   if (!r.ok) throw Object.assign(new Error(data.error?.message ?? r.statusText), { code: data.error?.code, details: data.error?.details });
   return data;
 }
+async function hostedCommand(action: string, fields: object = {}) {
+  if (!hostedWorkspace) return api("hosted/commands", { action, fields });
+  const response = await fetch(`/api/shares/${session}/commands`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ protocolVersion: 1, shareId: session, operationId: crypto.randomUUID(), action, ...fields }) });
+  const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? "操作失败，请重试。");
+  return data;
+}
+async function ensureParticipant() {
+  if (!hostedWorkspace || context.hosted.actor.id !== "visitor") return true;
+  return hostedDialog({ title: "取个名字，一起评审", label: "你的名字", description: "无需注册，名字会显示在你的评论和需求旁。", submit: "加入评审", hideCancel: true, dialogClass: "naming-dialog", placeholder: "例如：小满", inputHelp: "身份保存在当前浏览器。名字可以修改，重名不会共享权限。换浏览器或清除数据后，将作为新的参与者，无法自动编辑原来的评论。", footnote: "所有人都能查看，你只需验收自己提出的需求。", onSubmit: async name => {
+    const credential = browserCredential();
+    const response = await fetch(`/api/shares/${session}/join`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ protocolVersion: 1, name, credential }) });
+    const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? "未能保存身份，请重试。");
+    try { localStorage.setItem(identityKey, credential); }
+    catch { throw new Error("浏览器无法保存匿名身份，请允许本站存储后重试。"); }
+    token = credential; await refresh();
+    try { sessionStorage.setItem(tokenKey, credential); } catch { /* Persistent identity still works. */ }
+  } });
+}
+function renderSharing() {
+  renderCollaboration(el("sharing-controls"), {
+    context, hostedWorkspace, ensureParticipant, hostedCommand, api, refresh, notice, stopHostedView,
+    invitation: () => { try { return localStorage.getItem(invitationKey) ?? ""; } catch { return ""; } },
+    saveInvitation: credential => { try { localStorage.setItem(invitationKey, credential); } catch { /* Link remains available in the dialog. */ } },
+  });
+}
 const button = (
   text: string,
-  fn: () => void | Promise<void>,
+  fn: () => unknown | Promise<unknown>,
   className = "",
 ) => {
   const b = document.createElement("button");
@@ -129,6 +182,7 @@ function choose(next: View, reveal = false) {
     if (!available.some(d => d.id === next.device) && available.length) next = { ...next, device: available[0].id };
   }
   view = next;
+  document.querySelector(".navigation")?.classList.remove("mobile-open");
   const q = new URLSearchParams({
     session,
     kind: view.kind,
@@ -137,6 +191,7 @@ function choose(next: View, reveal = false) {
     ...(view.state ? { state: view.state } : {}),
   });
   if (gatewayPort) q.set("port", gatewayPort);
+  if (hostedWorkspace) q.set("hosted", "1");
   if (historicalRevision) {
     q.set("revision", historicalRevision.id);
     if (originalCommentId) q.set("comment", originalCommentId);
@@ -267,7 +322,7 @@ function renderCanvas(restores = new Map<string, any>()) {
   }
   clearTimeout(locateTimer);
   el("history-banner").hidden = !historicalRevision;
-  el("history-version").textContent = historicalRevision ? `正在查看评论原版本 · 只读 · ${historicalRevision.id.slice(0, 8)}` : "";
+  el("history-version").textContent = historicalRevision ? `正在查看${originalCommentId ? "评论原版本" : "历史版本"} · 只读 · ${versionName(historicalRevision.id)}` : "";
   renderVersion();
   const previewButton = el<HTMLButtonElement>("preview-toggle");
   previewButton.disabled = !!historicalRevision;
@@ -298,7 +353,7 @@ function renderCanvas(restores = new Map<string, any>()) {
   if (devices.disabled) devices.removeAttribute("aria-keyshortcuts");
   else devices.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight");
   el("eyebrow").textContent =
-    view.kind === "page" ? "页面设计" : "设计系统";
+    context.hosted ? historicalRevision ? "历史版本 · 只读" : "当前发布版本 · 所有人可查看" : view.kind === "page" ? "页面设计" : "设计系统";
   if (view.kind === "tokens") {
     el("title").textContent = "设计令牌";
     const grid = document.createElement("div");
@@ -385,22 +440,47 @@ function renderCanvas(restores = new Map<string, any>()) {
     frameCard(c.entry, target, c.name, restores.get(c.name));
   }
 }
+function discussionId(comment: any): string {
+  if (context.hosted) return comment.discussionId ?? comment.id;
+  // Group legacy local records visually; their record IDs and histories remain independent.
+  return context.comments.find((other: any) => sameHostedElement(other.target, comment.target))?.id ?? comment.id;
+}
 function placeComposer() {
   const composer = el("composer");
+  composer.dataset.mode = editing?.startsWith("reply:") ? "reply" : editing ? "edit" : "new";
   for (const card of document.querySelectorAll<HTMLElement>("#comments .comment-card")) { card.classList.remove("editing"); card.classList.toggle("selected", card.dataset.commentId === activeCommentId); }
   const id = editing?.replace(/^reply:/, "");
   const card = [...document.querySelectorAll<HTMLElement>("#comments .comment-card")].find(c => c.dataset.commentId === id);
   if (card && !composer.hidden) {
     card.classList.add("editing");
-    card.querySelector(".comment-actions")!.before(composer);
-  } else el("comments").before(composer);
+    if (editing?.startsWith("reply:")) card.append(composer);
+    else card.querySelector(".comment-actions")!.before(composer);
+  } else {
+    const group = context && selection ? [...document.querySelectorAll<HTMLElement>(".discussion-group")].find(g => g.dataset.discussionId === "new" || context.comments.some((c: any) => discussionId(c) === g.dataset.discussionId && sameHostedElement(c.target, selection!))) : undefined;
+    if (group) group.append(composer); else el("comments").before(composer);
+  }
+  const request = context?.comments.find((c: any) => c.id === editing?.replace(/^reply:/, ""));
+  const replying = !!editing?.startsWith("reply:");
+  el<HTMLTextAreaElement>("comment-text").placeholder = replying ? "写下你的回复…" : "描述你希望如何改进…";
+  el<HTMLButtonElement>("composer").querySelector<HTMLButtonElement>('button[type="submit"]')!.textContent = editing?.startsWith("reply:") ? "保存回复" : "保存评论";
+  el("composer-label").textContent = editing?.startsWith("reply:") ? `回复 ${request?.authorName ?? (context?.hosted ? "评论" : "你")}` : editing ? "编辑评论" : "评论这个元素";
+  el("reply-change-label").hidden = !context?.hosted || !editing?.startsWith("reply:") || !request || !(context.hosted.actor.role === "owner" || request.authorId === context.hosted.actor.id) || !request.results?.length;
 }
 function compose(target: Target, comment?: any) {
-  archiveSelected = comment?.status === "resolved";
+  composerGeneration++;
+  rememberReply();
+  if (!context.hosted) { archiveSelected = comment?.status === "resolved"; if (archiveSelected) hostedFilter = "archive"; else if (hostedFilter === "archive") hostedFilter = "all"; }
   selection = structuredClone(target);
+  const selectedComment = context.comments.find((c: any) => sameHostedElement(c.target, target));
+  selectedDiscussionId = selectedComment ? discussionId(selectedComment) : undefined;
   editing = comment?.id;
+  editingVersion = comment?.messageVersion;
+  saveOperation = undefined;
+  replyIntent = "discussion";
+  el<HTMLInputElement>("reply-change").checked = false;
   activeCommentId = comment?.id;
   el("composer").hidden = false;
+  if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open");
   el("target-label").textContent =
     `${target.kind} / ${target.objectId}${target.stateId ? " / " + target.stateId : ""}${target.exampleId ? " / " + target.exampleId : ""}`;
   el<HTMLTextAreaElement>("comment-text").value = comment?.text ?? "";
@@ -410,7 +490,13 @@ function compose(target: Target, comment?: any) {
 }
 async function locateComment(comment: any, original = false) {
   const target = comment.target as Target;
-  const revision = original ? await api(`revisions/${encodeURIComponent(target.revisionId)}`) : context.revision;
+  let revision = context.revision;
+  try { if (original) revision = await api(`revisions/${encodeURIComponent(target.revisionId)}`); }
+  catch (error: any) {
+    if (error.code !== 'revision_expired') throw error;
+    await showExpiredRevision();
+    return;
+  }
   const combo = combinations(revision.manifest).find((c) =>
     c.kind === target.kind && c.objectId === target.objectId &&
     c.deviceId === target.deviceId &&
@@ -456,103 +542,78 @@ function locateInFrame(f: Frame) {
 }
 let archiveSelected = false;
 function renderComments() {
-  const list = el("comments");
-  list.before(el("composer"));
-  list.replaceChildren();
-  const comments = [...context.comments].reverse() as any[];
-  const active = comments.filter((c) => c.status !== "resolved");
-  const archived = comments.filter((c) => c.status === "resolved");
-  el("count").textContent = String(archiveSelected ? archived.length : active.length);
-  el("active-tab").textContent = `进行中 ${active.length}`;
-  el("archive-tab").textContent = `已归档（${archived.length}）`;
-  el("active-tab").setAttribute("aria-pressed", String(!archiveSelected));
-  el("archive-tab").setAttribute("aria-pressed", String(archiveSelected));
-  const activeList = document.createElement("div");
-  activeList.id = "active-comments";
-  activeList.hidden = archiveSelected;
-  if (!active.length) {
-    const empty = document.createElement("p");
-    empty.className = "hint";
-    empty.textContent = "当前没有未解决的评论。";
-    activeList.append(empty);
-  }
-  list.append(activeList);
-  const archiveList = document.createElement("div");
-  archiveList.id = "archived-comments";
-  archiveList.hidden = !archiveSelected;
-  if (!archived.length) {
-    const empty = document.createElement("p"); empty.className = "hint"; empty.textContent = "这里暂时没有归档评论。"; archiveList.append(empty);
-  }
-  list.append(archiveList);
-  const statusNames: Record<string, string> = {
-    draft: "待处理",
-    submitted: "已纳入更新",
-    needs_clarification: "待澄清",
-    awaiting_review: "待复核",
-    resolved: "已解决",
-  };
-  for (const c of comments) {
-    const card = document.createElement("article");
-    card.className = "comment-card" + (activeCommentId === c.id ? " selected" : "");
-    card.dataset.commentId = c.id;
-    card.dataset.status = c.status;
-    card.tabIndex = -1;
-    const head = document.createElement("div");
-    head.className = "comment-meta";
-    const facts = commentFacts(c, context.batches);
-    const statusName = facts.busy ? (facts.processing ? "处理中" : "已纳入更新") : c.status === "resolved" && c.resolution === "archived" ? "已归档" : statusNames[c.status];
-    head.textContent = `${c.target.objectId} · ${c.target.deviceId ?? "令牌"} · ${statusName}`;
-    const text = document.createElement("p");
-    text.textContent = c.text;
-    card.append(head, text);
-    for (const t of c.thread) {
-      const reply = document.createElement("div");
-      reply.className = "thread";
-      reply.textContent = `${t.author === "agent" ? "AI" : "你"}：${t.text}`;
-      card.append(reply);
-    }
-    const actions = document.createElement("div");
-    actions.className = "comment-actions";
-    const labels: Record<CommentAction, string> = { locate: "定位", original: "查看原版本", edit: "编辑", delete: "删除", reply: "回复", resolve: "确认解决", reopen: "重新打开", cancel_reopen: "撤销重新打开" };
-    for (const action of commentActions(c, context.batches, context.revision.id)) {
-      actions.append(button(labels[action], async () => {
-        if (action === "locate" || action === "original") return locateComment(c, action === "original");
-        if (action === "edit") return compose(c.target, c);
-        if (action === "reply") {
-          compose(c.target);
-          editing = `reply:${c.id}`;
-          activeCommentId = c.id;
-          archiveSelected = c.status === "resolved";
-          renderComments();
-          el("comment-text").focus();
-          return;
-        }
-        if (action === "delete") await api(`comments/${c.id}`, undefined, "DELETE");
-        else await api(`comments/${c.id}/review`, { action });
-        if (editing?.replace(/^reply:/, "") === c.id) {
-          el("composer").hidden = true;
-          composerBeforePreview = false;
-          editing = undefined;
-          selection = undefined;
-        }
-        if (action === "reopen") archiveSelected = false;
-        if (action === "cancel_reopen") archiveSelected = c.previousDraft?.status === "resolved";
-        await refresh();
-      }, action === "resolve" ? "primary" : action === "delete" ? "danger" : ""));
-    }
-    card.append(actions);
-    (c.status === "resolved" ? archiveList : activeList).append(card);
-  }
-  placeComposer();
-  const drafts = comments.filter((c) => c.status === "draft").length;
-  el("pending-count").textContent = drafts
-    ? `${drafts} 条评论待处理`
-    : "没有待处理评论";
+  if (!context) return;
+  renderUpdateNotice();
+  document.body.classList.add('team-workspace');
+  const local = !context.hosted;
+  // Presentation only: local ownership and storage continue to use the existing local API.
+  const discussionContext = local ? {
+    ...context, hosted: { actor: { id: 'local', name: '你', role: 'owner' }, members: [] },
+    comments: context.comments.map((c: any) => ({ ...c, discussionId: discussionId(c), authorId: 'local', authorName: '你', thread: c.thread.map((t: any) => ({ ...t, authorId: t.author === 'agent' ? 'agent' : 'local', authorName: t.author === 'agent' ? 'AI' : '你' })) })),
+  } : context;
+  const commentsScrollTop = el('comments').scrollTop;
+  selectedDiscussionId = renderTeamComments({
+    context: discussionContext, local, view, filter: hostedFilter, selectedId: selectedDiscussionId, selection: !editing ? selection : undefined, activeCommentId,
+    onArchivePageChange: () => { composerGeneration++; rememberReply(); el('composer').hidden = true; editing = undefined; selection = undefined; renderComments(); el('comments').scrollTop = 0; },
+    button, versionName, locate: (c, original) => locateComment(c, original).catch(e => notice(e.message, 'error')),
+    onReply: async c => {
+      if (!await ensureParticipant()) return;
+      compose(c.target); editing = `reply:${c.id}`; activeCommentId = c.id; selectedDiscussionId = discussionId(c);
+      if (local) { archiveSelected = c.status === 'resolved'; hostedFilter = archiveSelected ? 'archive' : 'all'; }
+      const draft = replyDrafts.get(c.id);
+      if (draft) { el<HTMLTextAreaElement>('comment-text').value = draft.text; el<HTMLInputElement>('reply-change').checked = draft.change; }
+      renderComments(); el('comment-text').focus();
+    },
+    onAdd: async target => { if (await ensureParticipant()) { hostedFilter = 'all'; compose(target); } },
+    onEditReply: t => hostedDialog({ title: '编辑回复', label: '回复内容', value: t.text, multiline: true, description: '仅修改这条回复；处理中的固定输入保持不变。', submit: '保存', onSubmit: async text => { await hostedCommand('edit', { messageId: t.id, expectedVersion: t.version, text }); await refresh(); } }),
+    onAction: async (c, action) => {
+      if (action === 'edit') return compose(c.target, c);
+      if (action === 'delete') await api(`comments/${c.id}`, undefined, 'DELETE');
+      else await api(`comments/${c.id}/review`, { action, ...(!local && action === 'resolve' ? { resultId: c.results.at(-1)?.id } : {}) });
+      if (editing?.replace(/^reply:/, '') === c.id) { el('composer').hidden = true; editing = undefined; selection = undefined; }
+      if (local && action === 'reopen') { archiveSelected = false; hostedFilter = 'all'; }
+      if (local && action === 'cancel_reopen') { archiveSelected = c.previousDraft?.status === 'resolved'; hostedFilter = archiveSelected ? 'archive' : 'all'; }
+      await refresh();
+    },
+  });
+  placeComposer(); el('comments').scrollTop = commentsScrollTop; sendCommentMarkers();
 }
+
 async function refresh() {
+  if (accessStopped) return;
   context = await api("context");
+  if (accessStopped) return;
   renderVersion();
   renderComments();
+  renderSharing();
+}
+function scrollToHostedDiscussion(id: string) {
+  [...document.querySelectorAll<HTMLElement>('.discussion-group')].find(g => g.dataset.discussionId === id)?.scrollIntoView({ block: 'nearest' });
+}
+function revealHostedDiscussion(comment: any) {
+  followArchiveSelection(context.sessionId);
+  const id = discussionId(comment);
+  const actorId = context.hosted?.actor.id ?? 'local';
+  const group = context.comments.filter((c: any) => discussionId(c) === id);
+  if (group.every((c: any) => c.status === 'resolved')) hostedFilter = 'archive';
+  else if (hostedFilter === 'archive' || hostedFilter === 'mine' && !group.some((c: any) => c.status !== 'resolved' && (c.authorId ?? 'local') === actorId) || hostedFilter === 'review' && !group.some((c: any) => c.status === 'awaiting_review' && (c.authorId ?? 'local') === actorId)) hostedFilter = 'all';
+}
+function sendCommentMarkers() {
+  if (!context) return;
+  const ids = [...new Set(context.comments.map((c: any) => discussionId(c)))];
+  for (const f of frames.values()) {
+    if (!f.ready) continue;
+    const seen = new Set<string>();
+    const markers = context.comments.filter((c: any) => {
+      const id = discussionId(c);
+      if (seen.has(id) || c.target.kind !== f.target.kind || c.target.objectId !== f.target.objectId || c.target.stateId !== f.target.stateId || c.target.deviceId !== f.target.deviceId || c.target.exampleId !== f.target.exampleId || historicalRevision && c.target.revisionId !== historicalRevision.id) return false;
+      seen.add(id); return true;
+    }).map((c: any) => ({ id: discussionId(c), number: String(ids.indexOf(discussionId(c)) + 1).padStart(2, "0"), anchor: c.target.context?.anchor }));
+    message(f, "markers", markers);
+  }
+}
+function sameHostedElement(a: Target, b: Target) {
+  return !!findElementComment([{ id: "comparison", target: b, status: "draft", results: [] }], a);
 }
 window.addEventListener("message", (e) => {
   if (
@@ -577,6 +638,7 @@ window.addEventListener("message", (e) => {
       f.restore = undefined;
       message(f, "restore", restore);
     } else locateInFrame(f);
+    sendCommentMarkers();
   }
   if (m.type === "shortcut" && isShortcutAction(m.payload?.action) && typeof m.payload.id === "string" && m.payload.id.length > 0 && m.payload.id.length <= 80) {
     const seen = f.shortcutIds ??= new Set<string>();
@@ -594,13 +656,26 @@ window.addEventListener("message", (e) => {
       f.resize?.();
     }
   }
+  if (m.type === "discussion" && context && typeof m.payload?.id === "string") {
+    const c = context.comments.find((c: any) => discussionId(c) === m.payload.id && c.target.objectId === f.target.objectId && c.target.kind === f.target.kind && c.target.stateId === f.target.stateId && c.target.deviceId === f.target.deviceId && c.target.exampleId === f.target.exampleId);
+    if (c) { composerGeneration++; rememberReply(); revealHostedDiscussion(c); selectedDiscussionId = m.payload.id; activeCommentId = c.id; selection = undefined; editing = undefined; el("composer").hidden = true; renderComments(); scrollToHostedDiscussion(m.payload.id); if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open"); }
+  }
   if (m.type === "selection" && !historicalRevision) {
     const target = { ...f.target, context: m.payload };
+    selectedHostedTarget = target;
     const existing = findElementComment(context.comments, target);
-    if (existing?.status === "draft" && !commentFacts(existing, context.batches).busy) compose(existing.target, existing);
+    if (context.hosted && existing) {
+      composerGeneration++; rememberReply(); revealHostedDiscussion(existing); selectedDiscussionId = (existing as any).discussionId ?? existing.id; activeCommentId = existing.id; selection = undefined; editing = undefined; el("composer").hidden = true;
+      renderComments(); scrollToHostedDiscussion((existing as any).discussionId ?? existing.id); if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open"); return;
+    }
+    if (context.hosted && !existing) hostedFilter = "all";
+    if (context.hosted && context.hosted.actor.id === "visitor") {
+      void ensureParticipant().then(ok => { if (ok) compose(target); }); return;
+    }
+    if (existing?.status === "draft" && !commentFacts(existing, context.batches).busy && (!context.hosted || context.hosted.actor.role === "owner" || (existing as any).authorId === context.hosted.actor.id)) compose(existing.target, existing);
     else if (existing) {
       activeCommentId = existing.id;
-      archiveSelected = existing.status === "resolved";
+      archiveSelected = existing.status === "resolved"; hostedFilter = archiveSelected ? "archive" : "all"; selectedDiscussionId = discussionId(existing);
       renderComments();
       const card = [...document.querySelectorAll<HTMLElement>(".comment-card")].find(card => card.dataset.commentId === existing.id);
       card?.scrollIntoView({ block: "nearest" });
@@ -655,7 +730,9 @@ async function updateRevision() {
   );
   const old = context.revision.id;
   await refresh();
-  if (old === context.revision.id) return;
+  // A concurrent comment refresh can observe the publication before its event.
+  // The workspace context may already be current while the iframe is still old.
+  if (old === context.revision.id && [...frames.values()].every(f => f.target.revisionId === context.revision.id)) return;
   const next = latestAvailableView();
   if (next !== view) {
     choose(next, true);
@@ -669,20 +746,49 @@ async function updateRevision() {
       message(f, "styles", { revisionId: context.revision.id });
     }
   } else renderCanvas(restores);
-  notice("已自动更新到最新版本，等待你复核。");
+  if (!context.hosted) notice("已自动更新到最新版本，等待你复核。");
 }
 function connectionStatus(text: string, state: "connected" | "reconnecting" | "error") {
   const status = el("activity");
   status.dataset.state = state;
-  status.title = state === "reconnecting" ? "服务连接中断，正在自动重连" : state === "error" ? "工作区连接失败，请检查评审服务" : "本机工作区已连接";
+  status.title = state === "reconnecting" ? "服务连接中断，正在自动重连" : state === "error" ? "工作区连接失败，请检查评审服务" : hostedWorkspace ? "在线评审服务已连接" : "本机工作区已连接";
   status.querySelector(".connection-state-label")!.textContent = text;
 }
+function stopHostedView(message: string) {
+  if (accessStopped) return;
+  accessStopped = true; connected = false; eventController?.abort(); clearTimeout(locateTimer);
+  frames.clear();
+  document.querySelectorAll('dialog').forEach(dialog => dialog.remove());
+  const main = document.createElement('main'); main.className = 'ended-page';
+  const card = document.createElement('section'); card.className = 'ended-card';
+  const mark = document.createElement('img'); mark.src = '/ruyi-mark.svg'; mark.alt = '如意设计';
+  const title = document.createElement('h1'); title.textContent = message.includes('撤销') || message.includes('失效') ? '此评审入口已失效' : '这次分享已结束';
+  const copy = document.createElement('p'); copy.textContent = message.includes('清理') ? '设计稿已停止公开，远程评论与历史正在清理。如需继续评审，请联系发起人获取新链接。' : message;
+  const note = document.createElement('span'); note.className = 'ended-local-note'; note.textContent = '本地已同步的记录仍然保留';
+  card.append(mark, title, copy, note); main.append(card);
+  // Keep document nodes in memory for any pending async callbacks, but remove stale online UI.
+  el('app').hidden = true; el('feedback-open').hidden = true; document.body.append(main);
+}
+function renderLocalSynchronization() {
+  const sync = context?.hosted?.localSync;
+  const banner = el('local-sync-banner');
+  banner.hidden = !hostedWorkspace || context?.hosted?.actor.role !== 'owner' || sync?.status === 'synced';
+  if (!banner.hidden) {
+    el('local-sync-text').textContent = sync?.status === 'offline' ? '本地暂未连接 · 在线评论不受影响' : sync?.status === 'syncing' ? '正在同步到本地 · 在线评论已保存' : '本地同步尚未确认 · 在线评论已保存';
+    banner.dataset.state = sync?.status ?? 'unknown';
+    banner.title = sync?.lastSynchronized ? `最后确认：${new Date(sync.lastSynchronized).toLocaleString()} · 同步位置 ${sync.cursor}` : '等待本地工具确认持久同步位置';
+  }
+}
+
 async function events() {
   while (connected) {
     try {
+      eventController = new AbortController();
       const r = await fetch(apiUrl(`events?cursor=${cursor}`), {
+        signal: eventController.signal,
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (hostedWorkspace && (r.status === 410 || r.status === 401)) { stopHostedView(r.status === 410 ? "分享已结束，远程数据正在清理。" : "访问权限已失效或被撤销。"); return; }
       if (!r.ok) throw new Error("评审连接不可用");
       const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
@@ -698,7 +804,8 @@ async function events() {
           if (!line) continue;
           const result = JSON.parse(line.slice(6));
           cursor = result.nextCursor;
-          connectionStatus(result.activity === "working" ? "AI 修改中" : "已连接", "connected");
+          if (context.hosted && result.localSync) { context.hosted.localSync = result.localSync; renderLocalSynchronization(); }
+          connectionStatus(result.activity === "working" ? "AI 修改中" : hostedWorkspace ? "在线评审" : context.sharing?.connected ? "已同步" : "已连接", "connected");
           if (
             result.resyncRequired ||
             result.events.some((e: any) => e.type === "revision.published")
@@ -708,26 +815,84 @@ async function events() {
         }
       }
     } catch {
+      if (!connected) return;
       connectionStatus("正在重连", "reconnecting");
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
 }
+function renderUpdateNotice() {
+  if (!context || accessStopped) return;
+  renderLocalSynchronization();
+  const requests = context.comments.filter((c: any) => c.status === "awaiting_review");
+  const own = requests.filter((c: any) => c.authorId === context.hosted?.actor.id);
+  const banner = el("review-update-banner"); banner.hidden = !context.hosted || !!historicalRevision || !requests.length;
+  if (!banner.hidden) el("review-update-text").textContent = `新版本已发布 · ${own.length ? `你有 ${own.length} 项需求待验收` : "参与者可以分别验收自己的需求"}`;
+  el("review-update-open").hidden = !own.length && context.hosted?.actor.role !== "owner";
+}
+function versionName(id: string) {
+  const index = context?.history?.findIndex((revision: any) => revision.id === id) ?? -1;
+  return index < 0 ? id.slice(0, 8) : `v${String(index + 1).padStart(2, "0")}`;
+}
+async function showExpiredRevision() {
+  const warning = document.createElement('div'); warning.className = 'warning-box';
+  warning.textContent = '原版本暂不可查看。你可以继续阅读尚未归档的讨论，或返回当前版本体验最新设计。';
+  await hostedDialog({ title: '这个历史版本已过期', description: '原版本的设计资源已清理，验收版本到期的归档评论会清理；进行中的需求和未保存输入继续保留。', content: warning, submit: '返回当前版本', hideCancel: true, dialogClass: 'expired-dialog', onSubmit: async () => {
+    if (historicalRevision) { historicalRevision = undefined; originalCommentId = undefined; renderCanvas(); }
+  } });
+}
+async function showHistory() {
+  const { dialog, body, close } = dialogShell('版本历史', '保留最近的设计，回到原版本查看上下文。', 'history-dialog');
+  const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.className = 'hosted-error';
+  for (const revision of [...(context.history ?? [])].reverse()) {
+    const current = revision.id === context.revision.id, expired = revision.status === 'expired';
+    const row = button('', async () => {
+      if (expired) { dialog.close(); await showExpiredRevision(); return; }
+      try {
+        if (current) { historicalRevision = undefined; originalCommentId = undefined; }
+        else { historicalRevision = await api(`revisions/${encodeURIComponent(revision.id)}`); originalCommentId = undefined; }
+        choose(latestAvailableView(), true); dialog.close();
+      } catch (cause: any) { error.textContent = cause.message; }
+    }, `history-row${expired ? ' expired' : ''}`);
+    const text = document.createElement('div'); text.className = 'history-details'; const heading = document.createElement('div'), name = document.createElement('strong'); name.textContent = versionName(revision.id);
+    const time = document.createElement('span'); time.className = 'history-time'; time.textContent = new Date(revision.created).toLocaleString(); heading.append(name, time);
+    const summary = document.createElement('small'); summary.className = 'history-summary'; summary.textContent = revision.summary ?? (revision.source === 'feedback' ? '根据评审反馈更新' : revision.source === 'conversation' ? '按要求更新设计' : '初次发布'); summary.title = summary.textContent; text.append(heading, summary);
+    const status = document.createElement('span'); status.className = `dialog-pill${current ? ' enabled' : ''}`; status.textContent = current ? '当前版' : expired ? '已过期' : '查看';
+    row.append(text, status); body.append(row);
+  }
+  const help = document.createElement('p'); help.className = 'dialog-help'; help.textContent = '当前版及最近 9 个历史版本在线保留。归档评论随验收版本过期清理，进行中的需求保留。';
+  body.append(error, help); document.body.append(dialog); dialog.showModal(); close.focus();
+}
+
 function renderVersion() {
   const id = displayedRevision().id as string;
   const revision = el("revision");
   revision.title = `${historicalRevision ? "原版本" : "版本"} ${id}`;
   const full = document.createElement("span"), compact = document.createElement("span");
-  full.className = "revision-full"; full.textContent = id.slice(0, 8);
-  compact.className = "revision-compact"; compact.textContent = id.slice(0, 4);
+  full.className = "revision-full"; full.textContent = context.hosted ? versionName(id) : id.slice(0, 8);
+  compact.className = "revision-compact"; compact.textContent = context.hosted ? versionName(id) : id.slice(0, 4);
   revision.replaceChildren(full, compact);
   el("revision-description").textContent = revision.title;
+  el("canvas-version").textContent = versionName(id);
+  const created = displayedRevision().created;
+  el("publication-label").textContent = `${historicalRevision ? "历史版本" : "当前版本"} ${versionName(id)}${created ? ` · ${new Date(created).toLocaleString([], { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} 发布` : ""}`;
 }
 function renderMode() {
+  renderUpdateNotice();
   const preview = mode === "experience";
   el("preview-label").textContent = preview ? "退出预览" : "预览";
+  el("mobile-preview-label").textContent = preview ? "退出预览" : "预览";
+  el("mobile-preview-toggle").setAttribute("aria-pressed", String(preview));
+  el<HTMLButtonElement>("mobile-preview-toggle").disabled = !!historicalRevision;
   el("preview-toggle").setAttribute("aria-pressed", String(preview));
   el("canvas-mode-text").textContent = historicalRevision ? "原版本 · 只读查看" : preview ? "预览模式 · 直接体验页面" : "元素评论 · 点击即可留下想法";
+  el("canvas-help").textContent = historicalRevision ? "查看历史设计，评论内容保持不变" : preview ? "正在体验原型 · 切回评论模式可选择元素" : "点击画布中的元素，留下你的想法";
+  if (context?.hosted) {
+    el("eyebrow").textContent = historicalRevision ? "历史版本 · 只读" : "当前发布版本 · 所有人可查看";
+    const manifest = displayedRevision().manifest as Manifest; const device = manifest.devices.find(d => d.id === view.device);
+    const name = view.kind === "page" ? manifest.pages.find(p => p.id === view.id)?.name : manifest.components.find(c => c.id === view.id)?.name;
+    el("canvas-caption").textContent = `${name ?? "设计令牌"}${device ? ` · ${device.name} · ${device.width} × ${device.height}` : ""}`;
+  }
   el("interaction-hint").textContent = historicalRevision ? "正在查看原版本，返回最新版本后可继续评论。" : preview ? "正在体验设计，退出预览后可选择元素评论。" : "选择画布中的元素，已有评论将在原位展开编辑。";
 }
 function togglePreview(): boolean {
@@ -768,9 +933,14 @@ bindShortcuts(window, () => ({}), performShortcut);
 el<HTMLSelectElement>("device").onchange = () => { selectDevice(el<HTMLSelectElement>("device").value); };
 el<HTMLSelectElement>("state").onchange = () => { selectState(el<HTMLSelectElement>("state").value); };
 el("preview-toggle").onclick = () => { togglePreview(); };
-el("active-tab").onclick = () => { archiveSelected = false; renderComments(); };
-el("archive-tab").onclick = () => { archiveSelected = true; renderComments(); };
+el("mobile-preview-toggle").onclick = () => { togglePreview(); };
+el("active-tab").onclick = () => { hostedFilter = "all"; archiveSelected = false; renderComments(); };
+el("mine-tab").onclick = () => { hostedFilter = "mine"; renderComments(); };
+el("review-tab").onclick = () => { hostedFilter = "review"; renderComments(); };
+el("archive-tab").onclick = () => { hostedFilter = "archive"; archiveSelected = true; renderComments(); };
 el("cancel-comment").onclick = () => {
+  composerGeneration++;
+  rememberReply();
   el("composer").hidden = true;
   composerBeforePreview = false;
   selection = undefined;
@@ -785,27 +955,53 @@ el("comment-text").addEventListener("keydown", (e: KeyboardEvent) => {
 });
 el("composer").onsubmit = async (e) => {
   e.preventDefault();
+  const submit = el<HTMLButtonElement>("composer").querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  if (submit.disabled) return;
+  submit.disabled = true;
+  const submittedGeneration = composerGeneration;
+  const submittedText = el<HTMLTextAreaElement>("comment-text").value;
   try {
-    const text = el<HTMLTextAreaElement>("comment-text").value;
+    const text = submittedText;
+    if (context.hosted) replyIntent = el<HTMLInputElement>("reply-change").checked ? "change" : "discussion";
+    const payload = JSON.stringify({ text, editing, selection, replyIntent, editingVersion });
+    if (!saveOperation || saveOperation.payload !== payload) saveOperation = { payload, id: crypto.randomUUID() };
+    const operationId = context.hosted ? saveOperation.id : undefined;
     if (editing?.startsWith("reply:")) {
       const id = editing.slice(6);
-      const replied = await api(`comments/${id}/review`, { action: "reply", message: text });
+      const replied = await api(`comments/${id}/review`, { action: "reply", message: text, ...(context.hosted ? { intent: replyIntent } : {}) }, undefined, operationId);
       // A running MCP process may still use the previous server module after
       // a local build. Keep reply reopening available until its next restart.
       const active = context.batches.some((b: any) =>
         ["queued", "processing"].includes(b.status) && b.items.some((item: any) => item.id === id));
-      if (replied.status !== "draft" && !active)
+      if (!context.hosted && replied.status !== "draft" && !active)
         await api(`comments/${id}/review`, { action: "reopen" });
-      if (replied.status === "draft" || !active) archiveSelected = false;
+      if (!context.hosted && (replied.status === "draft" || !active)) { archiveSelected = false; hostedFilter = "all"; }
+      if (submittedGeneration === composerGeneration) replyDrafts.delete(id);
     }
-    else if (editing) await api(`comments/${editing}`, { text }, "PATCH");
-    else if (selection) await api("comments", { text, target: selection });
-    el("composer").hidden = true;
-    composerBeforePreview = false;
-    editing = undefined;
+    else if (editing) await api(`comments/${editing}`, { text, ...(context.hosted ? { expectedVersion: editingVersion } : {}) }, "PATCH", operationId);
+    else if (selection) {
+      const created = await api("comments", { text, target: selection }, undefined, operationId);
+      if (submittedGeneration === composerGeneration) { selectedDiscussionId = discussionId(created); activeCommentId = created.id; hostedFilter = 'all'; }
+    }
+    if (submittedGeneration === composerGeneration) {
+      el("composer").hidden = true;
+      composerBeforePreview = false;
+      editing = undefined;
+      editingVersion = undefined;
+      selection = undefined;
+      saveOperation = undefined;
+    }
     await refresh();
-    notice("评论已保存。请在 AI 对话中说：我已评论，可以更新。");
+    if (!context.hosted) notice("评论已保存。请在 AI 对话中说：我已评论，可以更新。");
   } catch (e: any) {
+    if (submittedGeneration !== composerGeneration) {
+      notice(`上一条评论保存失败：${e.message}。当前草稿已保留。`, "error");
+      el("notice").append(button("查看未保存内容", () => {
+        const content = document.createElement('textarea'); content.readOnly = true; content.value = submittedText; content.rows = 6;
+        return hostedDialog({ title: '未保存的评论', description: '可复制下方内容重试；当前元素的输入保持不变。', content, submit: '知道了', hideCancel: true, onSubmit: async () => {} });
+      }));
+      return;
+    }
     if (e.code === "comment_exists" && e.details?.existingCommentId) {
       await refresh();
       notice("该元素已有评论，当前输入已保留。", "warning");
@@ -820,11 +1016,12 @@ el("composer").onsubmit = async (e) => {
         el("comment-text").focus();
       }));
     } else notice(e.message, "error");
-  }
+  } finally { submit.disabled = false; }
 };
 el("return-latest").onclick = async () => {
   try {
     await refresh();
+    if (!originalCommentId) { historicalRevision = undefined; choose(latestAvailableView(), true); notice("已返回最新版本。"); return; }
     const comment = context.comments.find((c: any) => c.id === originalCommentId);
     if (comment) await locateComment(comment);
     else {
@@ -861,6 +1058,20 @@ window.onpopstate = async () => {
 async function init() {
   if (!token) throw new Error("请从 AI 客户端提供的评审链接打开工作区。");
   await refresh();
+  if (hostedWorkspace && context.hosted.actor.id === "visitor") {
+    try {
+      localStorage.setItem(invitationKey, token);
+      const remembered = localStorage.getItem(identityKey);
+      if (remembered) { token = remembered; await refresh(); }
+    } catch (error: any) { notice(error.message ?? "浏览器无法恢复匿名身份，请检查存储权限。", "warning"); }
+  }
+  if (hostedWorkspace && context.hosted.actor.role === "owner" && suppliedInvitation) {
+    const response = await fetch(apiUrl("context"), { headers: { Authorization: `Bearer ${suppliedInvitation}` } });
+    if (response.ok && (await response.json()).hosted?.actor.id === "visitor") {
+      try { localStorage.setItem(invitationKey, suppliedInvitation); } catch { /* Private browsing can block persistent storage. */ }
+      renderSharing();
+    }
+  }
   cursor = context.cursor;
   const revisionId = params.get("revision");
   if (revisionId)
@@ -884,6 +1095,27 @@ async function init() {
   void events();
 }
 void init().catch((e) => {
+  if (accessStopped) return;
   connectionStatus("连接失败", "error");
   notice(e.message, "error");
 });
+
+for (const [id, selector, opened] of [["feedback-open", ".feedback", true], ["feedback-close", ".feedback", false], ["navigation-open", ".navigation", true], ["navigation-close", ".navigation", false]] as const) {
+  el(id).onclick = () => { document.querySelector(selector)!.classList.toggle("mobile-open", opened); el(id).setAttribute("aria-expanded", String(opened)); };
+}
+
+for (const id of ["history-open", "history-open-footer"]) el(id).onclick = () => { void showHistory(); };
+for (const [id, name] of [["mobile-preview-toggle", "play"], ["navigation-open", "menu"], ["navigation-close", "close"], ["feedback-close", "close"], ["history-open", "history"], ["history-open-footer", "history"]] as const) {
+  if (["navigation-open", "navigation-close", "feedback-close"].includes(id)) el(id).replaceChildren();
+  el(id).prepend(icon(name));
+}
+
+el("review-update-banner").prepend(icon("check"));
+el("review-update-open").onclick = () => {
+  composerGeneration++;
+  const own = context.comments.find((c: any) => c.authorId === context.hosted.actor.id && c.status === "awaiting_review");
+  const target = own ?? context.comments.find((c: any) => c.status === "awaiting_review");
+  if (target) { rememberReply(); editing = undefined; selection = undefined; el("composer").hidden = true; selectedDiscussionId = target.discussionId ?? target.id; hostedFilter = own ? "review" : "all"; renderComments(); if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open"); }
+};
+
+el("local-sync-help").onclick = () => { void showSynchronizationHelp(); };

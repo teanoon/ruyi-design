@@ -18,6 +18,2490 @@
   ],
   "pages": [
     {
+      "id": "site-home",
+      "name": "官网首页",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "首页",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-home",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-home",
+                "state": "default"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "site-pricing",
+      "name": "会员套餐",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "按月订阅",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-pricing",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-pricing",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "annual",
+          "name": "按年订阅",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-pricing",
+                "state": "annual"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-pricing",
+                "state": "annual"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "site-guide",
+      "name": "开始使用",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "安装与首次分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-guide",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-guide",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "connected",
+          "name": "首次分享成功",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-guide",
+                "state": "connected"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-guide",
+                "state": "connected"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "account-login",
+      "name": "登录",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "邮箱密码登录",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "error",
+          "name": "登录失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "error"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "error"
+              }
+            }
+          }
+        },
+        {
+          "id": "locked",
+          "name": "请求过于频繁",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "locked"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "locked"
+              }
+            }
+          }
+        },
+        {
+          "id": "expired",
+          "name": "会话已过期",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "expired"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "expired"
+              }
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "name": "正在登录",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "loading"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-login",
+                "state": "loading"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "account-register",
+      "name": "注册",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "创建账号",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-register",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-register",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "error",
+          "name": "邮箱已被使用",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-register",
+                "state": "error"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-register",
+                "state": "error"
+              }
+            }
+          }
+        },
+        {
+          "id": "verify-sent",
+          "name": "验证邮件已发送",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-register",
+                "state": "verify-sent"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-register",
+                "state": "verify-sent"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "account-verify",
+      "name": "邮箱验证",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "等待验证",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "verified",
+          "name": "验证成功",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "verified"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "verified"
+              }
+            }
+          }
+        },
+        {
+          "id": "expired",
+          "name": "链接已过期",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "expired"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "expired"
+              }
+            }
+          }
+        },
+        {
+          "id": "sending",
+          "name": "重新发送中",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "sending"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-verify",
+                "state": "sending"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "account-recovery",
+      "name": "找回密码",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "发送重置邮件",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "sent",
+          "name": "邮件发送提示",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "sent"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "sent"
+              }
+            }
+          }
+        },
+        {
+          "id": "reset",
+          "name": "设置新密码",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "reset"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "reset"
+              }
+            }
+          }
+        },
+        {
+          "id": "invalid",
+          "name": "链接无效",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "invalid"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "invalid"
+              }
+            }
+          }
+        },
+        {
+          "id": "success",
+          "name": "密码已重置",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "success"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "account-recovery",
+                "state": "success"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-projects",
+      "name": "我的项目",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "项目列表",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "尚无项目",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "empty"
+              }
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "name": "加载中",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "loading"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "loading"
+              }
+            }
+          }
+        },
+        {
+          "id": "error",
+          "name": "加载失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "error"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "error"
+              }
+            }
+          }
+        },
+        {
+          "id": "quota",
+          "name": "项目额度已满",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "quota"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "quota"
+              }
+            }
+          }
+        },
+        {
+          "id": "upload",
+          "name": "从本地首次分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "upload"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-projects",
+                "state": "upload"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-project",
+      "name": "项目详情",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "正在分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "ended",
+          "name": "分享已结束",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ended"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ended"
+              }
+            }
+          }
+        },
+        {
+          "id": "restricted",
+          "name": "分享被停用",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "restricted"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "restricted"
+              }
+            }
+          }
+        },
+        {
+          "id": "history",
+          "name": "版本历史",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "history"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "history"
+              }
+            }
+          }
+        },
+        {
+          "id": "ending",
+          "name": "结束分享确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ending"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ending"
+              }
+            }
+          }
+        },
+        {
+          "id": "delete",
+          "name": "删除项目确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "delete"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "delete"
+              }
+            }
+          }
+        },
+        {
+          "id": "cleaning",
+          "name": "正在清理",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "cleaning"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "cleaning"
+              }
+            }
+          }
+        },
+        {
+          "id": "failed",
+          "name": "清理待重试",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "failed"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "failed"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-membership",
+      "name": "我的会员",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "免费会员",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "active",
+          "name": "专业版生效",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "active"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "active"
+              }
+            }
+          }
+        },
+        {
+          "id": "checkout",
+          "name": "确认订阅",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "checkout"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "checkout"
+              }
+            }
+          }
+        },
+        {
+          "id": "pending",
+          "name": "等待支付",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "pending"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "pending"
+              }
+            }
+          }
+        },
+        {
+          "id": "confirming",
+          "name": "支付确认中",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "confirming"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "confirming"
+              }
+            }
+          }
+        },
+        {
+          "id": "failed",
+          "name": "支付失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "failed"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "failed"
+              }
+            }
+          }
+        },
+        {
+          "id": "paid",
+          "name": "支付已确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "paid"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "paid"
+              }
+            }
+          }
+        },
+        {
+          "id": "cancel",
+          "name": "取消续费确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "cancel"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "cancel"
+              }
+            }
+          }
+        },
+        {
+          "id": "cancelled",
+          "name": "到期不续费",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "cancelled"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "cancelled"
+              }
+            }
+          }
+        },
+        {
+          "id": "expired",
+          "name": "到期超额",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "expired"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "expired"
+              }
+            }
+          }
+        },
+        {
+          "id": "renew",
+          "name": "主动续费订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "renew"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "renew"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-orders",
+      "name": "我的订单",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "订单列表",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "暂无订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "empty"
+              }
+            }
+          }
+        },
+        {
+          "id": "detail",
+          "name": "订单详情",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "detail"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "pending",
+          "name": "待付款详情",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "pending"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "pending"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-keys",
+      "name": "API Key",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "访问凭证",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "尚无 Key",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "empty"
+              }
+            }
+          }
+        },
+        {
+          "id": "create",
+          "name": "创建 Key",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "create"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "create"
+              }
+            }
+          }
+        },
+        {
+          "id": "created",
+          "name": "仅此一次完整展示",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "created"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "created"
+              }
+            }
+          }
+        },
+        {
+          "id": "revoke",
+          "name": "撤销确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "revoke"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "revoke"
+              }
+            }
+          }
+        },
+        {
+          "id": "expired",
+          "name": "Key 已到期",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "expired"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "expired"
+              }
+            }
+          }
+        },
+        {
+          "id": "revoked",
+          "name": "Key 已撤销",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "revoked"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "revoked"
+              }
+            }
+          }
+        },
+        {
+          "id": "error",
+          "name": "创建失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "error"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-keys",
+                "state": "error"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-account",
+      "name": "账号设置",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "账号资料",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "password",
+          "name": "修改密码",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "password"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "password"
+              }
+            }
+          }
+        },
+        {
+          "id": "sessions",
+          "name": "登录会话",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "sessions"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "sessions"
+              }
+            }
+          }
+        },
+        {
+          "id": "reauth",
+          "name": "重新验证身份",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "reauth"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "reauth"
+              }
+            }
+          }
+        },
+        {
+          "id": "unverified",
+          "name": "邮箱未验证",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "unverified"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "unverified"
+              }
+            }
+          }
+        },
+        {
+          "id": "disabled",
+          "name": "账号已停用",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "disabled"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-account",
+                "state": "disabled"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-overview",
+      "name": "运营概览",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "会员与收入",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "loading",
+          "name": "统计加载中",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "loading"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "loading"
+              }
+            }
+          }
+        },
+        {
+          "id": "error",
+          "name": "统计暂不可用",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "error"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "error"
+              }
+            }
+          }
+        },
+        {
+          "id": "forbidden",
+          "name": "没有管理权限",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "forbidden"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-overview",
+                "state": "forbidden"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-accounts",
+      "name": "会员账号",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "脱敏业务账号",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-accounts",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-accounts",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "detail",
+          "name": "订阅与订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-accounts",
+                "state": "detail"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-accounts",
+                "state": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "没有匹配账号",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-accounts",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-accounts",
+                "state": "empty"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-plans",
+      "name": "套餐与权益",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "已发布套餐",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "edit",
+          "name": "修改套餐",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "edit"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "edit"
+              }
+            }
+          }
+        },
+        {
+          "id": "publish",
+          "name": "发布确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "publish"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "publish"
+              }
+            }
+          }
+        },
+        {
+          "id": "conflict",
+          "name": "版本冲突",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "conflict"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "conflict"
+              }
+            }
+          }
+        },
+        {
+          "id": "saved",
+          "name": "发布成功",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "saved"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-plans",
+                "state": "saved"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-subscriptions",
+      "name": "订阅管理",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "订阅列表",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "detail",
+          "name": "商业订阅详情",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "detail"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "expired",
+          "name": "到期订阅",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "expired"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "expired"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "没有匹配订阅",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-subscriptions",
+                "state": "empty"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-orders",
+      "name": "订单记录",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "业务订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "detail",
+          "name": "成交快照",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "detail"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "pending",
+          "name": "待确认订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "pending"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "pending"
+              }
+            }
+          }
+        },
+        {
+          "id": "failed",
+          "name": "失败订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "failed"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "failed"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "没有匹配订单",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "empty"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "admin-audit",
+      "name": "运营审计",
+      "components": [
+        "portal-shell",
+        "portal-forms",
+        "portal-feedback"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "运营操作记录",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-audit",
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-audit",
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "empty",
+          "name": "没有匹配记录",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-audit",
+                "state": "empty"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-audit",
+                "state": "empty"
+              }
+            }
+          }
+        },
+        {
+          "id": "filtered",
+          "name": "已筛选记录",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-audit",
+                "state": "filtered"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-audit",
+                "state": "filtered"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "team-review",
+      "name": "团队共享评审",
+      "components": [
+        "team-collaboration"
+      ],
+      "states": [
+        {
+          "id": "default",
+          "name": "团队评审 · 参与者",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "default"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "guest",
+          "name": "匿名访问 · 未取名",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "guest"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "guest"
+              }
+            }
+          }
+        },
+        {
+          "id": "naming",
+          "name": "取名加入评审",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "naming"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "naming"
+              }
+            }
+          }
+        },
+        {
+          "id": "owner",
+          "name": "发起人工作区",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "owner"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "owner"
+              }
+            }
+          }
+        },
+        {
+          "id": "sharing",
+          "name": "分享链接与权限",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "sharing"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "sharing"
+              }
+            }
+          }
+        },
+        {
+          "id": "members",
+          "name": "参与者管理",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "members"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "members"
+              }
+            }
+          }
+        },
+        {
+          "id": "updated",
+          "name": "新版发布 · 独立验收",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "updated"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "updated"
+              }
+            }
+          }
+        },
+        {
+          "id": "history",
+          "name": "有限版本历史",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "history"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "history"
+              }
+            }
+          }
+        },
+        {
+          "id": "history-expired",
+          "name": "历史版本过期",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "history-expired"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "history-expired"
+              }
+            }
+          }
+        },
+        {
+          "id": "disconnected",
+          "name": "本地离线 · 团队继续评审",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "disconnected"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "disconnected"
+              }
+            }
+          }
+        },
+        {
+          "id": "ending",
+          "name": "结束分享确认",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ending"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ending"
+              }
+            }
+          }
+        },
+        {
+          "id": "ended",
+          "name": "分享已结束",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ended"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ended"
+              }
+            }
+          }
+        },
+        {
+          "id": "owner-updated",
+          "name": "发起人代验收",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "owner-updated"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "owner-updated"
+              }
+            }
+          }
+        },
+        {
+          "id": "ending-unsynced",
+          "name": "本地未同步 · 结束分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ending-unsynced"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ending-unsynced"
+              }
+            }
+          }
+        },
+        {
+          "id": "archived",
+          "name": "归档评论",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "archived"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "archived"
+              }
+            }
+          }
+        },
+        {
+          "id": "local",
+          "name": "本地评审 · 尚未分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "local"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "local"
+              }
+            }
+          }
+        },
+        {
+          "id": "create-share",
+          "name": "创建分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "create-share"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "create-share"
+              }
+            }
+          }
+        },
+        {
+          "id": "share-creating",
+          "name": "创建分享中",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "share-creating"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "share-creating"
+              }
+            }
+          }
+        },
+        {
+          "id": "share-error",
+          "name": "创建分享失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "share-error"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "share-error"
+              }
+            }
+          }
+        },
+        {
+          "id": "share-created",
+          "name": "分享创建成功",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "share-created"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "share-created"
+              }
+            }
+          }
+        },
+        {
+          "id": "replying",
+          "name": "评论下方回复",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "replying"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "replying"
+              }
+            }
+          }
+        },
+        {
+          "id": "replying-review",
+          "name": "回复与再次修改",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "replying-review"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "replying-review"
+              }
+            }
+          }
+        },
+        {
+          "id": "commenting-inline",
+          "name": "元素讨论下方评论",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "commenting-inline"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "commenting-inline"
+              }
+            }
+          }
+        },
+        {
+          "id": "member-profile",
+          "name": "头像与完整姓名",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "member-profile"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "member-profile"
+              }
+            }
+          }
+        },
+        {
+          "id": "sync-info",
+          "name": "发起人同步修复说明",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "sync-info"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "sync-info"
+              }
+            }
+          }
+        },
+        {
+          "id": "participants-overflow",
+          "name": "参与者超过 3 人",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "participants-overflow"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "participants-overflow"
+              }
+            }
+          }
+        },
+        {
+          "id": "archive-pagination",
+          "name": "存档讨论 · 分页",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "archive-pagination"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "archive-pagination"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "workbench",
       "name": "设计工作区",
       "components": [
@@ -357,6 +2841,106 @@
     }
   ],
   "components": [
+    {
+      "id": "team-collaboration",
+      "name": "团队协作组件",
+      "implementation": [
+        "components/team-review/app.js",
+        "components/team-review/styles.css"
+      ],
+      "examples": [
+        {
+          "id": "identity",
+          "name": "匿名身份",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "naming"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "naming"
+              }
+            }
+          }
+        },
+        {
+          "id": "sharing",
+          "name": "分享管理",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "sharing"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "sharing"
+              }
+            }
+          }
+        },
+        {
+          "id": "requests",
+          "name": "个人需求与验收",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "updated"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "updated"
+              }
+            }
+          }
+        },
+        {
+          "id": "history",
+          "name": "版本记录",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "history"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "history"
+              }
+            }
+          }
+        },
+        {
+          "id": "ending",
+          "name": "结束分享",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ending"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "ending"
+              }
+            }
+          }
+        }
+      ]
+    },
     {
       "id": "button",
       "name": "按钮",
@@ -905,6 +3489,90 @@
           }
         }
       ]
+    },
+    {
+      "id": "portal-shell",
+      "name": "官网与控制台基础组件",
+      "implementation": [
+        "components/portal/ui.js",
+        "components/portal/styles.css"
+      ],
+      "examples": [
+        {
+          "id": "all",
+          "name": "全状态对照",
+          "entries": {
+            "desktop": {
+              "path": "showcases/portal.html",
+              "query": {
+                "component": "portal-shell"
+              }
+            },
+            "mobile": {
+              "path": "showcases/portal.html",
+              "query": {
+                "component": "portal-shell"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "portal-forms",
+      "name": "账号与凭证表单",
+      "implementation": [
+        "components/portal/ui.js",
+        "components/portal/styles.css"
+      ],
+      "examples": [
+        {
+          "id": "all",
+          "name": "全状态对照",
+          "entries": {
+            "desktop": {
+              "path": "showcases/portal.html",
+              "query": {
+                "component": "portal-forms"
+              }
+            },
+            "mobile": {
+              "path": "showcases/portal.html",
+              "query": {
+                "component": "portal-forms"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "portal-feedback",
+      "name": "操作提示与危险确认",
+      "implementation": [
+        "components/portal/ui.js",
+        "components/portal/styles.css"
+      ],
+      "examples": [
+        {
+          "id": "all",
+          "name": "全状态对照",
+          "entries": {
+            "desktop": {
+              "path": "showcases/portal.html",
+              "query": {
+                "component": "portal-feedback"
+              }
+            },
+            "mobile": {
+              "path": "showcases/portal.html",
+              "query": {
+                "component": "portal-feedback"
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "tokens": [
@@ -1024,6 +3692,116 @@
       "value": "12px",
       "cssVariable": "--radius-panel",
       "description": "画布和内容面板。"
+    }
+  ],
+  "pageNavigation": [
+    {
+      "id": "official-site",
+      "name": "官方网站",
+      "children": [
+        {
+          "id": "nav-site-home",
+          "pageId": "site-home"
+        },
+        {
+          "id": "nav-site-pricing",
+          "pageId": "site-pricing"
+        },
+        {
+          "id": "nav-site-guide",
+          "pageId": "site-guide"
+        },
+        {
+          "id": "nav-account-login",
+          "pageId": "account-login"
+        },
+        {
+          "id": "nav-account-register",
+          "pageId": "account-register"
+        },
+        {
+          "id": "nav-account-verify",
+          "pageId": "account-verify"
+        },
+        {
+          "id": "nav-account-recovery",
+          "pageId": "account-recovery"
+        }
+      ]
+    },
+    {
+      "id": "personal-console",
+      "name": "个人控制台",
+      "children": [
+        {
+          "id": "nav-console-projects",
+          "pageId": "console-projects"
+        },
+        {
+          "id": "nav-console-project",
+          "pageId": "console-project"
+        },
+        {
+          "id": "nav-console-membership",
+          "pageId": "console-membership"
+        },
+        {
+          "id": "nav-console-orders",
+          "pageId": "console-orders"
+        },
+        {
+          "id": "nav-console-keys",
+          "pageId": "console-keys"
+        },
+        {
+          "id": "nav-console-account",
+          "pageId": "console-account"
+        }
+      ]
+    },
+    {
+      "id": "platform-console",
+      "name": "平台管理后台",
+      "children": [
+        {
+          "id": "nav-admin-overview",
+          "pageId": "admin-overview"
+        },
+        {
+          "id": "nav-admin-accounts",
+          "pageId": "admin-accounts"
+        },
+        {
+          "id": "nav-admin-plans",
+          "pageId": "admin-plans"
+        },
+        {
+          "id": "nav-admin-subscriptions",
+          "pageId": "admin-subscriptions"
+        },
+        {
+          "id": "nav-admin-orders",
+          "pageId": "admin-orders"
+        },
+        {
+          "id": "nav-admin-audit",
+          "pageId": "admin-audit"
+        }
+      ]
+    },
+    {
+      "id": "existing-review",
+      "name": "既有评审设计",
+      "children": [
+        {
+          "id": "nav-team-review",
+          "pageId": "team-review"
+        },
+        {
+          "id": "nav-workbench",
+          "pageId": "workbench"
+        }
+      ]
     }
   ]
 }

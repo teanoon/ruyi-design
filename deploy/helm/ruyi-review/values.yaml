@@ -1,0 +1,45 @@
+image:
+  repository: ruyi-hosted
+  tag: "20261112-recovery-final"
+  pullPolicy: IfNotPresent
+# Secrets are provisioned outside Helm. No credentials belong in values files.
+existingSecret: ruyi-local-credentials
+workspaceOrigin: https://ruyi.dev.test:34000
+previewDomain: dev.test
+port: 8443
+service:
+  type: NodePort
+  nodePort: 30085
+retainRevisions: 10
+candidateTtl: 3600000
+tls:
+  enabled: false
+  existingSecret: ruyi-local-tls
+api:
+  replicas: 1
+worker:
+  replicas: 1
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+postgres:
+  enabled: true
+  image: postgres:17.6-alpine
+objects:
+  enabled: true
+  image: ruyi-hosted-objects:minio-9e49d5e7a648
+  # When disabled, endpoint must refer to an independently managed S3 service.
+  endpoint: ""
+  bucket: ruyi-hosted
+persistence:
+  storageClass: standard
+  postgresSize: 1Gi
+  objectsSize: 2Gi
+backup:
+  enabled: true
+  schedule: "0 3 * * *"
+  pruneSchedule: "*/15 * * * *"

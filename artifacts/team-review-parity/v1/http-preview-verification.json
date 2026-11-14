@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:8765/v1/report.html",
+  "checkedPairs": 52,
+  "defaultScene": "history-expired",
+  "differenceFilter": true,
+  "deepLink": true,
+  "mobileWidthFits": true,
+  "unrelatedProjectFilesAccessible": false,
+  "pageErrors": 0,
+  "failedRequests": 0
+}

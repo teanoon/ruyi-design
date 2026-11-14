@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "videos": [
+    {
+      "role": "a-tab",
+      "duration": 2.24,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "local",
+      "duration": 22.08,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "local-restored",
+      "duration": 39.08,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "owner",
+      "duration": 65.76,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "a",
+      "duration": 65.12,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "b",
+      "duration": 58.36,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "mobile",
+      "duration": 16.24,
+      "width": 390,
+      "height": 844,
+      "decoded": true
+    },
+    {
+      "role": "local-after-end",
+      "duration": 5.84,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    }
+  ],
+  "images": 39,
+  "stepSeek": true,
+  "mobileNoOverflow": true,
+  "errors": []
+}

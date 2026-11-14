@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真实托管 E2E · 审核报告</title><style>body{font:15px/1.65 system-ui;background:#f6f5f1;color:#243831;margin:0}main{max-width:1240px;margin:auto;padding:28px}h1{font-size:27px}h2{font-size:18px}header,article,section{background:white;padding:22px;border:1px solid #deded6;border-radius:12px;margin:18px 0}span{font-size:13px;margin-left:12px}article.passed{border-left:5px solid #358362}article.failed{border-left:5px solid #c05244}article.blocked,article.not_run{border-left:5px solid #be9135}video{display:block;width:100%;max-height:720px;background:#121b17}.screenshots{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.screenshots a{flex:1;min-width:260px;max-width:580px}img{width:100%;border:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#faf2ed;padding:12px}button{padding:8px 12px;margin:4px;border:1px solid #abc4b7;border-radius:6px;background:#eff7f2;cursor:pointer}small{color:#68756d}nav a{margin-right:12px}li{margin:4px 0}</style><main><header><h1>真实托管 E2E · 失败</h1><p>2026-11-13T09-06-38-773Z-1af911 · kind-local / ruyi-local · https://ruyi.dev.test:34000</p><p>通过 13 / 20；失败 1；阻塞 0；未执行 6。</p><p>浏览器场景使用真实服务，不替换 API/SSE。批量归档通过真实 API 准备，MCP 完成发布。视频不包含浏览器地址栏；只读链接输入框在录制时遮蔽文字，防止邀请凭证进入录像。故障集成证据单独列出。</p><details><summary>环境与证据边界</summary><pre>{
+  &quot;context&quot;: &quot;kind-local&quot;,
+  &quot;namespace&quot;: &quot;ruyi-local&quot;,
+  &quot;origin&quot;: &quot;https://ruyi.dev.test:34000&quot;,
+  &quot;workloads&quot;: [
+    {
+      &quot;name&quot;: &quot;ruyi-api-7599f75498-6rnq8&quot;,
+      &quot;images&quot;: [
+        &quot;ruyi-hosted:20261113-e2e-publication-race&quot;
+      ],
+      &quot;imageIDs&quot;: [
+        &quot;sha256:aad33d8bc8573ea3cbc3f8b3793fcbf60a572d9546f68773274872cea4e5b6ae&quot;
+      ],
+      &quot;ready&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ruyi-objects-5fb68bd7df-k7z8v&quot;,
+      &quot;images&quot;: [
+        &quot;ruyi-hosted-objects:minio-9e49d5e7a648&quot;
+      ],
+      &quot;imageIDs&quot;: [
+        &quot;sha256:6b31e7998f2c4be22dd4baa426a83bcdc6d847d0df2012eaa4b98dae149bacba&quot;
+      ],
+      &quot;ready&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ruyi-postgres-6bb7bbcf88-vnd9t&quot;,
+      &quot;images&quot;: [
+        &quot;postgres:17.6-alpine&quot;
+      ],
+      &quot;imageIDs&quot;: [
+        &quot;docker.io/library/postgres@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94&quot;
+      ],
+      &quot;ready&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ruyi-worker-6d67fc6c9d-xpqxf&quot;,
+      &quot;images&quot;: [
+        &quot;ruyi-hosted:20261113-e2e-publication-race&quot;
+      ],
+      &quot;imageIDs&quot;: [
+        &quot;sha256:aad33d8bc8573ea3cbc3f8b3793fcbf60a572d9546f68773274872cea4e5b6ae&quot;
+      ],
+      &quot;ready&quot;: true
+    }
+  ],
+  &quot;storage&quot;: &quot;Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdg1       147G  125G   15G  90% /data&quot;,
+  &quot;frontendIntegrity&quot;: [
+    {
+      &quot;file&quot;: &quot;/assets/index-DEvFO_EO.js&quot;,
+      &quot;sha256&quot;: &quot;76af12ea2e8ae8439c3052b3bee32f63ff65499f3d04c75dcfa1727d650d7764&quot;,
+      &quot;matchesLocal&quot;: true
+    },
+    {
+      &quot;file&quot;: &quot;/assets/index-jIOF887F.css&quot;,
+      &quot;sha256&quot;: &quot;0e40f65a99f2afe582e630f8380a764818f78c85fef2ecccea6c0df09df2056c&quot;,
+      &quot;matchesLocal&quot;: true
+    }
+  ]
+}</pre><p>NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt npm run test:e2e</p><p>仅结束本轮创建的分享，关闭测试浏览器及 MCP，删除临时项目；保留视频和截图。</p><p>新建项目及分享均仅用于本轮测试。记录通过并不代表用户已审核视频；没有自动验收用户的需求。</p></details><p><a href="result.json">结果 JSON</a></p><nav><a href="#step-0">1 环境与存储前置检查</a><a href="#step-1">2 本地创建官方分享</a><a href="#step-2">3 匿名访问、同名身份与浏览器记忆</a><a href="#step-3">4 连续评论、原地展开与实时同步</a><a href="#step-4">5 本人详情、修改名字与评论归属</a><a href="#step-5">6 编辑、越权拒绝与项目隔离</a><a href="#step-6">7 本地停止仍可评审，恢复后自动补齐</a><a href="#step-7">8 真实断网后保留输入并恢复保存</a><a href="#step-8">9 固定批次、重试幂等和冻结保护</a><a href="#step-9">10 真实 MCP 验证发布、自动更新与草稿保留</a><a href="#step-10">11 独立验收、普通回复与再次修改</a><a href="#step-11">12 真实归档数据与 20/20/7 分页</a><a href="#step-12">13 历史查看与远程版本淘汰</a><a href="#step-13">14 手机完整交互与无横向溢出</a><a href="#step-14">15 移除成员、撤销邀请与发起人审计</a><a href="#step-15">16 未同步结束门禁与并发反馈保护</a><a href="#step-16">17 显式结束、旧链接终态与实际远程清理</a><a href="#step-17">18 本地记录保留与再次分享隔离</a><a href="#step-18">19 清理中断、历史关联与备份恢复不复活</a><a href="#step-19">20 发布失败、并发冲突与清理恢复</a></nav></header><section><h2>成员甲新标签</h2><video id="video-a-tab" controls preload="metadata" src="videos/a-tab.webm"></video><p>录制尺寸 1440 × 1000；下方步骤可跳转到此视频的对应时间。</p></section><section><h2>本地发起人</h2><video id="video-local" controls preload="metadata" src="videos/local.webm"></video><p>录制尺寸 1440 × 1000；下方步骤可跳转到此视频的对应时间。</p></section><section><h2>远程发起人</h2><video id="video-owner" controls preload="metadata" src="videos/owner.webm"></video><p>录制尺寸 1440 × 1000；下方步骤可跳转到此视频的对应时间。</p></section><section><h2>成员甲</h2><video id="video-a" controls preload="metadata" src="videos/a.webm"></video><p>录制尺寸 1440 × 1000；下方步骤可跳转到此视频的对应时间。</p></section><section><h2>成员乙</h2><video id="video-b" controls preload="metadata" src="videos/b.webm"></video><p>录制尺寸 1440 × 1000；下方步骤可跳转到此视频的对应时间。</p></section><section><h2>恢复后的本地发起人</h2><video id="video-local-restored" controls preload="metadata" src="videos/local-restored.webm"></video><p>录制尺寸 1440 × 1000；下方步骤可跳转到此视频的对应时间。</p></section><section><h2>手机成员</h2><video id="video-mobile" controls preload="metadata" src="videos/mobile.webm"></video><p>录制尺寸 390 × 844；下方步骤可跳转到此视频的对应时间。</p></section><article id="step-0" class="passed"><h2>01 · 环境与存储前置检查 <span>通过</span></h2><p>验证固定官方开发网关、kind-local/ruyi-local、工作负载、镜像及真实存储可用性。</p><p>真实浏览器 / 网关 API / MCP</p><div></div><div class="screenshots"></div><small>781 ms</small></article><article id="step-1" class="passed"><h2>02 · 本地创建官方分享 <span>通过</span></h2><p>从本地工作区点击创建，真实上传资源；产品不提供托管地址输入，邀请不包含管理凭证。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-local" data-time="0">观看本地发起人 · 0 秒</button></div><div class="screenshots"><a href="screenshots/02-local.png"><img loading="lazy" src="screenshots/02-local.png" alt="local · 本地创建官方分享"></a></div><small>1716 ms</small></article><article id="step-2" class="passed"><h2>03 · 匿名访问、同名身份与浏览器记忆 <span>通过</span></h2><p>两个独立浏览器均取名小满；刷新及新标签保留自己的身份，同名不会共享身份。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-a-tab" data-time="0">观看成员甲新标签 · 0 秒</button><button data-video="video-owner" data-time="0">观看远程发起人 · 0 秒</button><button data-video="video-a" data-time="0">观看成员甲 · 0 秒</button><button data-video="video-b" data-time="0">观看成员乙 · 0 秒</button></div><div class="screenshots"><a href="screenshots/03-owner.png"><img loading="lazy" src="screenshots/03-owner.png" alt="owner · 匿名访问、同名身份与浏览器记忆"></a><a href="screenshots/03-a.png"><img loading="lazy" src="screenshots/03-a.png" alt="a · 匿名访问、同名身份与浏览器记忆"></a><a href="screenshots/03-b.png"><img loading="lazy" src="screenshots/03-b.png" alt="b · 匿名访问、同名身份与浏览器记忆"></a></div><small>11977 ms</small></article><article id="step-3" class="passed"><h2>04 · 连续评论、原地展开与实时同步 <span>通过</span></h2><p>甲连续评论两个元素；乙在同一元素提出独立需求；旧评论不折叠、不移到顶部，云端自动同步本地。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-owner" data-time="11.979">观看远程发起人 · 11 秒</button><button data-video="video-a" data-time="11.93">观看成员甲 · 11 秒</button><button data-video="video-b" data-time="11.879">观看成员乙 · 11 秒</button></div><div class="screenshots"><a href="screenshots/04-a.png"><img loading="lazy" src="screenshots/04-a.png" alt="a · 连续评论、原地展开与实时同步"></a><a href="screenshots/04-b.png"><img loading="lazy" src="screenshots/04-b.png" alt="b · 连续评论、原地展开与实时同步"></a><a href="screenshots/04-owner.png"><img loading="lazy" src="screenshots/04-owner.png" alt="owner · 连续评论、原地展开与实时同步"></a></div><small>3350 ms</small></article><article id="step-4" class="passed"><h2>05 · 本人详情、修改名字与评论归属 <span>通过</span></h2><p>通过本人头像详情进入修改我的名字，真实保存后刷新仍保留身份及原评论。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-a" data-time="15.282">观看成员甲 · 15 秒</button></div><div class="screenshots"><a href="screenshots/05-a.png"><img loading="lazy" src="screenshots/05-a.png" alt="a · 本人详情、修改名字与评论归属"></a></div><small>2224 ms</small></article><article id="step-5" class="passed"><h2>06 · 编辑、越权拒绝与项目隔离 <span>通过</span></h2><p>本人可以编辑；同名成员直接越权编辑、管理及同步确认被拒绝；跨项目凭证无效，预览与工作区来源隔离。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-a" data-time="17.507">观看成员甲 · 17 秒</button><button data-video="video-b" data-time="17.456">观看成员乙 · 17 秒</button></div><div class="screenshots"><a href="screenshots/06-a.png"><img loading="lazy" src="screenshots/06-a.png" alt="a · 编辑、越权拒绝与项目隔离"></a><a href="screenshots/06-b.png"><img loading="lazy" src="screenshots/06-b.png" alt="b · 编辑、越权拒绝与项目隔离"></a></div><small>601 ms</small></article><article id="step-6" class="passed"><h2>07 · 本地停止仍可评审，恢复后自动补齐 <span>通过</span></h2><p>真正关闭 MCP 本地进程，乙在线回复成功；重连同一项目后补齐回复且没有自动创建批次。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-b" data-time="18.058">观看成员乙 · 18 秒</button><button data-video="video-local-restored" data-time="0">观看恢复后的本地发起人 · 0 秒</button></div><div class="screenshots"><a href="screenshots/07-b.png"><img loading="lazy" src="screenshots/07-b.png" alt="b · 本地停止仍可评审，恢复后自动补齐"></a><a href="screenshots/07-local-restored.png"><img loading="lazy" src="screenshots/07-local-restored.png" alt="local-restored · 本地停止仍可评审，恢复后自动补齐"></a></div><small>1530 ms</small></article><article id="step-7" class="passed"><h2>08 · 真实断网后保留输入并恢复保存 <span>通过</span></h2><p>成员浏览器切为离线，保存失败不清空输入；恢复联网后重试成功，回复只有一份。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-a" data-time="19.641">观看成员甲 · 19 秒</button></div><div class="screenshots"><a href="screenshots/08-a.png"><img loading="lazy" src="screenshots/08-a.png" alt="a · 真实断网后保留输入并恢复保存"></a></div><small>493 ms</small></article><article id="step-8" class="passed"><h2>09 · 固定批次、重试幂等和冻结保护 <span>通过</span></h2><p>MCP 固定并领取批次；重复准备返回同一批次，成员和发起人都不能改写冻结输入，后到评论保留下一轮。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-owner" data-time="20.184">观看远程发起人 · 20 秒</button><button data-video="video-a" data-time="20.135">观看成员甲 · 20 秒</button><button data-video="video-b" data-time="20.084">观看成员乙 · 20 秒</button></div><div class="screenshots"><a href="screenshots/09-a.png"><img loading="lazy" src="screenshots/09-a.png" alt="a · 固定批次、重试幂等和冻结保护"></a><a href="screenshots/09-b.png"><img loading="lazy" src="screenshots/09-b.png" alt="b · 固定批次、重试幂等和冻结保护"></a><a href="screenshots/09-owner.png"><img loading="lazy" src="screenshots/09-owner.png" alt="owner · 固定批次、重试幂等和冻结保护"></a></div><small>1277 ms</small></article><article id="step-9" class="passed"><h2>10 · 真实 MCP 验证发布、自动更新与草稿保留 <span>通过</span></h2><p>提交修改结果后通过 MCP 完整验证并上传发布；两位成员自动收到新版本，正在输入的回复保留，后到需求仍待处理。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-owner" data-time="21.462">观看远程发起人 · 21 秒</button><button data-video="video-a" data-time="21.413">观看成员甲 · 21 秒</button><button data-video="video-b" data-time="21.362">观看成员乙 · 21 秒</button></div><div class="screenshots"><a href="screenshots/10-a.png"><img loading="lazy" src="screenshots/10-a.png" alt="a · 真实 MCP 验证发布、自动更新与草稿保留"></a><a href="screenshots/10-b.png"><img loading="lazy" src="screenshots/10-b.png" alt="b · 真实 MCP 验证发布、自动更新与草稿保留"></a><a href="screenshots/10-owner.png"><img loading="lazy" src="screenshots/10-owner.png" alt="owner · 真实 MCP 验证发布、自动更新与草稿保留"></a></div><small>3127 ms</small></article><article id="step-10" class="passed"><h2>11 · 独立验收、普通回复与再次修改 <span>通过</span></h2><p>甲验收自己的需求不影响乙；乙不能代甲验收；普通回复保留验收，明确再次修改只重开对应需求。</p><p>真实浏览器 / 网关 API / MCP</p><div><button data-video="video-owner" data-time="24.592">观看远程发起人 · 24 秒</button><button data-video="video-a" data-time="24.543">观看成员甲 · 24 秒</button><button data-video="video-b" data-time="24.492">观看成员乙 · 24 秒</button></div><div class="screenshots"><a href="screenshots/11-a.png"><img loading="lazy" src="screenshots/11-a.png" alt="a · 独立验收、普通回复与再次修改"></a><a href="screenshots/11-b.png"><img loading="lazy" src="screenshots/11-b.png" alt="b · 独立验收、普通回复与再次修改"></a><a href="screenshots/11-owner.png"><img loading="lazy" src="screenshots/11-owner.png" alt="owner · 独立验收、普通回复与再次修改"></a></div><small>2084 ms</small></article><article id="step-11" class="passed"><h2>12 · 真实归档数据与 20/20/7 分页 <span>通过</span></h2><p>通过真实 API 补齐47个元素讨论，用 MCP 处理发布后验收；分页不折叠、无遗漏，跨页草稿与画布编号正确。</p><p>真实 API 准备批量需求；MCP 验证发布；真实浏览器分页、草稿与定位</p><div><button data-video="video-owner" data-time="26.678">观看远程发起人 · 26 秒</button><button data-video="video-a" data-time="26.629">观看成员甲 · 26 秒</button></div><div class="screenshots"><a href="screenshots/12-a.png"><img loading="lazy" src="screenshots/12-a.png" alt="a · 真实归档数据与 20/20/7 分页"></a><a href="screenshots/12-owner.png"><img loading="lazy" src="screenshots/12-owner.png" alt="owner · 真实归档数据与 20/20/7 分页"></a></div><small>9430 ms</small></article><article id="step-12" class="passed"><h2>13 · 历史查看与远程版本淘汰 <span>通过</span></h2><p>真实历史保留原画布和草稿；发布至超出当前保留窗口，过期提示明确，相关归档自动清理并同步本地，进行中需求保留。</p><p>真实 MCP 连续发布并等待真实 worker 清理，不修改保留配置或等待时间</p><div><button data-video="video-owner" data-time="36.11">观看远程发起人 · 36 秒</button><button data-video="video-a" data-time="36.061">观看成员甲 · 36 秒</button></div><div class="screenshots"><a href="screenshots/13-a-expired.png"><img loading="lazy" src="screenshots/13-a-expired.png" alt="a · 历史查看与远程版本淘汰"></a><a href="screenshots/13-a.png"><img loading="lazy" src="screenshots/13-a.png" alt="a · 历史查看与远程版本淘汰"></a><a href="screenshots/13-owner.png"><img loading="lazy" src="screenshots/13-owner.png" alt="owner · 历史查看与远程版本淘汰"></a></div><small>13712 ms</small></article><article id="step-13" class="failed"><h2>14 · 手机完整交互与无横向溢出 <span>失败</span></h2><p>独立手机上下文加入并评论，讨论抽屉、导航和取名可用；不只缩小桌面截图。</p><p>真实浏览器 / 网关 API / MCP</p><pre>locator.click: Timeout 12000ms exceeded.
+Call log:
+[2m  - waiting for locator(&#39;#feedback-open&#39;)[22m
+[2m    - locator resolved to &lt;button id=&quot;feedback-open&quot; aria-expanded=&quot;true&quot; class=&quot;mobile-only primary&quot;&gt;…&lt;/button&gt;[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - &lt;div class=&quot;discussion-tools&quot;&gt;…&lt;/div&gt; from &lt;div id=&quot;app&quot;&gt;…&lt;/div&gt; subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - &lt;div class=&quot;discussion-tools&quot;&gt;…&lt;/div&gt; from &lt;div id=&quot;app&quot;&gt;…&lt;/div&gt; subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    23 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - &lt;div class=&quot;discussion-tools&quot;&gt;…&lt;/div&gt; from &lt;div id=&quot;app&quot;&gt;…&lt;/div&gt; subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at Object.run (/mnt/wsl/app-swarm/uxai-review/tests/e2e/hosted.mjs:122:301)
+    at async file:///mnt/wsl/app-swarm/uxai-review/tests/e2e/hosted.mjs:152:7</pre><div><button data-video="video-mobile" data-time="0">观看手机成员 · 0 秒</button></div><div class="screenshots"><a href="screenshots/14-mobile.png"><img loading="lazy" src="screenshots/14-mobile.png" alt="mobile · 手机完整交互与无横向溢出"></a></div><small>17442 ms</small></article><article id="step-14" class="not_run"><h2>15 · 移除成员、撤销邀请与发起人审计 <span>未执行</span></h2><p>发起人从界面移除乙、撤销旧邀请；旧身份及旧邀请失效，既有其他成员继续可用，代操作记录实际操作者。</p><p>真实浏览器 / 网关 API / MCP</p><div></div><div class="screenshots"></div><small>0 ms</small></article><article id="step-15" class="not_run"><h2>16 · 未同步结束门禁与并发反馈保护 <span>未执行</span></h2><p>结束前必须勾选；确认期间停止本地并到达新评论时，旧水位结束请求被拒绝，分享仍有效。</p><p>真实浏览器 / 网关 API / MCP</p><div></div><div class="screenshots"></div><small>0 ms</small></article><article id="step-16" class="not_run"><h2>17 · 显式结束、旧链接终态与实际远程清理 <span>未执行</span></h2><p>用户界面确认结束后，旧链接与迟到写入失效；轮询真实数据库和对象存储，确保资源与正文清理。</p><p>真实浏览器 / 网关 API / MCP</p><div></div><div class="screenshots"></div><small>0 ms</small></article><article id="step-17" class="not_run"><h2>18 · 本地记录保留与再次分享隔离 <span>未执行</span></h2><p>结束后恢复本地进程，已同步记录仍保留；显式再次分享创建新空间，旧评论不自动迁移。</p><p>真实浏览器 / 网关 API / MCP</p><div></div><div class="screenshots"></div><small>0 ms</small></article><article id="step-18" class="not_run"><h2>19 · 清理中断、历史关联与备份恢复不复活 <span>未执行</span></h2><p>使用同一部署代码及真实 PostgreSQL/S3，在独立 schema 和测试桶中验证中断重放、混合讨论保护及备份恢复。</p><p>服务集成测试，无浏览器视频；独立 schema 与三个测试桶，执行后自行清理</p><div></div><div class="screenshots"></div><small>0 ms</small></article><article id="step-19" class="not_run"><h2>20 · 发布失败、并发冲突与清理恢复 <span>未执行</span></h2><p>真实数据库及对象存储验证不完整候选保护、并发发布单赢家、幂等写入、新服务连接保留数据、关停拒绝迟到上传、失败清理重试及结束后备份不复活。</p><p>服务集成测试，无浏览器录像；独立 schema/桶；重建服务实例及连接池，不重启共享工作负载</p><div></div><div class="screenshots"></div><small>0 ms</small></article></main><script>document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>{const v=document.getElementById(b.dataset.video);v.currentTime=Number(b.dataset.time);v.scrollIntoView({behavior:'smooth',block:'center'});v.play().catch(()=>{})});</script></html>

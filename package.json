@@ -25,7 +25,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json && vite build && node scripts/build-bridge.mjs && node scripts/export-schema.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/configure-hosted-service.mjs && vite build && node scripts/build-bridge.mjs && node scripts/export-schema.mjs",
     "test": "vitest run",
     "test:browser": "node tests/browser/workflow.mjs",
     "test:package": "node tests/package/install.mjs",
@@ -33,7 +33,7 @@
     "test:starter": "node tests/browser/starter.mjs",
     "test:gateway": "node tests/browser/gateway.mjs",
     "preview:starter": "node scripts/preview-starter.mjs",
-    "prepack": "npm run build",
+    "prepack": "node scripts/build-profile.mjs release",
     "test:deleted": "node tests/browser/deleted.mjs",
     "test:brand": "node tests/integration/brand-mcp.mjs && node tests/browser/brand.mjs",
     "preview:design": "node scripts/preview-design.mjs",
@@ -50,20 +50,27 @@
     "test:navigation": "node tests/browser/page-navigation.mjs",
     "test:focus": "node tests/browser/review-focus.mjs",
     "test:comments": "node tests/browser/review-comments.mjs",
-    "test:popup-comments": "node tests/browser/popup-comments.mjs"
+    "test:popup-comments": "node tests/browser/popup-comments.mjs",
+    "test:hosted": "node scripts/test-hosted.mjs",
+    "test:hosted:browser": "node tests/e2e/hosted.mjs",
+    "build:local": "node scripts/build-profile.mjs local",
+    "test:e2e": "node tests/e2e/hosted.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1167.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "fastify": "5.12.8",
-    "playwright": "1.65.0",
     "acorn": "8.15.0",
+    "fastify": "5.12.8",
     "parse5": "8.1.1",
+    "pg": "8.23.1",
+    "playwright": "1.65.0",
     "postcss-value-parser": "4.2.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
     "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "typescript": "7.0.2",
     "vite": "8.3.6",
     "vitest": "5.1.0"
   },

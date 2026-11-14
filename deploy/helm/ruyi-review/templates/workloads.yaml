@@ -1,0 +1,67 @@
+{{- range $role, $settings := dict "api" .Values.api "worker" .Values.worker }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ruyi.name" $ }}-{{ $role }}
+  labels:
+    {{- include "ruyi.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $settings.replicas }}
+  selector:
+    matchLabels: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $role }} }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $role }} }
+    spec:
+      {{- include "ruyi.wait" $ | nindent 6 }}
+      containers:
+        - name: {{ $role }}
+          image: {{ include "ruyi.image" $ | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          env:
+            {{- include "ruyi.env" $ | nindent 12 }}
+            - { name: RUYI_HOSTED_ROLE, value: {{ $role }} }
+          ports: [{ name: web, containerPort: {{ $.Values.port }} }]
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities: { drop: [ALL] }
+          startupProbe:
+            httpGet: { path: /health/live, port: web, scheme: {{ ternary "HTTPS" "HTTP" $.Values.tls.enabled }} }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /health/ready, port: web, scheme: {{ ternary "HTTPS" "HTTP" $.Values.tls.enabled }} }
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: { path: /health/live, port: web, scheme: {{ ternary "HTTPS" "HTTP" $.Values.tls.enabled }} }
+            periodSeconds: 10
+          {{- if $.Values.tls.enabled }}
+          volumeMounts: [{ name: tls, mountPath: /tls, readOnly: true }]
+      volumes:
+        - name: tls
+          secret: { secretName: {{ $.Values.tls.existingSecret }} }
+          {{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ruyi.name" . }}-review
+  labels:
+    {{- include "ruyi.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: api }
+  ports:
+    - name: web
+      port: {{ .Values.port }}
+      targetPort: web
+      {{- if eq .Values.service.type "NodePort" }}
+      nodePort: {{ .Values.service.nodePort }}
+      {{- end }}

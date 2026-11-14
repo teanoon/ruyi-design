@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "ruyi.name" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "ruyi.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 5
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      {{- include "ruyi.wait" . | nindent 6 }}
+      containers:
+        - name: migrate
+          image: {{ include "ruyi.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- include "ruyi.env" . | nindent 12 }}
+            - { name: RUYI_HOSTED_MIGRATE_ONLY, value: "1" }
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+{{- if .Values.backup.enabled }}
+{{- range $action, $schedule := dict "create" .Values.backup.schedule "prune" .Values.backup.pruneSchedule }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "ruyi.name" $ }}-backup-{{ $action }}
+  labels:
+    {{- include "ruyi.labels" $ | nindent 4 }}
+spec:
+  schedule: {{ $schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          {{- include "ruyi.wait" $ | nindent 10 }}
+          containers:
+            - name: backup
+              image: {{ include "ruyi.image" $ | quote }}
+              imagePullPolicy: {{ $.Values.image.pullPolicy }}
+              env:
+                {{- include "ruyi.env" $ | nindent 16 }}
+                - { name: RUYI_HOSTED_BACKUP_ACTION, value: {{ $action }} }
+              resources:
+                {{- toYaml $.Values.resources | nindent 16 }}
+{{- end }}
+{{- end }}

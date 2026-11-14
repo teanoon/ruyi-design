@@ -1,0 +1,17 @@
+{
+  "checkedPairs": 52,
+  "checkedInterfaceScreenshots": 104,
+  "checkedStructureSnapshots": 104,
+  "decodedEvidenceImages": 156,
+  "captureErrors": 0,
+  "pageErrors": 0,
+  "remoteRequests": 0,
+  "interactions": [
+    "场景切换",
+    "P1筛选",
+    "搜索",
+    "100%缩放",
+    "元素边界定位",
+    "隐藏边界"
+  ]
+}

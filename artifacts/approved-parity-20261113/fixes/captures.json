@@ -1,0 +1,1320 @@
+{
+  "approvedRevision": "907ae691-22f8-4ca9-a805-2942b6ed771f",
+  "implementationImage": "ruyi-hosted:20261113-member-profile",
+  "candidate": false,
+  "bundles": [
+    {
+      "path": "/assets/index-Cb7dEL9t.js",
+      "sha256": "e89c3f5ca24818fa315b73bbf9871c87308602763a06dcda7fc241d28afa7b2b"
+    },
+    {
+      "path": "/assets/index-jIOF887F.css",
+      "sha256": "0e40f65a99f2afe582e630f8380a764818f78c85fef2ecccea6c0df09df2056c"
+    }
+  ],
+  "capturedAt": "2026-11-13T08:09:27.745Z",
+  "records": [
+    {
+      "state": "default",
+      "name": "团队评审 · 参与者",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/default-desktop-approved.png",
+      "actual": "images/default-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "default",
+      "name": "团队评审 · 参与者",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/default-mobile-approved.png",
+      "actual": "images/default-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "guest",
+      "name": "匿名访问 · 未取名",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/guest-desktop-approved.png",
+      "actual": "images/guest-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "guest",
+      "name": "匿名访问 · 未取名",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/guest-mobile-approved.png",
+      "actual": "images/guest-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "naming",
+      "name": "取名加入评审",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/naming-desktop-approved.png",
+      "actual": "images/naming-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "naming",
+      "name": "取名加入评审",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/naming-mobile-approved.png",
+      "actual": "images/naming-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "owner",
+      "name": "发起人工作区",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/owner-desktop-approved.png",
+      "actual": "images/owner-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "owner",
+      "name": "发起人工作区",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/owner-mobile-approved.png",
+      "actual": "images/owner-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "sharing",
+      "name": "分享链接与权限",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/sharing-desktop-approved.png",
+      "actual": "images/sharing-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "sharing",
+      "name": "分享链接与权限",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/sharing-mobile-approved.png",
+      "actual": "images/sharing-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "updated",
+      "name": "新版发布 · 独立验收",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/updated-desktop-approved.png",
+      "actual": "images/updated-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "updated",
+      "name": "新版发布 · 独立验收",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/updated-mobile-approved.png",
+      "actual": "images/updated-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "history",
+      "name": "有限版本历史",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/history-desktop-approved.png",
+      "actual": "images/history-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "history",
+      "name": "有限版本历史",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/history-mobile-approved.png",
+      "actual": "images/history-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "history-expired",
+      "name": "历史版本过期",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/history-expired-desktop-approved.png",
+      "actual": "images/history-expired-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "history-expired",
+      "name": "历史版本过期",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/history-expired-mobile-approved.png",
+      "actual": "images/history-expired-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "disconnected",
+      "name": "本地离线 · 团队继续评审",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/disconnected-desktop-approved.png",
+      "actual": "images/disconnected-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "disconnected",
+      "name": "本地离线 · 团队继续评审",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/disconnected-mobile-approved.png",
+      "actual": "images/disconnected-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "ending",
+      "name": "结束分享确认",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/ending-desktop-approved.png",
+      "actual": "images/ending-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "ending",
+      "name": "结束分享确认",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/ending-mobile-approved.png",
+      "actual": "images/ending-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "ended",
+      "name": "分享已结束",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/ended-desktop-approved.png",
+      "actual": "images/ended-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "ended",
+      "name": "分享已结束",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/ended-mobile-approved.png",
+      "actual": "images/ended-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "owner-updated",
+      "name": "发起人代验收",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/owner-updated-desktop-approved.png",
+      "actual": "images/owner-updated-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "owner-updated",
+      "name": "发起人代验收",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/owner-updated-mobile-approved.png",
+      "actual": "images/owner-updated-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "ending-unsynced",
+      "name": "本地未同步 · 结束分享",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/ending-unsynced-desktop-approved.png",
+      "actual": "images/ending-unsynced-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "ending-unsynced",
+      "name": "本地未同步 · 结束分享",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/ending-unsynced-mobile-approved.png",
+      "actual": "images/ending-unsynced-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "archived",
+      "name": "归档评论",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/archived-desktop-approved.png",
+      "actual": "images/archived-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "archived",
+      "name": "归档评论",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/archived-mobile-approved.png",
+      "actual": "images/archived-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "local",
+      "name": "本地评审 · 尚未分享",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/local-desktop-approved.png",
+      "actual": "images/local-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "local",
+      "name": "本地评审 · 尚未分享",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/local-mobile-approved.png",
+      "actual": "images/local-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "create-share",
+      "name": "创建分享",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/create-share-desktop-approved.png",
+      "actual": "images/create-share-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "create-share",
+      "name": "创建分享",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/create-share-mobile-approved.png",
+      "actual": "images/create-share-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "share-creating",
+      "name": "创建分享中",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/share-creating-desktop-approved.png",
+      "actual": "images/share-creating-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "share-creating",
+      "name": "创建分享中",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/share-creating-mobile-approved.png",
+      "actual": "images/share-creating-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "share-error",
+      "name": "创建分享失败",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/share-error-desktop-approved.png",
+      "actual": "images/share-error-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "share-error",
+      "name": "创建分享失败",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/share-error-mobile-approved.png",
+      "actual": "images/share-error-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "share-created",
+      "name": "分享创建成功",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/share-created-desktop-approved.png",
+      "actual": "images/share-created-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "share-created",
+      "name": "分享创建成功",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/share-created-mobile-approved.png",
+      "actual": "images/share-created-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "replying",
+      "name": "评论下方回复",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/replying-desktop-approved.png",
+      "actual": "images/replying-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "replying",
+      "name": "评论下方回复",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/replying-mobile-approved.png",
+      "actual": "images/replying-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "replying-review",
+      "name": "回复与再次修改",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/replying-review-desktop-approved.png",
+      "actual": "images/replying-review-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "replying-review",
+      "name": "回复与再次修改",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/replying-review-mobile-approved.png",
+      "actual": "images/replying-review-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "commenting-inline",
+      "name": "元素讨论下方评论",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/commenting-inline-desktop-approved.png",
+      "actual": "images/commenting-inline-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "commenting-inline",
+      "name": "元素讨论下方评论",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/commenting-inline-mobile-approved.png",
+      "actual": "images/commenting-inline-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "sync-info",
+      "name": "发起人同步修复说明",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/sync-info-desktop-approved.png",
+      "actual": "images/sync-info-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "sync-info",
+      "name": "发起人同步修复说明",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/sync-info-mobile-approved.png",
+      "actual": "images/sync-info-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "participants-overflow",
+      "name": "参与者超过 3 人",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/participants-overflow-desktop-approved.png",
+      "actual": "images/participants-overflow-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "participants-overflow",
+      "name": "参与者超过 3 人",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/participants-overflow-mobile-approved.png",
+      "actual": "images/participants-overflow-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "archive-pagination",
+      "name": "存档讨论 · 分页",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/archive-pagination-desktop-approved.png",
+      "actual": "images/archive-pagination-desktop-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "archive-pagination",
+      "name": "存档讨论 · 分页",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "approved": "images/archive-pagination-mobile-approved.png",
+      "actual": "images/archive-pagination-mobile-actual.png",
+      "implementationImage": "ruyi-hosted:20261113-review-alignment-v2",
+      "bundles": [
+        {
+          "path": "/assets/index-DZ9ofVoN.js",
+          "sha256": "0ce656a804c8330147bf47c99449d5b7fc7cfe568ddbbaa7c11d5631ac2e54ac"
+        },
+        {
+          "path": "/assets/index-CsjYyYl1.css",
+          "sha256": "378ab5cda1c102bcb00b3403ef2462917d6578acb0f53dcd2bf1ebc296ba8bc1"
+        }
+      ],
+      "reused": true
+    },
+    {
+      "state": "members",
+      "name": "参与者管理",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "implementationImage": "ruyi-hosted:20261113-member-profile",
+      "bundles": [
+        {
+          "path": "/assets/index-Cb7dEL9t.js",
+          "sha256": "e89c3f5ca24818fa315b73bbf9871c87308602763a06dcda7fc241d28afa7b2b"
+        },
+        {
+          "path": "/assets/index-jIOF887F.css",
+          "sha256": "0e40f65a99f2afe582e630f8380a764818f78c85fef2ecccea6c0df09df2056c"
+        }
+      ],
+      "capturedAt": "2026-11-13T08:09:15.105Z",
+      "reused": false,
+      "approved": "images/members-desktop-approved.png",
+      "actual": "images/members-desktop-actual.png"
+    },
+    {
+      "state": "members",
+      "name": "参与者管理",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "implementationImage": "ruyi-hosted:20261113-member-profile",
+      "bundles": [
+        {
+          "path": "/assets/index-Cb7dEL9t.js",
+          "sha256": "e89c3f5ca24818fa315b73bbf9871c87308602763a06dcda7fc241d28afa7b2b"
+        },
+        {
+          "path": "/assets/index-jIOF887F.css",
+          "sha256": "0e40f65a99f2afe582e630f8380a764818f78c85fef2ecccea6c0df09df2056c"
+        }
+      ],
+      "capturedAt": "2026-11-13T08:09:18.568Z",
+      "reused": false,
+      "approved": "images/members-mobile-approved.png",
+      "actual": "images/members-mobile-actual.png"
+    },
+    {
+      "state": "member-profile",
+      "name": "头像与完整姓名",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "evidence": "controlled-production-ui",
+      "implementationImage": "ruyi-hosted:20261113-member-profile",
+      "bundles": [
+        {
+          "path": "/assets/index-Cb7dEL9t.js",
+          "sha256": "e89c3f5ca24818fa315b73bbf9871c87308602763a06dcda7fc241d28afa7b2b"
+        },
+        {
+          "path": "/assets/index-jIOF887F.css",
+          "sha256": "0e40f65a99f2afe582e630f8380a764818f78c85fef2ecccea6c0df09df2056c"
+        }
+      ],
+      "capturedAt": "2026-11-13T08:09:21.702Z",
+      "reused": false,
+      "approved": "images/member-profile-desktop-approved.png",
+      "actual": "images/member-profile-desktop-actual.png"
+    },
+    {
+      "state": "member-profile",
+      "name": "头像与完整姓名",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "evidence": "controlled-production-ui",
+      "implementationImage": "ruyi-hosted:20261113-member-profile",
+      "bundles": [
+        {
+          "path": "/assets/index-Cb7dEL9t.js",
+          "sha256": "e89c3f5ca24818fa315b73bbf9871c87308602763a06dcda7fc241d28afa7b2b"
+        },
+        {
+          "path": "/assets/index-jIOF887F.css",
+          "sha256": "0e40f65a99f2afe582e630f8380a764818f78c85fef2ecccea6c0df09df2056c"
+        }
+      ],
+      "capturedAt": "2026-11-13T08:09:24.703Z",
+      "reused": false,
+      "approved": "images/member-profile-mobile-approved.png",
+      "actual": "images/member-profile-mobile-actual.png"
+    }
+  ],
+  "browserErrors": [],
+  "method": "批准稿为原工作区不可变版本；实现来自部署的原始 JS/CSS（摘要校验一致），仅 API 数据与 SSE 为隔离视觉 fixture。未修改实现 DOM/CSS，不是后端 E2E；所有 fixture API 禁止访问真实 share。"
+}

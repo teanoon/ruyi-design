@@ -1,0 +1,644 @@
+{
+  "approvedRevision": "40f93b9c-4e4b-49d7-8615-46762c30e2c6",
+  "implementationImage": "ruyi-hosted:20261113-parity-v1",
+  "capturedAt": "2026-11-12T17:34:08.550Z",
+  "viewportScale": 1,
+  "fixtures": "独立测试项目；所有测试分享将在发布报告前结束。没有修改原设计项目或用户反馈。",
+  "scenes": [
+    {
+      "id": "default",
+      "name": "团队评审 · 参与者"
+    },
+    {
+      "id": "guest",
+      "name": "匿名访问 · 未取名"
+    },
+    {
+      "id": "naming",
+      "name": "取名加入评审"
+    },
+    {
+      "id": "owner",
+      "name": "发起人工作区"
+    },
+    {
+      "id": "sharing",
+      "name": "分享链接与权限"
+    },
+    {
+      "id": "members",
+      "name": "参与者管理"
+    },
+    {
+      "id": "updated",
+      "name": "新版发布 · 独立验收"
+    },
+    {
+      "id": "history",
+      "name": "有限版本历史"
+    },
+    {
+      "id": "history-expired",
+      "name": "历史版本过期"
+    },
+    {
+      "id": "disconnected",
+      "name": "本地离线 · 团队继续评审"
+    },
+    {
+      "id": "ending",
+      "name": "结束分享确认"
+    },
+    {
+      "id": "ended",
+      "name": "分享已结束"
+    },
+    {
+      "id": "owner-updated",
+      "name": "发起人代验收"
+    },
+    {
+      "id": "ending-unsynced",
+      "name": "本地未同步 · 结束分享"
+    },
+    {
+      "id": "archived",
+      "name": "归档评论"
+    },
+    {
+      "id": "local",
+      "name": "本地评审 · 尚未分享"
+    },
+    {
+      "id": "create-share",
+      "name": "创建分享"
+    },
+    {
+      "id": "share-creating",
+      "name": "创建分享中"
+    },
+    {
+      "id": "share-error",
+      "name": "创建分享失败"
+    },
+    {
+      "id": "share-created",
+      "name": "分享创建成功"
+    },
+    {
+      "id": "replying",
+      "name": "评论下方回复"
+    },
+    {
+      "id": "replying-review",
+      "name": "回复与再次修改"
+    },
+    {
+      "id": "commenting-inline",
+      "name": "元素讨论下方评论"
+    },
+    {
+      "id": "member-profile",
+      "name": "头像与完整姓名"
+    },
+    {
+      "id": "sync-info",
+      "name": "发起人同步修复说明"
+    },
+    {
+      "id": "participants-overflow",
+      "name": "参与者超过 3 人"
+    }
+  ],
+  "records": [
+    {
+      "state": "default",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/default-desktop-approved.png",
+      "actual": "images/default-desktop-actual.png"
+    },
+    {
+      "state": "default",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/default-mobile-approved.png",
+      "actual": "images/default-mobile-actual.png"
+    },
+    {
+      "state": "guest",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/guest-desktop-approved.png",
+      "actual": "images/guest-desktop-actual.png"
+    },
+    {
+      "state": "guest",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/guest-mobile-approved.png",
+      "actual": "images/guest-mobile-actual.png"
+    },
+    {
+      "state": "naming",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/naming-desktop-approved.png",
+      "actual": "images/naming-desktop-actual.png"
+    },
+    {
+      "state": "naming",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/naming-mobile-approved.png",
+      "actual": "images/naming-mobile-actual.png"
+    },
+    {
+      "state": "owner",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/owner-desktop-approved.png",
+      "actual": "images/owner-desktop-actual.png"
+    },
+    {
+      "state": "owner",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/owner-mobile-approved.png",
+      "actual": "images/owner-mobile-actual.png"
+    },
+    {
+      "state": "sharing",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/sharing-desktop-approved.png",
+      "actual": "images/sharing-desktop-actual.png"
+    },
+    {
+      "state": "sharing",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/sharing-mobile-approved.png",
+      "actual": "images/sharing-mobile-actual.png"
+    },
+    {
+      "state": "members",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/members-desktop-approved.png",
+      "actual": "images/members-desktop-actual.png"
+    },
+    {
+      "state": "members",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/members-mobile-approved.png",
+      "actual": "images/members-mobile-actual.png"
+    },
+    {
+      "state": "updated",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/updated-desktop-approved.png",
+      "actual": "images/updated-desktop-actual.png"
+    },
+    {
+      "state": "updated",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/updated-mobile-approved.png",
+      "actual": "images/updated-mobile-actual.png"
+    },
+    {
+      "state": "history",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/history-desktop-approved.png",
+      "actual": "images/history-desktop-actual.png"
+    },
+    {
+      "state": "history",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/history-mobile-approved.png",
+      "actual": "images/history-mobile-actual.png"
+    },
+    {
+      "state": "history-expired",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/history-expired-desktop-approved.png",
+      "actual": "images/history-expired-desktop-actual.png"
+    },
+    {
+      "state": "history-expired",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/history-expired-mobile-approved.png",
+      "actual": "images/history-expired-mobile-actual.png"
+    },
+    {
+      "state": "disconnected",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/disconnected-desktop-approved.png",
+      "actual": "images/disconnected-desktop-actual.png",
+      "captureNote": "已关闭本样例本地 MCP/ReviewServer，右侧为仍在线的托管页面。实际未显示本地离线警示，保留此差异。"
+    },
+    {
+      "state": "disconnected",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/disconnected-mobile-approved.png",
+      "actual": "images/disconnected-mobile-actual.png",
+      "captureNote": "已关闭本样例本地 MCP/ReviewServer，右侧为仍在线的托管页面。实际未显示本地离线警示，保留此差异。"
+    },
+    {
+      "state": "ending",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/ending-desktop-approved.png",
+      "actual": "images/ending-desktop-actual.png"
+    },
+    {
+      "state": "ending",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/ending-mobile-approved.png",
+      "actual": "images/ending-mobile-actual.png"
+    },
+    {
+      "state": "ended",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/ended-desktop-approved.png",
+      "actual": "images/ended-desktop-actual.png"
+    },
+    {
+      "state": "ended",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/ended-mobile-approved.png",
+      "actual": "images/ended-mobile-actual.png"
+    },
+    {
+      "state": "owner-updated",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/owner-updated-desktop-approved.png",
+      "actual": "images/owner-updated-desktop-actual.png"
+    },
+    {
+      "state": "owner-updated",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/owner-updated-mobile-approved.png",
+      "actual": "images/owner-updated-mobile-actual.png"
+    },
+    {
+      "state": "ending-unsynced",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/ending-unsynced-desktop-approved.png",
+      "actual": "images/ending-unsynced-desktop-actual.png",
+      "captureNote": "停止本地同步并等待心跳过期后打开，展示实际未同步风险提示与强制删除确认。"
+    },
+    {
+      "state": "ending-unsynced",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/ending-unsynced-mobile-approved.png",
+      "actual": "images/ending-unsynced-mobile-actual.png",
+      "captureNote": "停止本地同步并等待心跳过期后打开，展示实际未同步风险提示与强制删除确认。"
+    },
+    {
+      "state": "archived",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/archived-desktop-approved.png",
+      "actual": "images/archived-desktop-actual.png"
+    },
+    {
+      "state": "archived",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/archived-mobile-approved.png",
+      "actual": "images/archived-mobile-actual.png"
+    },
+    {
+      "state": "local",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/local-desktop-approved.png",
+      "actual": "images/local-desktop-actual.png"
+    },
+    {
+      "state": "local",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/local-mobile-approved.png",
+      "actual": "images/local-mobile-actual.png"
+    },
+    {
+      "state": "create-share",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/create-share-desktop-approved.png",
+      "actual": "images/create-share-desktop-actual.png"
+    },
+    {
+      "state": "create-share",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/create-share-mobile-approved.png",
+      "actual": "images/create-share-mobile-actual.png"
+    },
+    {
+      "state": "share-creating",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/share-creating-desktop-approved.png",
+      "actual": "images/share-creating-desktop-actual.png",
+      "captureNote": "在浏览器请求层延迟创建请求，截图为实现自身的加载状态。未替换 DOM 或业务状态。"
+    },
+    {
+      "state": "share-creating",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/share-creating-mobile-approved.png",
+      "actual": "images/share-creating-mobile-actual.png",
+      "captureNote": "在浏览器请求层延迟创建请求，截图为实现自身的加载状态。未替换 DOM 或业务状态。"
+    },
+    {
+      "state": "share-error",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/share-error-desktop-approved.png",
+      "actual": "images/share-error-desktop-actual.png",
+      "captureNote": "注入 HTTP 503 以触发真实错误组件，没有模拟成功或修改服务数据。"
+    },
+    {
+      "state": "share-error",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/share-error-mobile-approved.png",
+      "actual": "images/share-error-mobile-actual.png",
+      "captureNote": "注入 HTTP 503 以触发真实错误组件，没有模拟成功或修改服务数据。"
+    },
+    {
+      "state": "share-created",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/share-created-desktop-approved.png",
+      "actual": "images/share-created-desktop-actual.png"
+    },
+    {
+      "state": "share-created",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/share-created-mobile-approved.png",
+      "actual": "images/share-created-mobile-actual.png"
+    },
+    {
+      "state": "replying",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/replying-desktop-approved.png",
+      "actual": "images/replying-desktop-actual.png"
+    },
+    {
+      "state": "replying",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/replying-mobile-approved.png",
+      "actual": "images/replying-mobile-actual.png"
+    },
+    {
+      "state": "replying-review",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/replying-review-desktop-approved.png",
+      "actual": "images/replying-review-desktop-actual.png"
+    },
+    {
+      "state": "replying-review",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/replying-review-mobile-approved.png",
+      "actual": "images/replying-review-mobile-actual.png"
+    },
+    {
+      "state": "commenting-inline",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/commenting-inline-desktop-approved.png",
+      "actual": "images/commenting-inline-desktop-actual.png"
+    },
+    {
+      "state": "commenting-inline",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/commenting-inline-mobile-approved.png",
+      "actual": "images/commenting-inline-mobile-actual.png"
+    },
+    {
+      "state": "member-profile",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/member-profile-desktop-approved.png",
+      "actual": "images/member-profile-desktop-actual.png"
+    },
+    {
+      "state": "member-profile",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/member-profile-mobile-approved.png",
+      "actual": "images/member-profile-mobile-actual.png"
+    },
+    {
+      "state": "sync-info",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/sync-info-desktop-approved.png",
+      "actual": "images/sync-info-desktop-actual.png"
+    },
+    {
+      "state": "sync-info",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/sync-info-mobile-approved.png",
+      "actual": "images/sync-info-mobile-actual.png"
+    },
+    {
+      "state": "participants-overflow",
+      "device": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 900
+      },
+      "approved": "images/participants-overflow-desktop-approved.png",
+      "actual": "images/participants-overflow-desktop-actual.png"
+    },
+    {
+      "state": "participants-overflow",
+      "device": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "approved": "images/participants-overflow-mobile-approved.png",
+      "actual": "images/participants-overflow-mobile-actual.png"
+    }
+  ],
+  "browserErrors": []
+}

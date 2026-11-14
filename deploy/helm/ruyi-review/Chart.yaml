@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ruyi-review
+description: Ruyi hosted review for local Kubernetes, with optional PostgreSQL and S3 dependencies
+type: application
+version: 0.1.0
+appVersion: "0.3.3"

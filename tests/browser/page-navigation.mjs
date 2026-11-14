@@ -79,7 +79,7 @@ try {
  const original=server.info().revisionId;
  const commentsBefore=structuredClone(server.session.context().comments);
  await search().fill('菜单 8');
- await page.getByRole('button',{name:'定位',exact:true}).click();await frame().getByRole('heading').waitFor();
+ await page.getByRole('button',{name:'定位元素',exact:true}).click();await frame().getByRole('heading').waitFor();
  assert.equal(await search().inputValue(),'');assert.equal(current(),'child-0-0');assert.equal(await nav.locator('[aria-current="page"]').isVisible(),true);
  const next=structuredClone(manifest);
  next.pageNavigation[0].children=next.pageNavigation[0].children.filter(n=>n.pageId!=='child-0-0');

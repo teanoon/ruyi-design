@@ -145,3 +145,5 @@ Copyright 2026 LittleHobby。除另有说明外，项目自有代码与材料采
 本次仓库更新不修改已发布的 npm 包文件或 registry 元数据，分发范围详见[许可检查记录](docs/licensing.md)。
 
 小爱好出品 · By LittleHobby · 让设计，更合心意。
+
+[托管团队评审与本地 Kubernetes 验收](docs/hosted-review.md)

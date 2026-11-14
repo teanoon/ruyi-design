@@ -1,6 +1,7 @@
 import * as html from "parse5";
 import { parse } from "acorn";
 import valueParser from "postcss-value-parser";
+import { HOSTED_PREVIEW_QUERY } from "../../contracts/urls.js";
 
 function route(value: string, base: string, module = false) {
   if (/^(?:data:|blob:|javascript:|mailto:|tel:|#)/i.test(value)) return value;
@@ -9,8 +10,10 @@ function route(value: string, base: string, module = false) {
     const url = new URL(value, base),
       source = new URL(base);
     if (url.origin !== source.origin) return value;
-    const port = source.searchParams.get("port");
-    if (port) url.searchParams.set("port", port);
+    for (const key of ["port", HOSTED_PREVIEW_QUERY]) {
+      const value = source.searchParams.get(key);
+      if (value) url.searchParams.set(key, value);
+    }
     return url.href;
   } catch {
     return value;
@@ -40,6 +43,12 @@ export function gatewayJavaScript(source: string, base: string) {
         ? node.name
         : "";
   function visit(node: any) {
+    // Relative URL construction drops the base URL's query parameters. Keep
+    // preview grants on generated assets while preserving the URL object API.
+    if (node.type === "NewExpression" && node.callee.type === "Identifier" && node.callee.name === "URL" && node.arguments.length) {
+      edits.push({ start: node.start, end: node.end, text: `new URL(${helper}(${source.slice(node.start, node.end)}))` });
+      return;
+    }
     if (
       [
         "ImportDeclaration",
@@ -100,8 +109,11 @@ export function gatewayJavaScript(source: string, base: string) {
   let output = source;
   for (const edit of edits.sort((a, b) => b.start - a.start))
     output = output.slice(0, edit.start) + edit.text + output.slice(edit.end);
-  const port = new URL(base).searchParams.get("port");
-  const code = `function ${helper}(value, base, module) { if(typeof value !== 'string' && !(value instanceof URL)) return value; value=String(value); if(/^(?:data:|blob:|javascript:|mailto:|tel:|#)/i.test(value))return value; if(module&&!/^(?:\\.|\\/|https?:)/.test(value))return value;try { const source=new URL(base || (typeof document!=='undefined'?document.baseURI:location.href));const url=new URL(value,source); if(url.origin===source.origin)url.searchParams.set('port',${JSON.stringify(port)});return url.href;} catch{return value;} }\n`;
+  const routing = Object.fromEntries(["port", HOSTED_PREVIEW_QUERY].flatMap(key => {
+    const value = new URL(base).searchParams.get(key);
+    return value ? [[key, value]] : [];
+  }));
+  const code = `function ${helper}(value, base, module) { if(typeof value !== 'string' && !(value instanceof URL)) return value; value=String(value); if(/^(?:data:|blob:|javascript:|mailto:|tel:|#)/i.test(value))return value; if(module&&!/^(?:\\.|\\/|https?:)/.test(value))return value;try { const source=new URL(base || (typeof document!=='undefined'?document.baseURI:location.href));const url=new URL(value,source); if(url.origin===source.origin)for(const [key,value] of Object.entries(${JSON.stringify(routing)}))url.searchParams.set(key,value);return url.href;} catch{return value;} }\n`;
   return code + output;
 }
 

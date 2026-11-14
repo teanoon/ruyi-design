@@ -129,13 +129,13 @@ try {
     await page.getByRole("button", { name, exact: true }).click();
     await page.getByLabel("状态", { exact: true }).selectOption("error");
     await page.getByLabel("设备", { exact: true }).selectOption("mobile");
-    await page.getByRole("button", { name: "定位", exact: true }).click();
+    await page.getByRole("button", { name: "定位元素", exact: true }).click();
     await page.getByText("已切换到评论对应的设计并定位元素。", { exact: true }).waitFor();
     assert.equal(new URL(page.url()).searchParams.get("id"), "login");
     assert.equal(await page.getByLabel("状态", { exact: true }).inputValue(), "default");
     assert.equal(await page.getByLabel("设备", { exact: true }).inputValue(), "desktop");
-    await frame.locator("[data-ruyi-design-overlay]").waitFor({ state: "visible" });
-    const highlight = await frame.locator("[data-ruyi-design-overlay]").boundingBox();
+    await frame.locator("[data-ruyi-design-overlay][aria-hidden=true]").waitFor({ state: "visible" });
+    const highlight = await frame.locator("[data-ruyi-design-overlay][aria-hidden=true]").boundingBox();
     const target = await frame.getByRole("button", { name: "登录工作空间" }).boundingBox();
     assert(Math.abs(highlight.x - target.x) < 2 && Math.abs(highlight.y - target.y) < 2);
   }
@@ -160,20 +160,20 @@ try {
   await page.getByText("Component locate feedback", { exact: true }).waitFor();
   await page.getByRole("button", { name: "设置", exact: true }).click();
   await page.getByLabel("设备", { exact: true }).selectOption("mobile");
-  await page.locator(".comment-card").filter({ hasText: "Component locate feedback" }).getByRole("button", { name: "定位", exact: true }).click();
+  await page.locator(".comment-card").filter({ hasText: "Component locate feedback" }).locator("..").getByRole("button", { name: "定位元素", exact: true }).click();
   await page.getByText("已切换到评论对应的设计并定位元素。", { exact: true }).waitFor();
   assert.equal(new URL(page.url()).searchParams.get("id"), "button");
   assert.equal(await page.locator("iframe").count(), 4);
-  await frame.locator("[data-ruyi-design-overlay]").waitFor({ state: "visible" });
+  await frame.locator("[data-ruyi-design-overlay][aria-hidden=true]").waitFor({ state: "visible" });
   const original = app.session.context().comments[0].target;
   app.session.feedback.add("Removed element feedback", {
     ...original,
     context: { anchor: { kind: "element", selector: "#removed-target" } },
   });
   await page.reload();
-  await page.locator(".comment-card").filter({ hasText: "Removed element feedback" }).getByRole("button", { name: "定位", exact: true }).click();
+  await page.locator(".comment-card").filter({ hasText: "Removed element feedback" }).locator("..").getByRole("button", { name: "定位元素", exact: true }).click();
   await page.getByText("定位已失效或存在歧义，保留原版本评论上下文。", { exact: true }).waitFor();
-  assert.equal(await frame.locator("[data-ruyi-design-overlay]").isVisible(), false);
+  assert.equal(await frame.locator("[data-ruyi-design-overlay][aria-hidden=true]").isVisible(), false);
   const css = path.join(root, "design/components/shared.css");
   await writeFile(css, (await readFile(css, "utf8")) + "\n/* Gateway publication regression */\n");
   const published = await app.publish({ source: "conversation", request: "Verify publication through the configured gateway", idempotencyKey: "gateway-publication", expectedBaseRevision: app.info().revisionId });

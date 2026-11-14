@@ -1,0 +1,219 @@
+import { publicationSummary } from "../contracts/publication.js";
+import Fastify from "fastify";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
+import { z } from "zod";
+import { localSynchronization } from "./synchronization.js";
+import { HostedService } from "./service.js";
+import { assetHash } from "./assets.js";
+import { cursorSchema, hostedId } from "../contracts/hosted.js";
+import { BRAND } from "../contracts/brand.js";
+import { HOSTED_PREVIEW_QUERY } from "../contracts/urls.js";
+import { ensure } from "../core/errors.js";
+import { gatewayHtml, gatewayJavaScript, gatewayCss } from "../server/preview/gateway.js";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const mime: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff": "font/woff", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm" };
+type Ticket = { shareId: string; actorId: string; credentialHash: string; revisionId: string; until: number };
+export type HostedHttpOptions = { workspaceOrigin: string; previewDomain: string; signingKey: string; tls?: { cert: string; key: string }; cleanupEnabled?: boolean };
+export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
+  ensure(options.signingKey.length >= 32, "invalid_config", "Preview signing key must contain at least 32 characters");
+  const app = Fastify({ logger: false, bodyLimit: 20 * 1024 * 1024, ...(options.tls ? { https: options.tls } : {}) });
+  const origin = new URL(options.workspaceOrigin);
+  const streams = new Set<import("node:http").ServerResponse>();
+  let cleanupRunning = false;
+  const rate = new Map<string, { count: number; until: number }>();
+  const bearer = (req: { headers: Record<string, any> }) => String(req.headers.authorization ?? "").replace(/^Bearer /, "");
+  const sign = (ticket: Ticket) => {
+    const payload = Buffer.from(JSON.stringify(ticket)).toString("base64url");
+    return `${payload}.${createHmac("sha256", options.signingKey).update(payload).digest("base64url")}`;
+  };
+  const verify = (value: string): Ticket => {
+    const [payload, signature] = value.split(".");
+    ensure(payload && signature, "unauthorized", "Preview access is missing", 401);
+    const expected = createHmac("sha256", options.signingKey).update(payload).digest();
+    const actual = Buffer.from(signature, "base64url");
+    ensure(actual.length === expected.length && timingSafeEqual(actual, expected), "unauthorized", "Invalid preview access", 401);
+    const ticket = JSON.parse(Buffer.from(payload, "base64url").toString()) as Ticket;
+    hostedId.parse(ticket.shareId); hostedId.parse(ticket.revisionId);
+    ensure(ticket.until > Date.now(), "preview_expired", "Preview access expired; refresh the workspace", 401);
+    return ticket;
+  };
+  const previewOrigin = (id: string) => `${origin.protocol}//${id}.${options.previewDomain}${origin.port ? `:${origin.port}` : ""}`;
+  const command = (req: any, shareId: string, action: string, fields: object) => service.command(bearer(req), { ...fields, protocolVersion: 1, shareId, operationId: req.headers["idempotency-key"] ?? randomUUID(), action });
+  app.setErrorHandler((error: any, _req, reply) => {
+    const status = error.status ?? error.statusCode ?? (error instanceof z.ZodError ? 400 : 500);
+    reply.status(status).send({ error: { code: error.code ?? "invalid_request", message: status >= 500 ? "托管服务暂时不可用，请重试。" : error.message } });
+  });
+  app.addHook("onRequest", async (req, reply) => {
+    reply.header("Cache-Control", "no-store").header("Referrer-Policy", "no-referrer").header("X-Content-Type-Options", "nosniff");
+    const isWorkspace = req.headers.host === origin.host;
+    if (req.url.startsWith("/health")) return;
+    const preview = req.hostname.endsWith(`.${options.previewDomain}`);
+    ensure(isWorkspace || preview, "invalid_host", "Host not allowed", 403);
+    if (isWorkspace) {
+      ensure(!req.headers.origin || req.headers.origin === origin.origin, "invalid_origin", "Origin not allowed", 403);
+      reply.header("Content-Security-Policy", `default-src 'self'; img-src 'self' data:; frame-src ${origin.protocol}//*.${options.previewDomain}${origin.port ? `:${origin.port}` : ""}; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'`);
+    } else {
+      ensure(["GET", "HEAD", "OPTIONS"].includes(req.method), "forbidden", "Preview is read only", 403);
+      ensure(!req.url.startsWith("/api/"), "forbidden", "Management API is unavailable on preview origins", 403);
+      // Anonymous CORS is necessary for modules in opaque sandboxed frames.
+      reply.header("Access-Control-Allow-Origin", "*").header("Content-Security-Policy", "sandbox allow-scripts allow-same-origin allow-forms allow-modals; frame-ancestors " + origin.origin);
+    }
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      const key = req.ip, now = Date.now();
+      for (const [k, v] of rate) if (v.until <= now) rate.delete(k);
+      const value = rate.get(key) ?? { count: 0, until: now + 60000 };
+      value.count++; rate.set(key, value);
+      ensure(value.count <= 300, "rate_limited", "请求过于频繁，请稍后重试。", 429);
+    }
+  });
+  app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
+  app.get("/health/live", () => ({ status: "ok" }));
+  app.get("/health/ready", async () => { await service.db.pool.query("SELECT 1"); await service.assets.health?.(); return { status: "ok" }; });
+  app.post("/api/shares", req => service.create(req.body));
+  app.post<{ Params: { id: string } }>("/api/shares/:id/join", req => service.join(req.params.id, bearer(req), req.body));
+  app.get<{ Params: { id: string } }>("/api/shares/:id/snapshot", req => service.context(req.params.id, bearer(req)));
+  app.get<{ Params: { id: string; operation: string } }>("/api/shares/:id/operations/:operation", async req => {
+    await service.assertOpen(req.params.id);
+    const row = await service.db.read(req.params.id), actor = service.actor(row, bearer(req));
+    ensure(actor.role === "owner", "forbidden", "Owner only", 403);
+    const value = row.state!.operations[assetHash(`${actor.id}:${req.params.operation}`)];
+    return value ? { found: true, result: value.result } : { found: false };
+  });
+  app.post<{ Params: { id: string } }>("/api/shares/:id/commands", req => {
+    ensure((req.body as any)?.shareId === req.params.id, "share_mismatch", "Command belongs to another share");
+    return service.command(bearer(req), req.body);
+  });
+  app.put<{ Params: { id: string; revision: string; digest: string } }>("/api/shares/:id/assets/:revision/:digest", async req => {
+    await service.upload(req.params.id, bearer(req), req.params.revision, req.params.digest, req.body as Buffer);
+    return { uploaded: true };
+  });
+  app.post<{ Params: { id: string } }>("/api/shares/:id/synchronization", req => {
+    const body = z.strictObject({ cursor: cursorSchema }).parse(req.body);
+    return service.acknowledgeSynchronization(req.params.id, bearer(req), body.cursor);
+  });
+  const eventStream = async (req: any, reply: any) => {
+    let cursor = cursorSchema.parse(Number(req.query.cursor ?? 0));
+    await service.context(req.params.id, bearer(req));
+    reply.hijack(); const out = reply.raw; streams.add(out);
+    out.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+    let running = false;
+    const tick = async () => {
+      if (running || out.destroyed) return;
+      running = true;
+      try {
+        // Reauthenticate on every tick so revocation also terminates subscriptions.
+        const snapshot = await service.context(req.params.id, bearer(req));
+        const events = await service.db.events(req.params.id, cursor);
+        const resyncRequired = cursor > snapshot.cursor || (cursor < snapshot.cursor && (!events.length || events[0].cursor > cursor + 1));
+        const nextCursor = resyncRequired ? snapshot.cursor : events.at(-1)?.cursor ?? cursor;
+        out.write(`data: ${JSON.stringify({ events, nextCursor, resyncRequired, activity: snapshot.state.batches.some(b => b.status === "processing") ? "working" : "idle", ...(snapshot.actor.role === "owner" ? { localSync: localSynchronization(snapshot.state) } : {}) })}\n\n`);
+        cursor = nextCursor;
+      } catch { out.end(); }
+      finally { running = false; }
+    };
+    const timer = setInterval(() => { void tick(); }, 500);
+    out.on("close", () => { clearInterval(timer); streams.delete(out); });
+    void tick();
+  };
+  app.get("/api/shares/:id/events", eventStream);
+  app.get("/api/sessions/:id/events", eventStream);
+
+  // Adapter lets hosted review reuse the existing accessible local workspace.
+  app.get<{ Params: { id: string } }>("/api/sessions/:id/context", async req => {
+    const snapshot = await service.context(req.params.id, bearer(req)), state = snapshot.state;
+    const revision = state.revisions.find(r => r.id === state.activeRevision);
+    ensure(revision, "not_published", "设计稿尚未发布，请稍后重试。", 409);
+    const ticket = sign({ shareId: snapshot.shareId, actorId: snapshot.actor.id, credentialHash: assetHash(bearer(req)), revisionId: revision.id, until: Date.now() + 3600000 });
+    const comments = state.requests.map(r => {
+      const message = state.messages.find(m => m.id === r.messageId)!;
+      const author = state.members.find(m => m.id === r.authorId);
+      return { ...r, text: message.text, messageVersion: message.version, createdAt: message.at, authorName: author?.name ?? (r.authorId === "owner" ? "发起人" : "历史本地用户"),
+        thread: state.messages.filter(m => m.requestId === r.id).map(m => ({ ...m, author: m.authorId === "agent" ? "agent" : "user", authorName: state.members.find(p => p.id === m.authorId)?.name ?? (m.authorId === "agent" ? "AI" : "发起人") })) };
+    });
+    return { sessionId: snapshot.shareId, revision: { ...revision, mode: "reload" }, comments, cursor: snapshot.cursor,
+      history: state.revisions.filter(r => r.status === "published" || r.status === "expired" && r.source !== undefined).map(({ id, created, status, source, request }) => ({ id, created, status, source, summary: publicationSummary({ source, request }) })),
+      batches: state.batches.map(b => ({ ...b, items: b.items.map(i => ({ id: i.request.id })) })),
+      hosted: { actor: snapshot.actor, members: state.members, ...(snapshot.actor.role === "owner" ? { localSync: localSynchronization(state) } : {}) },
+      previewBase: `${previewOrigin(snapshot.shareId)}/?${HOSTED_PREVIEW_QUERY}=${encodeURIComponent(ticket)}`, previewSandboxed: false };
+  });
+  app.get<{ Params: { id: string; revision: string } }>("/api/sessions/:id/revisions/:revision", async req => {
+    const context = await service.context(req.params.id, bearer(req));
+    const revision = context.state.revisions.find(r => r.id === req.params.revision && r.status !== "candidate");
+    ensure(revision, "not_found", "版本不存在。", 404);
+    ensure(revision.status !== "expired", "revision_expired", "该历史版本已过期，相关验收版本的归档评论会清理，进行中需求继续保留。", 410);
+    return revision;
+  });
+  app.post<{ Params: { id: string } }>("/api/sessions/:id/comments", req => command(req, req.params.id, "request", req.body as object));
+  app.patch<{ Params: { id: string; request: string } }>("/api/sessions/:id/comments/:request", async req => {
+    const snapshot = await service.context(req.params.id, bearer(req));
+    const request = snapshot.state.requests.find(r => r.id === req.params.request);
+    ensure(request, "not_found", "需求不存在。", 404);
+    return command(req, req.params.id, "edit", { ...(req.body as object), messageId: request.messageId });
+  });
+  app.delete<{ Params: { id: string; request: string } }>("/api/sessions/:id/comments/:request", req => command(req, req.params.id, "delete", { requestId: req.params.request }));
+  app.post<{ Params: { id: string; request: string } }>("/api/sessions/:id/comments/:request/review", async req => {
+    const snapshot = await service.context(req.params.id, bearer(req));
+    const request = snapshot.state.requests.find(r => r.id === req.params.request);
+    ensure(request, "not_found", "需求不存在。", 404);
+    const body = z.object({ action: z.enum(["reply", "resolve", "reopen"]), message: z.string().optional(), intent: z.enum(["discussion", "change"]).optional(), resultId: hostedId.optional() }).parse(req.body);
+    if (body.action === "reply") return command(req, req.params.id, "reply", { discussionId: request.discussionId, requestId: request.id, text: body.message, intent: body.intent ?? "discussion" });
+    if (body.action === "resolve") return command(req, req.params.id, "accept", { requestId: request.id, resultId: body.resultId });
+    return command(req, req.params.id, "reopen", { requestId: request.id });
+  });
+
+  app.get("/*", async (req, reply) => {
+    const url = new URL(req.url, options.workspaceOrigin);
+    if (req.headers.host !== origin.host) {
+      const ticket = verify(url.searchParams.get(HOSTED_PREVIEW_QUERY) ?? "");
+      await service.assertOpen(ticket.shareId);
+      ensure(req.hostname === `${ticket.shareId}.${options.previewDomain}`, "forbidden", "Preview belongs to another share", 403);
+      const row = await service.db.read(ticket.shareId);
+      ensure(row.status === "active" && row.state, "share_closed", "分享已结束。", 410);
+      const allowed = ticket.actorId === "visitor" ? row.state.invitationHash === ticket.credentialHash
+        : ticket.actorId === "owner" ? row.state.ownerHash === ticket.credentialHash
+        : row.state.members.some(m => m.id === ticket.actorId && !m.revoked && m.credentialHash === ticket.credentialHash);
+      ensure(allowed, "unauthorized", "Preview access revoked", 401);
+      const matched = url.pathname.match(/^\/r\/([^/]+)\/(.*)$/);
+      const revisionId = matched?.[1] ?? ticket.revisionId;
+      // History uses a new ticket from the context endpoint, scoped by published revision below.
+      const file = decodeURIComponent(matched?.[2] ?? url.pathname.slice(1));
+      const revision = row.state.revisions.find(r => r.id === revisionId && r.status === "published");
+      ensure(revision, "revision_expired", "历史版本已过期。", 410);
+      const asset = revision.files.find(f => f.path === file);
+      ensure(asset, "not_found", "Resource not found", 404);
+      const bytes = await service.assets.get(`${ticket.shareId}/${revision.id}/${asset.sha256}`);
+      const ext = path.extname(file).toLowerCase();
+      let body: string | Buffer = Buffer.from(bytes);
+      const resourceTicket = sign({ ...ticket, revisionId: revision.id });
+      const base = `${previewOrigin(ticket.shareId)}/r/${revision.id}/${file}?${HOSTED_PREVIEW_QUERY}=${encodeURIComponent(resourceTicket)}`;
+      if (ext === ".html") {
+        const config = JSON.stringify({ origin: origin.origin, sessionId: ticket.shareId }).replaceAll("<", "\\u003c");
+        const bridge = await readFile(path.join(root, "dist/bridge/bridge.js"), "utf8");
+        const injection = `<script>window.${BRAND.configGlobal}=${config}</script><script>${bridge.replaceAll("</script", "<\\/script")}</script>`;
+        const source = body.toString();
+        body = gatewayHtml(source.includes("</head>") ? source.replace("</head>", `${injection}</head>`) : injection + source, base);
+      } else if (ext === ".js" || ext === ".mjs") body = gatewayJavaScript(body.toString(), base);
+      else if (ext === ".css") body = gatewayCss(body.toString(), base);
+      return reply.type(mime[ext] ?? "application/octet-stream").send(body);
+    }
+    const relative = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
+    ensure(!relative.includes("..") && !relative.includes("\\") && !relative.includes("\0"), "invalid_path", "Invalid path");
+    const file = path.join(root, "dist/workspace", relative);
+    return reply.type(mime[path.extname(file)] ?? "application/octet-stream").send(await readFile(file));
+  });
+  const cleanup = setInterval(async () => {
+    if (options.cleanupEnabled === false) return;
+    if (cleanupRunning) return;
+    cleanupRunning = true;
+    try { await service.cleanup(); } catch { /* Durable tasks retry; no user content enters logs. */ }
+    finally { cleanupRunning = false; }
+  }, 1000);
+  cleanup.unref();
+  app.addHook("preClose", async () => { for (const stream of streams) stream.end(); });
+  app.addHook("onClose", async () => { clearInterval(cleanup); for (const stream of streams) stream.end(); });
+  return app;
+}

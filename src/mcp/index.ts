@@ -10,6 +10,8 @@ import { ensure } from "../core/errors.js";
 import { guide, packageRoot } from "../skills/index.js";
 import { feedbackLocationSchema } from "../contracts/feedback.js";
 import { packageVersion } from "../core/runtime.js";
+import { randomBytes } from "node:crypto";
+import { assetHash } from "../hosted/assets.js";
 
 export function createMcp() {
   const mcp = new McpServer(
@@ -82,7 +84,10 @@ export function createMcp() {
           s.session.projectRoot === project &&
           s.session.designRoot === design
         )
-          return s.info();
+          {
+            if (args.share) await s.createShare();
+            return s.info();
+          }
       const s = await ReviewServer.start(args);
       sessions.set(s.session.id, s);
       return s.info();
@@ -103,7 +108,13 @@ export function createMcp() {
       idempotencyKey: z.string().min(1),
       commentIds: z.array(z.string()).min(1).optional(),
     }),
-    (args) => session(args.sessionId).session.feedback.prepare(args.idempotencyKey, args.commentIds),
+    async (args) => {
+      const s = session(args.sessionId).session;
+      ensure(!s.sharingSetup, "sharing_in_progress", "Wait for initial sharing to finish", 409);
+      if (!s.hosted?.ready) return s.feedback.prepare(args.idempotencyKey, args.commentIds);
+      const batch = await s.hosted.command("prepare", { ...(args.commentIds ? { requestIds: args.commentIds } : {}) }, args.idempotencyKey);
+      return s.hosted.project()!.batches.find(b => b.id === batch.id);
+    },
   );
   tool(
     "ruyi_design_claim_batch",
@@ -114,19 +125,36 @@ export function createMcp() {
       owner: z.string().min(1),
       idempotencyKey: z.string().min(1),
     }),
-    (args) =>
-      session(args.sessionId).session.feedback.claim(
+    async (args) => {
+      const s = session(args.sessionId).session;
+      if (s.hosted?.ready) {
+        const id = assetHash(`${args.batchId}:${args.idempotencyKey}`);
+        let lease = s.store.get<{ id: string; token: string }>("hosted-lease", id);
+        if (!lease) { lease = { id, token: randomBytes(32).toString("hex") }; s.store.put("hosted-lease", lease); }
+        const batch = await s.hosted.command("claim", { batchId: args.batchId, owner: args.owner, leaseToken: lease.token }, args.idempotencyKey);
+        return { ...batch, leaseToken: lease.token };
+      }
+      return s.feedback.claim(
         args.batchId,
         args.owner,
         args.idempotencyKey,
-      ),
+      );
+    },
   );
   tool(
     "ruyi_design_get_feedback_context",
     "Read fixed batch input, current thread and prototype context.",
     z.object({ ...sid, batchId: z.string(), commentId: z.string() }),
-    (args) => {
+    async (args) => {
       const s = session(args.sessionId).session;
+      if (s.hosted?.ready) {
+        await s.hosted.sync();
+        const projection = s.hosted.project()!;
+        const batch = projection.batches.find(b => b.id === args.batchId);
+        const input = batch?.items.find(c => c.id === args.commentId);
+        ensure(input, "not_found", "Request not in batch", 404);
+        return { input, current: projection.comments.find(c => c.id === args.commentId), designRoot: s.designRoot };
+      }
       const b = s.store.get("batch", args.batchId);
       ensure(b, "not_found", "Batch not found", 404);
       const item = b.items.find((c: any) => c.id === args.commentId);
@@ -157,16 +185,20 @@ export function createMcp() {
       commentId: z.string().optional(),
       message: z.string().max(20000).default(""),
       scope: z.enum(["instance", "component", "token"]).default("instance"),
+      idempotencyKey: z.string().min(1).max(160).optional(),
     }),
-    (args) =>
-      session(args.sessionId).session.feedback.update(
+    (args) => {
+      const s = session(args.sessionId).session;
+      if (s.hosted?.ready) return s.hosted.command("update", { batchId: args.batchId, leaseToken: args.leaseToken, update: args.action, ...(args.commentId ? { requestId: args.commentId } : {}), message: args.message, scope: args.scope }, args.idempotencyKey);
+      return s.feedback.update(
         args.batchId,
         args.leaseToken,
         args.action,
         args.commentId,
         args.message,
         args.scope,
-      ),
+      );
+    },
   );
   tool(
     "ruyi_design_publish_revision",
@@ -180,6 +212,7 @@ export function createMcp() {
     z.object({ ...sid, commentId: z.string(), revisionId: z.string(), location: feedbackLocationSchema }),
     (args) => {
       const s = session(args.sessionId).session;
+      if (s.hosted?.ready) return s.hosted.command("location", { requestId: args.commentId, revisionId: args.revisionId, location: args.location }, assetHash(JSON.stringify(args)));
       ensure(s.store.get("revision", args.revisionId), "not_found", "Published revision not found", 404);
       return s.feedback.setLocation(args.commentId, args.revisionId, args.location);
     },

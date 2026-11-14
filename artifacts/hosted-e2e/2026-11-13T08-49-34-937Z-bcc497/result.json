@@ -1,0 +1,246 @@
+{
+  "runId": "2026-11-13T08-49-34-937Z-bcc497",
+  "status": "failed",
+  "startedAt": "2026-11-13T08:49:34.939Z",
+  "command": "NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt npm run test:e2e",
+  "environment": {
+    "context": "kind-local",
+    "namespace": "ruyi-local",
+    "origin": "https://ruyi.dev.test:34000",
+    "workloads": [
+      {
+        "name": "ruyi-api-94bbcccfb-ks7sv",
+        "images": [
+          "ruyi-hosted:20261113-member-profile"
+        ],
+        "imageIDs": [
+          "sha256:4143c2efe4aaa30a4dd81c1000a1bed35f40dfceccf13351a6c1bc3def1b4f83"
+        ],
+        "ready": true
+      },
+      {
+        "name": "ruyi-objects-5fb68bd7df-k7z8v",
+        "images": [
+          "ruyi-hosted-objects:minio-9e49d5e7a648"
+        ],
+        "imageIDs": [
+          "sha256:6b31e7998f2c4be22dd4baa426a83bcdc6d847d0df2012eaa4b98dae149bacba"
+        ],
+        "ready": true
+      },
+      {
+        "name": "ruyi-postgres-6bb7bbcf88-vnd9t",
+        "images": [
+          "postgres:17.6-alpine"
+        ],
+        "imageIDs": [
+          "docker.io/library/postgres@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94"
+        ],
+        "ready": true
+      },
+      {
+        "name": "ruyi-worker-86f5768c8-fvscr",
+        "images": [
+          "ruyi-hosted:20261113-member-profile"
+        ],
+        "imageIDs": [
+          "sha256:4143c2efe4aaa30a4dd81c1000a1bed35f40dfceccf13351a6c1bc3def1b4f83"
+        ],
+        "ready": true
+      }
+    ],
+    "storage": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdg1       147G  125G   15G  90% /data"
+  },
+  "steps": [
+    {
+      "title": "环境与存储前置检查",
+      "description": "验证固定官方开发网关、kind-local/ruyi-local、工作负载、镜像及真实存储可用性。",
+      "roles": [],
+      "startedAt": 1794559774939,
+      "status": "passed",
+      "screenshots": [],
+      "durationMs": 1599
+    },
+    {
+      "title": "本地创建官方分享",
+      "description": "从本地工作区点击创建，真实上传资源；产品不提供托管地址输入，邀请不包含管理凭证。",
+      "roles": [
+        "local"
+      ],
+      "startedAt": 1794559776539,
+      "status": "failed",
+      "screenshots": [
+        {
+          "role": "local",
+          "file": "screenshots/02-local.png"
+        }
+      ],
+      "error": "SyntaxError: Unexpected token 'M', \"MCP error \"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at call (file:///mnt/wsl/app-swarm/uxai-review/tests/e2e/hosted.mjs:35:173)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.run (file:///mnt/wsl/app-swarm/uxai-review/tests/e2e/hosted.mjs:63:69)\n    at async file:///mnt/wsl/app-swarm/uxai-review/tests/e2e/hosted.mjs:131:7",
+      "durationMs": 1931
+    },
+    {
+      "title": "匿名访问、同名身份与浏览器记忆",
+      "description": "两个独立浏览器均取名小满；刷新及新标签保留自己的身份，同名不会共享身份。",
+      "roles": [
+        "owner",
+        "a",
+        "b"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "连续评论、原地展开与实时同步",
+      "description": "甲连续评论两个元素；乙在同一元素提出独立需求；旧评论不折叠、不移到顶部，云端自动同步本地。",
+      "roles": [
+        "a",
+        "b",
+        "owner"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "本人详情、修改名字与评论归属",
+      "description": "通过本人头像详情进入修改我的名字，真实保存后刷新仍保留身份及原评论。",
+      "roles": [
+        "a"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "编辑、越权拒绝与项目隔离",
+      "description": "本人可以编辑；同名成员直接越权编辑、管理及同步确认被拒绝；跨项目凭证无效，预览与工作区来源隔离。",
+      "roles": [
+        "a",
+        "b"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "本地停止仍可评审，恢复后自动补齐",
+      "description": "真正关闭 MCP 本地进程，乙在线回复成功；重连同一项目后补齐回复且没有自动创建批次。",
+      "roles": [
+        "b",
+        "local-restored"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "真实断网后保留输入并恢复保存",
+      "description": "成员浏览器切为离线，保存失败不清空输入；恢复联网后重试成功，回复只有一份。",
+      "roles": [
+        "a"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "固定批次、重试幂等和冻结保护",
+      "description": "MCP 固定并领取批次；重复准备返回同一批次，成员和发起人都不能改写冻结输入，后到评论保留下一轮。",
+      "roles": [
+        "a",
+        "b",
+        "owner"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "真实 MCP 验证发布、自动更新与草稿保留",
+      "description": "提交修改结果后通过 MCP 完整验证并上传发布；两位成员自动收到新版本，正在输入的回复保留，后到需求仍待处理。",
+      "roles": [
+        "a",
+        "b",
+        "owner"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "独立验收、普通回复与再次修改",
+      "description": "甲验收自己的需求不影响乙；乙不能代甲验收；普通回复保留验收，明确再次修改只重开对应需求。",
+      "roles": [
+        "a",
+        "b",
+        "owner"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "真实归档数据与 20/20/7 分页",
+      "description": "通过真实 API 补齐47个元素讨论，用 MCP 处理发布后验收；分页不折叠、无遗漏，跨页草稿与画布编号正确。",
+      "roles": [
+        "a",
+        "owner"
+      ],
+      "evidence": "真实 API 准备批量需求；MCP 验证发布；真实浏览器分页、草稿与定位",
+      "status": "not_run"
+    },
+    {
+      "title": "历史查看与远程版本淘汰",
+      "description": "真实历史保留原画布和草稿；发布至超出当前保留窗口，过期提示明确，相关归档自动清理并同步本地，进行中需求保留。",
+      "roles": [
+        "a",
+        "owner"
+      ],
+      "evidence": "真实 MCP 连续发布并等待真实 worker 清理，不修改保留配置或等待时间",
+      "status": "not_run"
+    },
+    {
+      "title": "手机完整交互与无横向溢出",
+      "description": "独立手机上下文加入并评论，讨论抽屉、导航和取名可用；不只缩小桌面截图。",
+      "roles": [
+        "mobile"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "移除成员、撤销邀请与发起人审计",
+      "description": "发起人从界面移除乙、撤销旧邀请；旧身份及旧邀请失效，既有其他成员继续可用，代操作记录实际操作者。",
+      "roles": [
+        "owner",
+        "a",
+        "b"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "未同步结束门禁与并发反馈保护",
+      "description": "结束前必须勾选；确认期间停止本地并到达新评论时，旧水位结束请求被拒绝，分享仍有效。",
+      "roles": [
+        "owner",
+        "a"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "显式结束、旧链接终态与实际远程清理",
+      "description": "用户界面确认结束后，旧链接与迟到写入失效；轮询真实数据库和对象存储，确保资源与正文清理。",
+      "roles": [
+        "owner",
+        "a",
+        "mobile"
+      ],
+      "status": "not_run"
+    },
+    {
+      "title": "清理中断、历史关联与备份恢复不复活",
+      "description": "使用同一部署代码及真实 PostgreSQL/S3，在独立 schema 和测试桶中验证中断重放、混合讨论保护及备份恢复。",
+      "roles": [],
+      "evidence": "服务集成测试，无浏览器视频；独立 schema 与三个测试桶，执行后自行清理",
+      "status": "not_run"
+    }
+  ],
+  "videos": [
+    {
+      "role": "local",
+      "label": "本地发起人",
+      "file": "videos/local.webm",
+      "startedAt": 1794559776663,
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "cleanup": {
+    "summary": "仅结束本轮创建的分享，关闭测试浏览器及 MCP，删除临时项目；保留视频和截图。",
+    "errors": []
+  },
+  "browserErrors": [],
+  "finishedAt": "2026-11-13T08:49:38.674Z"
+}

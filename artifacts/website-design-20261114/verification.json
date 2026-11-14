@@ -1,0 +1,1125 @@
+{
+  "passed": true,
+  "pages": 19,
+  "entries": 186,
+  "checks": [
+    {
+      "page": "site-home",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "site-guide",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "site-guide",
+      "state": "connected",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "error",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "locked",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "expired",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "loading",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-register",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-register",
+      "state": "error",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-register",
+      "state": "verify-sent",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "verified",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "expired",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "sending",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "sent",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "reset",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "invalid",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "success",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "empty",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "loading",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "error",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "quota",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "new-project",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "ended",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "restricted",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "history",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "ending",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "delete",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "cleaning",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "failed",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "empty",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "create",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "created",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "revoke",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "expired",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "revoked",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "error",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "password",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "sessions",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "reauth",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "unverified",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "disabled",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "success",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "invalid",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "conflict",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "quota",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "connected",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "invalid",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "revoked",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "switch-account",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "loading",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "error",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "forbidden",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "detail",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "disable",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "enable",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "role",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "last-admin",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "disabled",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "detail",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "restrict",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "restore",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "end",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "delete",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "restricted",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "override",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "conflict",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "over-limit",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "saved",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-keys",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-keys",
+      "state": "revoke",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-keys",
+      "state": "revoked",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "detail",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "retry",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "running",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "failed",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "success",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-audit",
+      "state": "default",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-audit",
+      "state": "empty",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-audit",
+      "state": "filtered",
+      "device": "desktop",
+      "noOverflow": true
+    },
+    {
+      "page": "site-home",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "site-guide",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "site-guide",
+      "state": "connected",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "error",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "locked",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "expired",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-login",
+      "state": "loading",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-register",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-register",
+      "state": "error",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-register",
+      "state": "verify-sent",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "verified",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "expired",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-verify",
+      "state": "sending",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "sent",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "reset",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "invalid",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "account-recovery",
+      "state": "success",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "empty",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "loading",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "error",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "quota",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-projects",
+      "state": "new-project",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "ended",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "restricted",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "history",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "ending",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "delete",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "cleaning",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-project",
+      "state": "failed",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "empty",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "create",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "created",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "revoke",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "expired",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "revoked",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-keys",
+      "state": "error",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "password",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "sessions",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "reauth",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "unverified",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-account",
+      "state": "disabled",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "success",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "invalid",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "conflict",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "console-claim",
+      "state": "quota",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "connected",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "invalid",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "revoked",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "plugin-connection",
+      "state": "switch-account",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "loading",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "error",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-overview",
+      "state": "forbidden",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "detail",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "disable",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "enable",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "role",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "last-admin",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-accounts",
+      "state": "disabled",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "detail",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "restrict",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "restore",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "end",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "delete",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-projects",
+      "state": "restricted",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "override",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "conflict",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "over-limit",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-quotas",
+      "state": "saved",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-keys",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-keys",
+      "state": "revoke",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-keys",
+      "state": "revoked",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "detail",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "retry",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "running",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "failed",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-jobs",
+      "state": "success",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-audit",
+      "state": "default",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-audit",
+      "state": "empty",
+      "device": "mobile",
+      "noOverflow": true
+    },
+    {
+      "page": "admin-audit",
+      "state": "filtered",
+      "device": "mobile",
+      "noOverflow": true
+    }
+  ],
+  "errors": [],
+  "mode": "repository prototype assets and local simulated interactions; no account/service implementation"
+}

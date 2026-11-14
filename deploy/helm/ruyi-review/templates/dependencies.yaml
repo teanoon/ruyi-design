@@ -1,0 +1,81 @@
+{{- range $name, $config := dict "postgres" .Values.postgres "objects" .Values.objects }}
+{{- if $config.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "ruyi.name" $ }}-{{ $name }}
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    {{- include "ruyi.labels" $ | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ $.Values.persistence.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ ternary $.Values.persistence.postgresSize $.Values.persistence.objectsSize (eq $name "postgres") }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ruyi.name" $ }}-{{ $name }}
+  labels:
+    {{- include "ruyi.labels" $ | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $name }} }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $name }} }
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ $config.image | quote }}
+          imagePullPolicy: IfNotPresent
+          {{- if eq $name "postgres" }}
+          env:
+            - { name: POSTGRES_DB, value: ruyi }
+            - { name: POSTGRES_USER, value: ruyi }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $.Values.existingSecret }}, key: postgresPassword }
+          ports: [{ name: tcp, containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: [pg_isready, -U, ruyi, -d, ruyi] }
+            periodSeconds: 3
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+          {{- else }}
+          args: [server, /data]
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef: { name: {{ $.Values.existingSecret }}, key: s3Key }
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $.Values.existingSecret }}, key: s3Secret }
+          ports: [{ name: tcp, containerPort: 9000 }]
+          readinessProbe:
+            httpGet: { path: /minio/health/ready, port: tcp }
+            periodSeconds: 3
+          volumeMounts: [{ name: data, mountPath: /data }]
+          {{- end }}
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: {{ include "ruyi.name" $ }}-{{ $name }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ruyi.name" $ }}-{{ $name }}
+  labels:
+    {{- include "ruyi.labels" $ | nindent 4 }}
+spec:
+  selector: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $name }} }
+  ports: [{ name: tcp, port: {{ ternary 5432 9000 (eq $name "postgres") }}, targetPort: tcp }]
+{{- end }}
+{{- end }}

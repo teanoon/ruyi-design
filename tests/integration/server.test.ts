@@ -20,6 +20,11 @@ describe("HTTP workspace and revisions", () => {
     await cp("examples/starter/design", path.join(root, "design"), { recursive: true });
     const server = await ReviewServer.start(startSchema.parse({ projectRoot: root, designRoot: path.join(root, "design") }));
     try {
+      for (const payload of [{ baseUrl: "https://other.test" }, { hostedBaseUrl: "https://other.test" }]) {
+        const result = await server.control.inject({ method: "POST", url: `/api/sessions/${server.session.id}/share`, headers: { host: new URL(server.base).host, authorization: `Bearer ${server.token}` }, payload });
+        expect(result.statusCode).toBe(400);
+        expect(server.session.hosted).toBeUndefined();
+      }
       const manifest = server.session.active()!.manifest;
       const page = manifest.pages[0], state = page.states[0], deviceId = Object.keys(state.entries)[0];
       const target = { kind: "page", objectId: page.id, stateId: state.id, deviceId, revisionId: server.info().revisionId, context: { anchor: { selector: "#same" } } };
