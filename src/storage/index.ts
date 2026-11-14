@@ -5,6 +5,7 @@ import {
   readFileSync,
   writeFileSync,
   unlinkSync,
+  chmodSync,
 } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -40,16 +41,18 @@ export class Store {
     );
     try {
       this.db = new DatabaseSync(path.join(directory, "review.sqlite"));
+      chmodSync(path.join(directory, "review.sqlite"), 0o600);
       const version = (this.db.prepare("PRAGMA user_version").get() as any)
         .user_version;
       ensure(
-        version <= 1,
+        version <= 2,
         "future_database",
         "This database requires a newer package",
       );
       this.db.exec(
-        "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS records (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id)); CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL); PRAGMA user_version=1;",
+        "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS records (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id)); CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL);",
       );
+      if (version === 0) this.db.exec("PRAGMA user_version=1");
     } catch (e) {
       this.db!?.close();
       this.unlock();

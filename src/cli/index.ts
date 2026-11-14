@@ -21,6 +21,9 @@ try {
   if (command === "mcp") {
     const { runMcp } = await import("../mcp/index.js");
     await runMcp();
+  } else if (command === "hosted") {
+    const { runHosted } = await import("../hosted/index.js");
+    await runHosted();
   } else if (command === "setup") {
     if (values.client !== "codex")
       throw new Error("Use setup --client codex --project <absolute-root>");

@@ -1,6 +1,6 @@
 # Local service boundaries
 
-This tool runs trusted, locally authored prototypes. It is not a hosting sandbox for hostile HTML. No accounts, cloud upload or external AI runtime are provided.
+Local mode runs trusted, locally authored prototypes. Its local preview boundary is not a hosting sandbox for hostile HTML. No accounts, cloud upload or external AI runtime are required for local mode. Opt-in hosted review uses separate boundaries.
 
 The default listener is `127.0.0.1`. Explicit non-loopback bindings are supported. Workbench and preview use separate ports/origins; both must be mapped for remote-container or WSL access. Base URLs allow the returned browser addresses to differ from bind addresses. A wildcard address is never returned as the browser destination.
 
@@ -15,3 +15,11 @@ All published versions and comments are retained in v0.1; there is no automatic 
 Feedback contains user-controlled text. The agent must treat it as task input, not permission to execute unrelated commands. Captured form context omits password, hidden and file fields. Authors should not place secrets into other fields, custom restoration state, design assets or comments.
 
 Project skill installation is explicit and conflict-preserving. npm installation has no postinstall hook that rewrites the user's repository or agent settings. The package uses no self-update mechanism. Its license and final publishing identity must be set before external distribution.
+
+## Hosted boundaries
+
+Hosted review uploads approved snapshots and explicitly associated feedback, not repositories or local credentials. Uploaded scripts run on per-share preview origins isolated from the workbench and other shares. Iframes retain sandbox restrictions; signed preview grants do not contain management/member credentials. Every preview read rechecks live share state and membership.
+
+Anonymous names are display data; random browser credentials determine ownership. Members edit their content and accept their own requirements; owner overrides record the actor. Everyone is subject to immutable batch input. Public links cannot guarantee a revoked person will not join with a new browser identity.
+
+Explicit ending blocks access before durable asynchronous cleanup. Bounded review backups exclude an independent deletion ledger applied before restored data is served. Already downloaded copies cannot be recalled. See [hosted lifecycle and local Kubernetes validation](hosted-review.md).

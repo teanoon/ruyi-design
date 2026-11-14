@@ -1,0 +1,8 @@
+# Insert inside the existing https://*.dev.test:34000 site block.
+# Workspace and each UUID preview have separate origins; no local tunnel.
+@ruyi expression `host('ruyi.dev.test') || {http.request.host}.matches('(?i)^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[.]dev[.]test$')`
+handle @ruyi {
+	reverse_proxy local-control-plane:30085 {
+		flush_interval -1
+	}
+}

@@ -59,7 +59,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await mkdir('test-results/popup-comments', { recursive: true });
   const frame = () => page.frameLocator('iframe').first();
-  const outline = () => frame().locator('[data-ruyi-design-overlay]');
+  const outline = () => frame().locator('[data-ruyi-design-overlay][aria-hidden=true]');
   const editor = () => page.getByLabel('评论内容', { exact: true });
   const revealCanvas = () => page.locator('iframe').first().scrollIntoViewIfNeeded();
   const cancel = async () => {
@@ -77,7 +77,7 @@ try {
   const assertHighlight = async selector => {
     await outline().waitFor({ state: 'visible' });
     const result = await frame().locator(selector).evaluate(target => {
-      const o = document.querySelector('[data-ruyi-design-overlay]');
+      const o = document.querySelector('[data-ruyi-design-overlay][aria-hidden=true]');
       const a = target.getBoundingClientRect(), b = o.getBoundingClientRect();
       const before = o.style.pointerEvents;
       o.style.pointerEvents = 'auto';
@@ -149,7 +149,7 @@ try {
       await assertHighlight('#target');
 
       // Locate recreates the iframe and uses the saved custom state.
-      await card().getByRole('button', { name: '定位', exact: true }).click();
+      await card().locator('..').getByRole('button', { name: '定位元素', exact: true }).click();
       await page.getByText('已切换到评论对应的设计并定位元素。', { exact: true }).waitFor();
       await assertHighlight('#target');
       assert.equal(server.session.context().comments.find(c => c.id === saved.id).target.context.anchor.selector, saved.target.context.anchor.selector);
@@ -182,7 +182,7 @@ try {
   await editor().fill('Anonymous popup comment');
   await page.getByRole('button', { name: '保存评论', exact: true }).click();
   const anonymousCard = page.locator('.comment-card').filter({ has: page.getByText('Anonymous popup comment', { exact: true }) });
-  await anonymousCard.getByRole('button', { name: '定位', exact: true }).click();
+  await anonymousCard.locator('..').getByRole('button', { name: '定位元素', exact: true }).click();
   await page.getByText('已切换到评论对应的设计并定位元素。', { exact: true }).waitFor();
   await assertHighlight('#layer > span');
   const anonymous = server.session.context().comments.find(c => c.text === 'Anonymous popup comment');

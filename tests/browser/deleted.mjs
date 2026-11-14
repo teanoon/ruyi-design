@@ -44,12 +44,12 @@ try {
   await page.locator("#revision .revision-full").filter({ hasText: revision.id.slice(0, 8) }).waitFor();
   // Reload once to ensure the comment's newly recorded location is loaded.
   await page.reload();
-  await page.getByRole("button", { name: "定位", exact: true }).click();
+  await page.getByRole("button", { name: "定位元素", exact: true }).click();
   await page.getByText("已定位到保留的父容器：此处已删除。", { exact: true }).waitFor();
   await frame().getByText("此处已删除", { exact: true }).waitFor();
   assert.equal(await frame().getByText("将被删除的说明", { exact: true }).count(), 0);
   const box = await frame().locator("#actions").boundingBox();
-  const overlay = await frame().locator("[data-ruyi-design-overlay]").boundingBox();
+  const overlay = await frame().locator("[data-ruyi-design-overlay][aria-hidden=true]").boundingBox();
   assert(Math.abs(box.x - overlay.x) < 2 && Math.abs(box.width - overlay.width) < 2);
   await page.getByRole("button", { name: "查看原版本", exact: true }).click();
   await page.getByText("已在原版本中定位元素。", { exact: true }).waitFor();

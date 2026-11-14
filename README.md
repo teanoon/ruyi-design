@@ -147,3 +147,5 @@ Copyright 2026 LittleHobby. Unless otherwise stated, project-owned code and mate
 This repository update does not modify previously published npm archives or registry metadata. See the [licensing review](docs/licensing.md) for distribution details.
 
 小爱好出品 · By LittleHobby · 让设计，更合心意。
+
+[Hosted team review and local Kubernetes acceptance](docs/hosted-review.md)

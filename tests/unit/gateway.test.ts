@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { parse } from "acorn";
+import { runInNewContext } from "node:vm";
 import {
   gatewayJavaScript,
   gatewayCss,
@@ -42,4 +43,24 @@ it("routes CSS imports, images and HTML module entries explicitly", () => {
   expect(html).toContain("login.js?port=4173");
   expect(html).toContain("home.html?port=4173");
   expect(html).toContain('crossorigin="anonymous"');
+});
+it("keeps hosted read grants distinct from prototype business parameters", () => {
+  const hosted = "https://share.preview.localhost/r/v1/index.html?__ruyi_preview=read-grant&access=business-value";
+  const transformed = gatewayHtml('<script type="module" src="./app.js"></script>', hosted);
+  expect(transformed).toContain("__ruyi_preview=read-grant");
+  expect(transformed).not.toContain("access=business-value");
+  const entry = routedUrl("https://share.preview.localhost/?__ruyi_preview=read-grant", "r/v1/index.html?access=business-value");
+  expect(entry.searchParams.get("__ruyi_preview")).toBe("read-grant");
+  expect(entry.searchParams.get("access")).toBe("business-value");
+});
+
+it("preserves read grants on dynamically constructed asset URLs and keeps URL objects", () => {
+  const hosted = "https://share.dev.test/r/v1/components/app.js?__ruyi_preview=read-grant";
+  const code = gatewayJavaScript(`globalThis.asset = new URL('../assets/image.svg', '${hosted}'); globalThis.foreign = new URL('https://example.com/image.svg');`, hosted);
+  const sandbox = { URL, document: { baseURI: hosted } } as any;
+  runInNewContext(code, sandbox);
+  expect(sandbox.asset).toBeInstanceOf(URL);
+  expect(sandbox.asset.pathname).toBe("/r/v1/assets/image.svg");
+  expect(sandbox.asset.searchParams.get("__ruyi_preview")).toBe("read-grant");
+  expect(sandbox.foreign.href).toBe("https://example.com/image.svg");
 });

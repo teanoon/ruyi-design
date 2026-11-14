@@ -10,7 +10,7 @@
     <a class="skip" href="#canvas">跳到预览</a>
     <div id="app">
       <div class="layout">
-        <aside class="navigation" aria-label="设计工作区">
+        <aside class="navigation" aria-label="设计工作区"><button id="navigation-close" class="mobile-only" aria-label="关闭设计导航">关闭</button>
           <button id="preview-toggle" disabled class="secondary preview-toggle" aria-pressed="false" aria-keyshortcuts="C" aria-describedby="shortcut-help revision-description">
             <span id="preview-label">预览</span><span id="revision" class="preview-version" aria-hidden="true"></span><kbd id="preview-key" aria-hidden="true">C</kbd>
           </button>
@@ -24,12 +24,12 @@
           </div>
         </aside>
         <main id="main" tabindex="-1">
-          <div class="toolbar">
+          <div class="toolbar"><button id="navigation-open" class="mobile-only secondary" aria-label="打开设计导航">☰</button>
             <div>
               <div class="section-label" id="eyebrow">页面设计</div>
               <h1 id="title">选择设计稿</h1>
             </div>
-            <div class="controls">
+            <div class="controls"><button id="mobile-preview-toggle" class="mobile-only secondary" aria-pressed="false" aria-keyshortcuts="C"><span id="mobile-preview-label">预览</span><kbd>C</kbd></button>
               <label id="state-control"><span>状态 <kbd aria-hidden="true">↑ ↓</kbd></span>
                 <select id="state" aria-label="状态" aria-keyshortcuts="ArrowUp ArrowDown" aria-describedby="shortcut-help"></select></label>
               <label><span>设备 <kbd id="device-key" aria-hidden="true">← →</kbd></span>
@@ -37,29 +37,34 @@
             </div>
           </div>
           <p id="shortcut-help" class="sr-only">非输入时：C 切换预览，左右方向键切换设备，上下方向键切换页面状态。到首尾不循环。预览画布中的方向键留给页面；组件只切换设备，令牌不切换组合。</p>
+          <div id="local-sync-banner" class="local-sync-banner" role="status" hidden><span id="local-sync-text"></span><button id="local-sync-help">了解同步</button></div>
+          <div id="review-update-banner" class="review-update-banner" role="status" hidden><span id="review-update-text"></span><button id="review-update-open">查看结果</button></div>
           <div id="history-banner" class="history-banner" hidden>
             <span id="history-version"></span><button id="return-latest" class="secondary">返回最新版本</button>
           </div>
           <div id="notice" role="status"></div>
-          <div class="canvas-top"><span id="canvas-mode-text">元素评论 · 点击即可留下想法</span><span>适应画布</span></div>
-          <div id="canvas" tabindex="-1"></div>
+          <div class="canvas-stage"><div class="canvas-top"><span id="canvas-mode-text">元素评论 · 点击即可留下想法</span><span id="canvas-caption"></span><button id="history-open" aria-label="版本历史"><span id="canvas-version"></span></button><span class="local-fit-label">适应画布</span></div>
+          <div id="canvas" tabindex="-1"></div><p class="canvas-footnote" id="canvas-help"></p></div>
+          <div class="bottom-toolbar"><span id="publication-label"></span><button id="history-open-footer">查看历史</button></div>
         </main>
         <aside class="feedback">
-          <div class="feedback-heading"><h2>评审反馈</h2><span id="count" class="badge">0</span></div>
+          <div class="feedback-heading"><h2>评审反馈</h2><span id="count" class="badge">0</span><div id="sharing-controls" class="sharing-controls" hidden></div><button id="feedback-close" class="mobile-only" aria-label="关闭讨论">×</button></div>
           <p class="hint" id="interaction-hint">选择画布中的元素，已有评论将在原位展开编辑。</p>
           <div class="comment-tabs" role="group" aria-label="评论分组">
             <button id="active-tab" aria-pressed="true" aria-controls="active-comments">进行中 0</button>
+            <button id="mine-tab" hidden aria-pressed="false">我的</button><button id="review-tab" hidden aria-pressed="false">待我验收</button>
             <button id="archive-tab" aria-pressed="false" aria-controls="archived-comments">已归档（0）</button>
           </div>
           <form id="composer" hidden>
-            <label for="comment-text">评论内容</label><div id="target-label" class="hint"></div>
-            <textarea id="comment-text" rows="4" required placeholder="描述你希望如何改进…"></textarea>
-            <div class="row"><span class="save-shortcut">Ctrl / ⌘ + Enter 保存</span><button type="button" id="cancel-comment" class="secondary">取消</button><button type="submit" class="primary">保存评论</button></div>
+            <label id="composer-label" for="comment-text">评论内容</label><div id="target-label" class="hint"></div>
+            <textarea aria-label="评论内容" id="comment-text" rows="3" required placeholder="描述你希望如何改进…"></textarea><label id="reply-change-label" class="reply-change-option" hidden><input id="reply-change" type="checkbox" />需要再次修改<span>保存后只重开这条需求</span></label>
+            <div class="row composer-footer"><span class="save-shortcut">Ctrl / ⌘ + Enter 保存</span><div class="row composer-actions"><button type="button" id="cancel-comment" class="secondary">取消</button><button type="submit" class="primary">保存评论</button></div></div>
           </form>
           <div id="comments"></div><span id="pending-count" class="sr-only" role="status"></span>
         </aside>
       </div>
     </div>
+    <button id="feedback-open" class="mobile-only primary">讨论 <span id="mobile-count">0</span></button>
     <script type="module" src="/main.ts"></script>
   </body>
 </html>

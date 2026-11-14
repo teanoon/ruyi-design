@@ -41,6 +41,8 @@ Read `ruyi-design://guides/review`, `ruyi-design://schemas/manifest`, and `ruyi-
 
 `ruyi_design_start_review` accepts optional `host`, `port`, `previewPort`, `publicBaseUrl`, `previewBaseUrl`, and `dataRoot`. Defaults use loopback and available ports. For WSL/container forwarding, configure both base URLs and both port mappings explicitly. An explicit occupied port fails rather than silently changing. The workbench and prototype must have different origins.
 
+For an explicit sharing request, optional `share: true` associates official hosted review after local browser validation. `sharing.reviewUrl` is the public invitation; `sharing.managementUrl` is owner-only. The endpoint is fixed by the plugin build; no custom service URL parameter is accepted. The session restores its durable association on restart. Background synchronization never wakes an agent; shared batch/result tools require cloud confirmation. `update_feedback` accepts optional stable `idempotencyKey` for retries. Stopping local review does not end sharing; use the owner's explicit End sharing action. See [hosted review](hosted-review.md).
+
 Opening review only starts the site and returns its URL. End that agent turn; do not monitor comments. The browser saves comments immediately. Saving and `ruyi_design_get_review_context` never prepare or claim a batch.
 
 When the user says comments are ready and asks for updates: read context → `ruyi_design_prepare_update` → `ruyi_design_claim_batch` → read fixed inputs → edit → record each item → publish → report and end the turn. `ruyi_design_prepare_update` requires `sessionId` and `idempotencyKey`; optional `commentIds` limits the snapshot. Reuse the same key after a transport retry so later comments are not accidentally included. Empty pending input returns `empty_batch`. Recover earlier queued batches first; a valid processing lease owned by another worker is a conflict. New comments remain for the next explicit request.
@@ -86,6 +88,8 @@ An old process keeps reporting its startup version even if its package files cha
 The MCP guide is read from the packaged skill. Existing project-local skills are copies and are not automatically updated by npm upgrades. Review the new packaged skill and merge its changes into your existing copy; setup reports differing content rather than silently overwriting customizations.
 
 ## Comment identity and action contract
+
+The rules below describe local comments. Hosted review keeps one discussion per element, with separate IDs, authors and acceptance for personal requirements. Ordinary replies do not reopen unrelated accepted requirements; targeted change replies and clarification responses do. Owner overrides retain the actual actor. Expired remote history explicitly reports its unavailable state.
 
 A single exact element (object/state/device/example plus stable review ID, falling back to full selector) has one discussion across revisions. Archived/resolved records are reused; old duplicate records are retained with a deterministic default. A conflicting HTTP create returns 409 `comment_exists` and `error.details.existingCommentId`; no new comment is created and the browser preserves the attempted input. Unanchored object comments are not guessed to refer to the same element.
 

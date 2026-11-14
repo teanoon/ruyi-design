@@ -1,3 +1,4 @@
+import { publicationSummary } from "../contracts/publication.js";
 import type { PublicationInput } from "../contracts/publication.js";
 import { BRAND } from "../contracts/brand.js";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -11,10 +12,13 @@ import { ensure, ReviewError } from "../core/errors.js";
 import { safeFile } from "../core/catalog/index.js";
 import { targetSchema } from "../contracts/catalog.js";
 import type { Revision } from "../core/revisions/index.js";
+import type { Batch } from "../core/feedback/index.js";
 import { validateRequest } from "./security/index.js";
 import { validateRevision } from "./preview/validate.js";
 import { routedUrl } from "../contracts/urls.js";
 import { runtime } from "../core/runtime.js";
+import { hostedServiceAvailable } from "../contracts/hosted-service.js";
+import { HostedConnection } from "../hosted/client.js";
 import {
   gatewayHtml,
   gatewayJavaScript,
@@ -45,7 +49,8 @@ export const startSchema = z.object({
   previewPort: z.number().int().min(0).max(65535).default(0),
   publicBaseUrl: z.url().optional(),
   previewBaseUrl: z.url().optional(),
-});
+  share: z.boolean().optional(),
+}).strict();
 export type StartOptions = z.infer<typeof startSchema>;
 export class ReviewServer {
   control: FastifyInstance;
@@ -71,6 +76,7 @@ export class ReviewServer {
     const server = new ReviewServer(s);
     try {
       await server.listen(options);
+      if (options.share) await server.createShare();
       return server;
     } catch (e) {
       await server.close();
@@ -88,10 +94,22 @@ export class ReviewServer {
       revisionId: this.session.active()!.id,
       guideUri: BRAND.guideUri,
       runtime,
+      ...(this.session.hosted ? { sharing: this.session.hosted.info() } : {}),
     };
   }
   context() {
-    return { ...this.session.context(), runtime };
+    const snapshot = this.session.hosted?.ready ? this.session.hosted.mirror.snapshot() : undefined;
+    return { ...this.session.context(), runtime, hostingAvailable: hostedServiceAvailable(),
+      history: snapshot ? snapshot.state.revisions.filter(r => r.status === "published" || r.status === "expired" && r.source !== undefined).map(({ id, created, status, source, request }) => ({ id, created, status, source, summary: publicationSummary({ source, request }) })) : this.session.store.all<Revision>("revision").map(({ id, created, source, request }) => ({ id, created, status: "published", source, summary: publicationSummary({ source, request }) })),
+      ...(snapshot ? { hosted: { actor: { id: "owner", name: "发起人", role: "owner" }, members: snapshot.state.members } } : {}) };
+  }
+  async createShare() {
+    ensure(!this.session.sharingSetup && !this.session.publishing, "sharing_in_progress", "Wait for the current sharing or publication operation", 409);
+    this.session.hosted ??= new HostedConnection(this.session);
+    if (!this.session.hosted.ready) ensure(!this.session.store.all<Batch>("batch").some(batch => ["queued", "processing"].includes(batch.status)), "batch_active", "Finish or release local feedback before sharing", 409);
+    this.session.sharingSetup = !this.session.hosted.ready;
+    try { return await this.session.hosted.create(revision => validateRevision(revision, this.internalPreviewBase)); }
+    finally { this.session.sharingSetup = false; }
   }
   private async listen(o: StartOptions) {
     // A port-selecting gateway has one browser origin and one sticky upstream.
@@ -195,6 +213,21 @@ export class ReviewServer {
         );
     });
     const prefix = `/api/sessions/${this.session.id}`;
+    this.control.post(`${prefix}/share`, async req => {
+      z.strictObject({}).parse(req.body ?? {});
+      return this.createShare();
+    });
+    this.control.post(`${prefix}/share/end`, async req => {
+      ensure(!this.session.sharingSetup, "sharing_in_progress", "Wait for sharing setup to finish before ending it", 409);
+      ensure(this.session.hosted, "not_found", "No shared review", 404);
+      const body = z.object({ discardUnsynchronized: z.boolean().default(false) }).parse(req.body);
+      return this.session.hosted.end(body.discardUnsynchronized);
+    });
+    this.control.post(`${prefix}/hosted/commands`, async req => {
+      ensure(this.session.hosted, "not_found", "No shared review", 404);
+      const body = z.object({ action: z.enum(["rename", "revoke", "rotate"]), fields: z.record(z.string(), z.unknown()) }).parse(req.body);
+      return this.session.hosted.command(body.action, body.fields);
+    });
     this.control.get(`${prefix}/context`, async () => ({
       ...this.context(),
       previewBase: this.previewBase,
@@ -234,23 +267,40 @@ export class ReviewServer {
       const body = z
         .object({ text: z.string(), target: targetSchema })
         .parse(req.body);
+      if (this.session.hosted?.ready) return this.session.hosted.command("request", body, req.headers["idempotency-key"] as string | undefined);
       this.session.validateTarget(body.target);
       return this.session.feedback.add(body.text, body.target);
     });
     this.control.patch(`${prefix}/comments/:id`, async (req) => {
-      const body = z.object({ text: z.string() }).parse(req.body);
+      const body = z.object({ text: z.string(), expectedVersion: z.number().optional() }).parse(req.body);
+      if (this.session.hosted?.ready) {
+        const comment = this.session.hosted.project()?.comments.find(c => c.id === (req.params as any).id);
+        ensure(comment, "not_found", "Request not found", 404);
+        return this.session.hosted.command("edit", { messageId: comment.messageId, expectedVersion: body.expectedVersion, text: body.text }, req.headers["idempotency-key"] as string | undefined);
+      }
       return this.session.feedback.edit((req.params as any).id, body.text);
     });
-    this.control.delete(`${prefix}/comments/:id`, async (req) =>
-      this.session.feedback.edit((req.params as any).id),
-    );
+    this.control.delete(`${prefix}/comments/:id`, async (req) => {
+      if (this.session.hosted?.ready) return this.session.hosted.command("delete", { requestId: (req.params as any).id });
+      return this.session.feedback.edit((req.params as any).id);
+    });
     this.control.post(`${prefix}/comments/:id/review`, async (req) => {
       const b = z
         .object({
           action: z.enum(["resolve", "archive", "reopen", "reply", "cancel_reopen"]),
           message: z.string().max(20000).default(""),
+          intent: z.enum(["discussion", "change"]).optional(),
+          resultId: z.string().optional(),
         })
         .parse(req.body);
+      if (this.session.hosted?.ready) {
+        const comment = this.session.hosted.project()?.comments.find(c => c.id === (req.params as any).id);
+        ensure(comment, "not_found", "Request not found", 404);
+        if (b.action === "reply") return this.session.hosted.command("reply", { discussionId: comment.discussionId, requestId: comment.id, text: b.message, intent: b.intent ?? "discussion" }, req.headers["idempotency-key"] as string | undefined);
+        if (b.action === "resolve") return this.session.hosted.command("accept", { requestId: comment.id, resultId: b.resultId });
+        ensure(b.action === "reopen", "unsupported_action", "Action not available in shared review");
+        return this.session.hosted.command("reopen", { requestId: comment.id });
+      }
       return this.session.feedback.review(
         (req.params as any).id,
         b.action,

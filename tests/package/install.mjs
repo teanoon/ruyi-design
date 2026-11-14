@@ -109,6 +109,9 @@ try {
     assert.equal(mcp.getServerVersion().version, pkg.version);
     const tools = (await mcp.listTools()).tools;
     assert.equal(tools.length, 9);
+    const start = tools.find(tool => tool.name === "ruyi_design_start_review");
+    assert.equal(start.inputSchema.properties.share.type, "boolean");
+    assert(!Object.hasOwn(start.inputSchema.properties, "hostedBaseUrl"));
     assert(tools.some(tool => tool.name === "ruyi_design_publish_revision"));
     assert.equal((await mcp.readResource({ uri: "ruyi-design://guides/review" })).contents[0].text, await readFile(path.join(installed, "skills/ruyi-design-review/SKILL.md"), "utf8"));
   } finally { await mcp.close(); }
