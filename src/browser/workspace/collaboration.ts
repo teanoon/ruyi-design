@@ -1,3 +1,4 @@
+import { browserUuid } from '../uuid.js';
 import { icon, avatar as memberAvatar } from './icons.js';
 import { browserCredential, hostedDialog, dialogShell } from './hosted.js';
 
@@ -139,7 +140,7 @@ export function renderCollaboration(root: HTMLElement, options: Options): { show
       const avatar = action(member.name.slice(0, 1), safe(() => profile(member)), 'member-avatar');
       const label = `${member.name} · ${member.id === 'owner' ? '发起人' : '参与者'}`;
       avatar.classList.toggle('avatar-owner', member.id === 'owner'); avatar.classList.toggle('avatar-ochre', member.id !== 'owner' && members.indexOf(member) % 2 === 0); avatar.setAttribute('aria-label', label);
-      const anchor = node('span', '', 'member-anchor'), tooltip = node('span', label, 'participant-tooltip'); tooltip.id = crypto.randomUUID(); tooltip.setAttribute('role', 'tooltip'); avatar.setAttribute('aria-describedby', tooltip.id); anchor.append(avatar, tooltip); avatars.append(anchor);
+      const anchor = node('span', '', 'member-anchor'), tooltip = node('span', label, 'participant-tooltip'); tooltip.id = browserUuid(); tooltip.setAttribute('role', 'tooltip'); avatar.setAttribute('aria-describedby', tooltip.id); anchor.append(avatar, tooltip); avatars.append(anchor);
     }
     if (members.length > 3) avatars.append(action(`${members.length} 人`, safe(() => share('members')), 'member-overflow'));
     root.append(avatars);

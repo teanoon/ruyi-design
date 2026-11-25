@@ -1,3 +1,4 @@
+import { browserUuid } from '../uuid.js';
 import { icon } from './icons.js';
 
 /** Shared dialog shell keeps title, description, close control and body consistent. */
@@ -5,7 +6,7 @@ export function dialogShell(titleText: string, descriptionText: string, classNam
   const dialog = document.createElement('dialog'); dialog.className = `hosted-dialog ${className}`.trim();
   const header = document.createElement('div'); header.className = 'dialog-top';
   const text = document.createElement('div'); text.className = 'dialog-heading';
-  const title = document.createElement('h2'); title.id = crypto.randomUUID(); title.textContent = titleText;
+  const title = document.createElement('h2'); title.id = browserUuid(); title.textContent = titleText;
   dialog.setAttribute('aria-labelledby', title.id);
   const description = document.createElement('p'); description.className = 'hint'; description.textContent = descriptionText;
   text.append(title, description);
@@ -21,13 +22,13 @@ export function hostedDialog(options: { title: string; label?: string; value?: s
   return new Promise<boolean>(resolve => {
     const { dialog, body, close } = dialogShell(options.title, options.description, options.dialogClass);
     const form = document.createElement('form'), input = document.createElement(options.multiline ? 'textarea' : 'input');
-    input.id = crypto.randomUUID(); input.value = options.value ?? ''; input.placeholder = options.placeholder ?? '';
+    input.id = browserUuid(); input.value = options.value ?? ''; input.placeholder = options.placeholder ?? '';
     const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.className = 'hosted-error';
     if (options.content) body.append(options.content);
     if (options.label) {
       const label = document.createElement('label'); label.htmlFor = input.id; label.textContent = options.label;
       input.required = true; input.maxLength = options.multiline ? 20000 : 160; form.append(label, input);
-      if (options.inputHelp) { const help = document.createElement('p'); help.className = 'dialog-help'; help.textContent = options.inputHelp; help.id = crypto.randomUUID(); input.setAttribute('aria-describedby', help.id); form.append(help); }
+      if (options.inputHelp) { const help = document.createElement('p'); help.className = 'dialog-help'; help.textContent = options.inputHelp; help.id = browserUuid(); input.setAttribute('aria-describedby', help.id); form.append(help); }
     }
     const checkbox = document.createElement('input'); checkbox.type = 'checkbox';
     if (options.checkLabel) {
