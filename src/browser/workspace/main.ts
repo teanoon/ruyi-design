@@ -1,11 +1,12 @@
 import { mountPageNavigation } from '../../../design/components/page-navigation.js';
 import '../../../design/components/page-navigation.css';
 import { adjacent, bindShortcuts, isShortcutAction, type ShortcutAction } from "../../contracts/shortcuts.js";
-import { commentActions, commentFacts, findElementComment, type CommentAction } from "../../contracts/comment-actions.js";
+import { commentActions, commentFacts, findElementComment, sameCommentElement } from "../../contracts/comment-actions.js";
+import type { Comment } from "../../core/feedback/index.js";
 import { BRAND } from "../../contracts/brand.js";
 import "../styles/workspace.css";
 import "../styles/team-workspace.css";
-import { renderTeamComments, followArchiveSelection } from "./team-comments.js";
+import { renderTeamComments, followArchiveSelection, type CardAction } from "./team-comments.js";
 import { icon } from "./icons.js";
 import { renderCollaboration, showSynchronizationHelp } from "./collaboration.js";
 import { hostedDialog, browserCredential, dialogShell } from "./hosted.js";
@@ -61,7 +62,6 @@ const displayedRevision = () => historicalRevision ?? context.revision;
 let selection: Target | undefined;
 let editing: string | undefined;
 let editingVersion: number | undefined;
-let selectedHostedTarget: Target | undefined;
 let replyIntent = "discussion";
 let hostedFilter = "all";
 let selectedDiscussionId: string | undefined;
@@ -481,7 +481,7 @@ function renderCanvas(restores = new Map<string, any>(), existingFrame?: Frame) 
 function discussionId(comment: any): string {
   if (context.hosted) return comment.discussionId ?? comment.id;
   // Group legacy local records visually; their record IDs and histories remain independent.
-  return context.comments.find((other: any) => sameHostedElement(other.target, comment.target))?.id ?? comment.id;
+  return context.comments.find((other: Comment) => sameCommentElement(other.target, comment.target))?.id ?? comment.id;
 }
 function placeComposer() {
   const composer = el("composer");
@@ -494,7 +494,7 @@ function placeComposer() {
     if (editing?.startsWith("reply:")) card.append(composer);
     else card.querySelector(".comment-actions")!.before(composer);
   } else {
-    const group = context && selection ? [...document.querySelectorAll<HTMLElement>(".discussion-group")].find(g => g.dataset.discussionId === "new" || context.comments.some((c: any) => discussionId(c) === g.dataset.discussionId && sameHostedElement(c.target, selection!))) : undefined;
+    const group = context && selection ? [...document.querySelectorAll<HTMLElement>(".discussion-group")].find(g => g.dataset.discussionId === "new" || context.comments.some((c: any) => discussionId(c) === g.dataset.discussionId && sameCommentElement(c.target, selection!))) : undefined;
     if (group) group.append(composer); else el("comments").before(composer);
   }
   const request = context?.comments.find((c: any) => c.id === editing?.replace(/^reply:/, ""));
@@ -504,14 +504,36 @@ function placeComposer() {
   el("composer-label").textContent = editing?.startsWith("reply:") ? `回复 ${request?.authorName ?? (context?.hosted ? "评论" : "你")}` : editing ? "编辑评论" : "评论这个元素";
   el("reply-change-label").hidden = !context?.hosted || !editing?.startsWith("reply:") || !request || !(context.hosted.actor.role === "owner" || request.authorId === context.hosted.actor.id) || !request.results?.length;
 }
-function compose(target: Target, comment?: any) {
+function commentNotice(message: string, tone: "info" | "warning" | "error" = "info", action?: HTMLButtonElement) {
+  const host = el("comment-notice");
+  const status = host.querySelector("span")!;
+  host.querySelector("button")?.remove();
+  host.dataset.tone = tone;
+  status.setAttribute("role", tone === "error" ? "alert" : "status");
+  status.textContent = message;
+  if (action) {
+    action.type = "button";
+    host.append(action);
+  }
+}
+function closeComposer() {
+  composerGeneration++;
+  editingVersion = undefined;
+  saveOperation = undefined;
+  el("composer").hidden = true;
+  composerBeforePreview = false;
+  editing = undefined;
+  selection = undefined;
+}
+function compose(target: Target, comment?: any, replyText?: string) {
+  commentNotice("");
   composerGeneration++;
   rememberReply();
-  if (!context.hosted) { archiveSelected = comment?.status === "resolved"; if (archiveSelected) hostedFilter = "archive"; else if (hostedFilter === "archive") hostedFilter = "all"; }
+  if (!context.hosted) hostedFilter = comment?.status === "resolved" ? "archive" : "all";
   selection = structuredClone(target);
-  const selectedComment = context.comments.find((c: any) => sameHostedElement(c.target, target));
+  const selectedComment = comment ?? context.comments.find((c: Comment) => sameCommentElement(c.target, target));
   selectedDiscussionId = selectedComment ? discussionId(selectedComment) : undefined;
-  editing = comment?.id;
+  editing = comment && (replyText === undefined ? comment.id : `reply:${comment.id}`);
   editingVersion = comment?.messageVersion;
   saveOperation = undefined;
   replyIntent = "discussion";
@@ -521,10 +543,38 @@ function compose(target: Target, comment?: any) {
   if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open");
   el("target-label").textContent =
     `${target.kind} / ${target.objectId}${target.stateId ? " / " + target.stateId : ""}${target.exampleId ? " / " + target.exampleId : ""}`;
-  el<HTMLTextAreaElement>("comment-text").value = comment?.text ?? "";
-  placeComposer();
+  el<HTMLTextAreaElement>("comment-text").value = replyText ?? comment?.text ?? "";
   renderComments();
   el("comment-text").focus();
+}
+function showDiscussion(id: string) {
+  hostedFilter = "all";
+  activeCommentId = id;
+  const comment = visibleComments().find(c => c.id === id);
+  if (comment) selectedDiscussionId = discussionId(comment);
+  if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open");
+  renderComments();
+  const card = [...document.querySelectorAll<HTMLElement>("#active-comments .comment-card")].find(card => card.dataset.commentId === id);
+  card?.scrollIntoView({ block: "nearest" });
+  card?.focus({ preventScroll: true });
+}
+function openConflictingDiscussion(id: string, text?: string, opened?: () => void) {
+  return button(text === undefined ? "打开进行中的讨论" : "在已有讨论中补充", async () => {
+    try {
+      await refresh();
+    } catch {
+      commentNotice("无法载入进行中的讨论，请重试。", "warning", text === undefined ? openConflictingDiscussion(id) : undefined);
+      return;
+    }
+    const existing = visibleComments().find(c => c.id === id && c.status !== "resolved");
+    if (!existing) return commentNotice(text === undefined ? "进行中的讨论已变化。" : "进行中的讨论已变化，当前输入已保留。", "warning");
+    if (text !== undefined) compose(existing.target, existing, text);
+    else {
+      commentNotice("");
+      showDiscussion(existing.id);
+    }
+    opened?.();
+  });
 }
 async function locateComment(comment: any, original = false) {
   const requested = ++navigation;
@@ -587,7 +637,6 @@ function locateInFrame(f: Frame) {
   message(f, "locate", f.locate);
   f.locate = undefined;
 }
-let archiveSelected = false;
 function renderComments() {
   if (!context) return;
   renderUpdateNotice();
@@ -596,17 +645,28 @@ function renderComments() {
   // Presentation only: local ownership and storage continue to use the existing local API.
   const discussionContext = local ? {
     ...context, hosted: { actor: { id: 'local', name: '你', role: 'owner' }, members: [] },
-    comments: context.comments.map((c: any) => ({ ...c, discussionId: discussionId(c), authorId: 'local', authorName: '你', thread: c.thread.map((t: any) => ({ ...t, authorId: t.author === 'agent' ? 'agent' : 'local', authorName: t.author === 'agent' ? 'AI' : '你' })) })),
+    comments: visibleComments().map((c: any) => ({ ...c, discussionId: discussionId(c), authorId: 'local', authorName: '你', thread: c.thread.map((t: any) => ({ ...t, authorId: t.author === 'agent' ? 'agent' : 'local', authorName: t.author === 'agent' ? 'AI' : '你' })) })),
   } : context;
+  const composer = el("composer");
+  const focused = document.activeElement instanceof HTMLElement && composer.contains(document.activeElement) ? document.activeElement : undefined;
   const commentsScrollTop = el('comments').scrollTop;
   selectedDiscussionId = renderTeamComments({
     context: discussionContext, local, view, filter: hostedFilter, selectedId: selectedDiscussionId, selection: !editing ? selection : undefined, activeCommentId,
     onArchivePageChange: () => { composerGeneration++; rememberReply(); el('composer').hidden = true; editing = undefined; selection = undefined; renderComments(); el('comments').scrollTop = 0; },
+    pendingSubmission: local ? pendingBody : undefined,
+    pendingAction: local ? id => pendingCardAction(id)?.action : undefined,
+    onResubmit: id => {
+      const submission = pendingBody(id);
+      if (!submission?.failed) return;
+      commentChanges.delete(submission);
+      commentNotice("");
+      if (editing === id) closeComposer();
+      addCommentChange(submission);
+    },
     button, versionName, locate: (c, original) => locateComment(c, original).catch(e => notice(e.message, 'error')),
     onReply: async c => {
       if (!await ensureParticipant()) return;
-      compose(c.target); editing = `reply:${c.id}`; activeCommentId = c.id; selectedDiscussionId = discussionId(c);
-      if (local) { archiveSelected = c.status === 'resolved'; hostedFilter = archiveSelected ? 'archive' : 'all'; }
+      compose(c.target, c, "");
       const draft = replyDrafts.get(c.id);
       if (draft) { el<HTMLTextAreaElement>('comment-text').value = draft.text; el<HTMLInputElement>('reply-change').checked = draft.change; }
       renderComments(); el('comment-text').focus();
@@ -615,21 +675,33 @@ function renderComments() {
     onEditReply: t => hostedDialog({ title: '编辑回复', label: '回复内容', value: t.text, multiline: true, description: '仅修改这条回复；处理中的固定输入保持不变。', submit: '保存', onSubmit: async text => { await hostedCommand('edit', { messageId: t.id, expectedVersion: t.version, text }); await refresh(); } }),
     onAction: async (c, action) => {
       if (action === 'edit') return compose(c.target, c);
+      if (local && (action === 'delete' || action === 'archive' || action === 'resolve' || action === 'reopen')) {
+        runCommentAction(c, action);
+        return;
+      }
+      if (local) {
+        const writes = [...commentChanges].filter(change => change.id === c.id && !change.acknowledged && !change.failed);
+        await Promise.all(writes.map(change => change.task));
+      }
       if (action === 'delete') await api(`comments/${c.id}`, undefined, 'DELETE');
       else await api(`comments/${c.id}/review`, { action, ...(!local && action === 'resolve' ? { resultId: c.results.at(-1)?.id } : {}) });
       if (editing?.replace(/^reply:/, '') === c.id) { el('composer').hidden = true; editing = undefined; selection = undefined; }
-      if (local && action === 'reopen') { archiveSelected = false; hostedFilter = 'all'; }
-      if (local && action === 'cancel_reopen') { archiveSelected = c.previousDraft?.status === 'resolved'; hostedFilter = archiveSelected ? 'archive' : 'all'; }
+      if (local && action === 'cancel_reopen') hostedFilter = c.previousDraft?.status === 'resolved' ? 'archive' : 'all';
       await refresh();
     },
   });
   placeComposer(); el('comments').scrollTop = commentsScrollTop; sendCommentMarkers();
+  if (focused && !composer.closest("[hidden]")) focused.focus({ preventScroll: true });
 }
 
 async function refresh() {
   if (accessStopped) return;
-  context = await api("context");
-  if (accessStopped) return;
+  const acknowledged = [...commentChanges].filter(change => change.acknowledged);
+  const next = await api("context");
+  if (accessStopped || (!context?.hosted && !next.hosted && context && next.cursor < context.cursor)) return;
+  context = next;
+  for (const change of acknowledged) commentChanges.delete(change);
+  if (![...commentChanges].some(change => change.acknowledged)) el("comment-refresh-notice").replaceChildren();
   renderVersion();
   renderComments();
   renderSharing();
@@ -658,9 +730,6 @@ function sendCommentMarkers() {
     }).map((c: any) => ({ id: discussionId(c), number: String(ids.indexOf(discussionId(c)) + 1).padStart(2, "0"), anchor: c.target.context?.anchor }));
     message(f, "markers", markers);
   }
-}
-function sameHostedElement(a: Target, b: Target) {
-  return !!findElementComment([{ id: "comparison", target: b, status: "draft", results: [] }], a);
 }
 window.addEventListener("message", (e) => {
   if (
@@ -725,25 +794,28 @@ window.addEventListener("message", (e) => {
   }
   if (m.type === "selection" && !historicalRevision && !f.stateRequest) {
     const target = { ...f.target, context: m.payload };
-    selectedHostedTarget = target;
-    const existing = findElementComment(context.comments, target);
-    if (context.hosted && existing) {
-      composerGeneration++; rememberReply(); revealHostedDiscussion(existing); selectedDiscussionId = (existing as any).discussionId ?? existing.id; activeCommentId = existing.id; selection = undefined; editing = undefined; el("composer").hidden = true;
-      renderComments(); scrollToHostedDiscussion((existing as any).discussionId ?? existing.id); if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open"); return;
+    if (!context.hosted) {
+      const existing = findElementComment(visibleComments(), target);
+      if (existing?.status === "draft" && !commentFacts(existing, context.batches).busy &&
+          !pendingCardAction(existing.id) && pendingBody(existing.id)?.failed !== false) {
+        compose(existing.target, existing);
+      } else if (existing) {
+        closeComposer();
+        commentNotice("");
+        showDiscussion(existing.id);
+      } else compose(target);
+      return;
     }
-    if (context.hosted && !existing) hostedFilter = "all";
-    if (context.hosted && context.hosted.actor.id === "visitor") {
+    const existing = context.comments.find((c: Comment) => sameCommentElement(c.target, target));
+    if (existing) {
+      composerGeneration++; rememberReply(); revealHostedDiscussion(existing); selectedDiscussionId = discussionId(existing); activeCommentId = existing.id; selection = undefined; editing = undefined; el("composer").hidden = true;
+      renderComments(); scrollToHostedDiscussion(discussionId(existing)); if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open"); return;
+    }
+    hostedFilter = "all";
+    if (context.hosted.actor.id === "visitor") {
       void ensureParticipant().then(ok => { if (ok) compose(target); }); return;
     }
-    if (existing?.status === "draft" && !commentFacts(existing, context.batches).busy && (!context.hosted || context.hosted.actor.role === "owner" || (existing as any).authorId === context.hosted.actor.id)) compose(existing.target, existing);
-    else if (existing) {
-      activeCommentId = existing.id;
-      archiveSelected = existing.status === "resolved"; hostedFilter = archiveSelected ? "archive" : "all"; selectedDiscussionId = discussionId(existing);
-      renderComments();
-      const card = [...document.querySelectorAll<HTMLElement>(".comment-card")].find(card => card.dataset.commentId === existing.id);
-      card?.scrollIntoView({ block: "nearest" });
-      card?.focus({ preventScroll: true });
-    } else compose(target);
+    compose(target);
   }
   if (m.type === "captured") {
     f.capture?.(m.payload);
@@ -964,7 +1036,7 @@ function renderMode() {
     const name = view.kind === "page" ? manifest.pages.find(p => p.id === view.id)?.name : manifest.components.find(c => c.id === view.id)?.name;
     el("canvas-caption").textContent = `${name ?? "设计令牌"}${device ? ` · ${device.name} · ${device.width} × ${device.height}` : ""}`;
   }
-  el("interaction-hint").textContent = historicalRevision ? "正在查看原版本，返回最新版本后可继续评论。" : preview ? "正在体验设计，退出预览后可选择元素评论。" : "选择画布中的元素，已有评论将在原位展开编辑。";
+  el("interaction-hint").textContent = historicalRevision ? "正在查看原版本，返回最新版本后可继续评论。" : preview ? "正在体验设计，退出预览后可选择元素评论。" : "点击元素即可添加评论或打开进行中的讨论。";
 }
 function togglePreview(): boolean {
   if (!context || historicalRevision) return false;
@@ -1034,17 +1106,14 @@ el<HTMLSelectElement>("device").onchange = () => { selectDevice(el<HTMLSelectEle
 el<HTMLSelectElement>("state").onchange = () => { selectState(el<HTMLSelectElement>("state").value); };
 el("preview-toggle").onclick = () => { togglePreview(); };
 el("mobile-preview-toggle").onclick = () => { togglePreview(); };
-el("active-tab").onclick = () => { hostedFilter = "all"; archiveSelected = false; renderComments(); };
+el("active-tab").onclick = () => { hostedFilter = "all"; renderComments(); };
 el("mine-tab").onclick = () => { hostedFilter = "mine"; renderComments(); };
 el("review-tab").onclick = () => { hostedFilter = "review"; renderComments(); };
-el("archive-tab").onclick = () => { hostedFilter = "archive"; archiveSelected = true; renderComments(); };
+el("archive-tab").onclick = () => { hostedFilter = "archive"; renderComments(); };
 el("cancel-comment").onclick = () => {
-  composerGeneration++;
   rememberReply();
-  el("composer").hidden = true;
-  composerBeforePreview = false;
-  selection = undefined;
-  editing = undefined;
+  closeComposer();
+  commentNotice("");
   renderComments();
 };
 el("comment-text").addEventListener("keydown", (e: KeyboardEvent) => {
@@ -1053,8 +1122,7 @@ el("comment-text").addEventListener("keydown", (e: KeyboardEvent) => {
     el<HTMLFormElement>("composer").requestSubmit();
   }
 });
-el("composer").onsubmit = async (e) => {
-  e.preventDefault();
+async function submitHostedComment() {
   const submit = el<HTMLButtonElement>("composer").querySelector<HTMLButtonElement>('button[type="submit"]')!;
   if (submit.disabled) return;
   submit.disabled = true;
@@ -1068,14 +1136,7 @@ el("composer").onsubmit = async (e) => {
     const operationId = context.hosted ? saveOperation.id : undefined;
     if (editing?.startsWith("reply:")) {
       const id = editing.slice(6);
-      const replied = await api(`comments/${id}/review`, { action: "reply", message: text, ...(context.hosted ? { intent: replyIntent } : {}) }, undefined, operationId);
-      // A running MCP process may still use the previous server module after
-      // a local build. Keep reply reopening available until its next restart.
-      const active = context.batches.some((b: any) =>
-        ["queued", "processing"].includes(b.status) && b.items.some((item: any) => item.id === id));
-      if (!context.hosted && replied.status !== "draft" && !active)
-        await api(`comments/${id}/review`, { action: "reopen" });
-      if (!context.hosted && (replied.status === "draft" || !active)) { archiveSelected = false; hostedFilter = "all"; }
+      await api(`comments/${id}/review`, { action: "reply", message: text, intent: replyIntent }, undefined, operationId);
       if (submittedGeneration === composerGeneration) replyDrafts.delete(id);
     }
     else if (editing) await api(`comments/${editing}`, { text, ...(context.hosted ? { expectedVersion: editingVersion } : {}) }, "PATCH", operationId);
@@ -1092,7 +1153,6 @@ el("composer").onsubmit = async (e) => {
       saveOperation = undefined;
     }
     await refresh();
-    if (!context.hosted) notice("评论已保存。请在 AI 对话中说：我已评论，可以更新。");
   } catch (e: any) {
     if (submittedGeneration !== composerGeneration) {
       notice(`上一条评论保存失败：${e.message}。当前草稿已保留。`, "error");
@@ -1111,13 +1171,205 @@ el("composer").onsubmit = async (e) => {
         selection = existing.target;
         editing = `reply:${existing.id}`;
         activeCommentId = existing.id;
-        archiveSelected = existing.status === "resolved";
+        selectedDiscussionId = discussionId(existing);
         renderComments();
         el("comment-text").focus();
       }));
     } else notice(e.message, "error");
   } finally { submit.disabled = false; }
+}
+
+type CommentChange = {
+  id: string;
+  target: Target;
+  apply: (current: Comment | undefined, acknowledged: boolean) => Comment | undefined;
+  send: () => Promise<unknown>;
+  draft?: { text: string; restore: () => void };
+  body?: { creating: boolean; text: string };
+  action?: CardAction;
+  onSuccess?: () => void;
 };
+type PendingCommentChange = CommentChange & { acknowledged: boolean; failed: boolean; task: Promise<void> };
+const commentChanges = new Set<PendingCommentChange>();
+function pendingBody(id: string) {
+  return [...commentChanges].findLast(change => change.id === id && change.body && !change.acknowledged);
+}
+function pendingCardAction(id: string) {
+  return [...commentChanges].find(change => change.id === id && change.action && !change.acknowledged);
+}
+
+function visibleComments(): Comment[] {
+  const comments = new Map<string, Comment>((context.comments as Comment[]).map(comment => [comment.id, comment]));
+  for (const change of commentChanges) {
+    const updated = change.apply(comments.get(change.id), change.acknowledged);
+    if (updated) comments.set(change.id, updated);
+    else comments.delete(change.id);
+  }
+  return [...comments.values()];
+}
+
+function addCommentChange(change: CommentChange) {
+  const previous = [...commentChanges].filter(pending => !pending.acknowledged && !pending.failed &&
+    (pending.id === change.id || sameCommentElement(pending.target, change.target)));
+  const task = Promise.all(previous.map(pending => pending.task)).then(async () => {
+    try {
+      await change.send();
+    } catch (error) {
+      if (pending.body) pending.failed = true;
+      else commentChanges.delete(pending);
+      renderComments();
+      reportCommentFailure(pending, error);
+      return;
+    }
+    pending.acknowledged = true;
+    pending.onSuccess?.();
+    renderComments();
+    // Keep applying the change until a read issued after the write has completed.
+    void refreshCommentList();
+  });
+  const pending = { ...change, acknowledged: false, failed: false, task };
+  commentChanges.add(pending);
+  renderComments();
+}
+
+function reportCommentFailure(change: PendingCommentChange, error: unknown) {
+  const failure = error as { code?: string; message?: string; details?: { existingCommentId?: string } };
+  const conflictId = failure.code === "comment_exists" ? failure.details?.existingCommentId : undefined;
+  if (change.body) {
+    if (conflictId) {
+      commentNotice("该元素已有进行中的讨论，待提交正文已保留。", "warning",
+        openConflictingDiscussion(conflictId, change.body.text, () => {
+          commentChanges.delete(change);
+          renderComments();
+        }));
+    } else commentNotice(`评论提交失败。 ${failure.message ?? ""}`, "error");
+    return;
+  }
+  if (change.action) {
+    if (conflictId)
+      commentNotice("该元素已有进行中的讨论。", "warning", openConflictingDiscussion(conflictId));
+    else commentNotice(`评论操作失败。 ${failure.message ?? ""}`, "error");
+    return;
+  }
+  const entry = document.createElement("div");
+  entry.className = "hint comment-feedback";
+  entry.dataset.tone = conflictId ? "warning" : "error";
+  const status = document.createElement("span");
+  status.setAttribute("role", conflictId ? "status" : "alert");
+  const actions = [];
+  if (conflictId && change.draft)
+    actions.push(openConflictingDiscussion(conflictId, change.draft.text, () => entry.remove()));
+  else actions.push(button("重试提交", () => {
+    entry.remove();
+    addCommentChange(change);
+  }));
+  if (change.draft) actions.push(button("恢复输入", () => {
+    change.draft!.restore();
+    entry.remove();
+  }));
+  entry.append(status, ...actions);
+  el("comment-failures").append(entry);
+  status.textContent = conflictId ? "该元素已有进行中的讨论，已保留输入。" :
+    `评论同步失败。 ${failure.message ?? "请重试。"}`;
+}
+
+function runCommentAction(comment: Comment, action: CardAction) {
+  if (pendingBody(comment.id) || pendingCardAction(comment.id)) return;
+  commentNotice("");
+  let confirmed: Comment | undefined;
+  addCommentChange({
+    id: comment.id,
+    target: comment.target,
+    action,
+    apply: (_current, acknowledged) => acknowledged ? confirmed : comment,
+    send: async () => {
+      if (action === "delete") await api(`comments/${comment.id}`, undefined, "DELETE");
+      else confirmed = await api(`comments/${comment.id}/review`, { action });
+    },
+    onSuccess: () => {
+      if (editing?.replace(/^reply:/, "") === comment.id) closeComposer();
+      if (action === "delete" && activeCommentId === comment.id) activeCommentId = undefined;
+      if (action === "reopen") { hostedFilter = "all"; selectedDiscussionId = discussionId(comment); }
+    },
+  });
+}
+
+el("composer").onsubmit = (e) => {
+  e.preventDefault();
+  if (context.hosted) return submitHostedComment();
+  const input = el<HTMLTextAreaElement>("comment-text").value;
+  const text = input.trim();
+  const target = selection;
+  if (!text || !target) return;
+  if (input.length > 20000) return commentNotice("评论最多可输入 20000 个字符。", "error");
+
+  const reply = editing?.startsWith("reply:");
+  const existing = visibleComments().find(c => c.id === editing?.replace(/^reply:/, ""));
+  if (editing && !existing) return commentNotice("评论已变化，当前输入仍保留。", "warning");
+  const previous = existing && pendingBody(existing.id);
+  if (existing && pendingCardAction(existing.id)) return;
+  if (previous && !previous.failed) return;
+  commentNotice("");
+  const draft = { text: input, restore: () => {
+    const current = existing && visibleComments().find(c => c.id === existing.id);
+    compose(current?.target ?? target, current, reply && current ? input : undefined);
+    el<HTMLTextAreaElement>("comment-text").value = input;
+  } };
+  if (reply && existing) replyDrafts.delete(existing.id);
+  closeComposer();
+
+  if (!existing || !reply) {
+    const creating = !existing || previous?.body?.creating === true;
+    const comment: Comment = existing ?? { id: browserUuid(), text, target, status: "draft", results: [], thread: [] };
+    if (previous) commentChanges.delete(previous);
+    activeCommentId = comment.id;
+    addCommentChange({
+      id: comment.id, target, body: { creating, text: input },
+      apply: (current, acknowledged) => ({
+        ...(current ?? comment), text: acknowledged ? text : input,
+        ...(!acknowledged ? { status: "draft" as const } : {}),
+      }),
+      send: async () => {
+        if (creating) {
+          const saved = await api("comments", { id: comment.id, text, target });
+          if (saved.text === text) return;
+        }
+        await api(`comments/${comment.id}`, { text }, "PATCH");
+      },
+    });
+  } else {
+    const messageId = browserUuid();
+    const entry = { author: "user", text: input, at: Date.now(), messageId };
+    if (existing.status === "resolved") { hostedFilter = "all"; selectedDiscussionId = discussionId(existing); }
+    addCommentChange({
+      id: existing.id, target, draft,
+      apply: current => {
+        if (!current || current.thread.some(message => message.messageId === messageId)) return current;
+        const updated = { ...current, thread: [...current.thread, entry] };
+        if (current.status !== "draft" && !commentFacts(current, context.batches).busy) {
+          updated.previousDraft = { text: current.text, status: current.status };
+          updated.status = "draft";
+        }
+        return updated;
+      },
+      send: () => api(`comments/${existing.id}/review`, { action: "reply", message: input, messageId }),
+    });
+  }
+};
+
+async function refreshCommentList() {
+  try {
+    await refresh();
+  } catch {
+    if (![...commentChanges].some(change => change.acknowledged)) return;
+    const notice = el("comment-refresh-notice");
+    if (notice.hasChildNodes()) return;
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    notice.append(status, button("重试刷新", refreshCommentList));
+    status.textContent = "评论已提交，列表同步失败。";
+  }
+}
 el("return-latest").onclick = async () => {
   const requested = ++navigation;
   if (cancelStateSwitch()) renderCanvas();
