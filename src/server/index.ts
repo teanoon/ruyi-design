@@ -303,11 +303,11 @@ export class ReviewServer {
     }
     this.control.post(`${prefix}/comments`, async (req) => {
       const body = z
-        .object({ text: z.string(), target: targetSchema })
+        .object({ text: z.string(), target: targetSchema, id: z.uuid().optional() })
         .parse(req.body);
-      if (this.session.hosted?.ready) return this.session.hosted.command("request", body, req.headers["idempotency-key"] as string | undefined);
+      if (this.session.hosted?.ready) return this.session.hosted.command("request", { text: body.text, target: body.target }, req.headers["idempotency-key"] as string | undefined);
       this.session.validateTarget(body.target);
-      return this.session.feedback.add(body.text, body.target);
+      return this.session.feedback.add(body.text, body.target, body.id);
     });
     this.control.patch(`${prefix}/comments/:id`, async (req) => {
       const body = z.object({ text: z.string(), expectedVersion: z.number().optional() }).parse(req.body);
@@ -329,6 +329,7 @@ export class ReviewServer {
           message: z.string().max(20000).default(""),
           intent: z.enum(["discussion", "change"]).optional(),
           resultId: z.string().optional(),
+          messageId: z.uuid().optional(),
         })
         .parse(req.body);
       if (this.session.hosted?.ready) {
@@ -343,6 +344,7 @@ export class ReviewServer {
         (req.params as any).id,
         b.action,
         b.message,
+        b.messageId,
       );
     });
     this.control.get(`${prefix}/events`, async (req, reply) => {

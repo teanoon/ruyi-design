@@ -4,6 +4,9 @@ import { sameCommentElement } from '../../contracts/comment-actions.js';
 import type { Target } from '../../contracts/catalog.js';
 import { icon, avatar } from './icons.js';
 
+export const cardActionProgress = { delete: '删除中', archive: '存档中', resolve: '存档中', reopen: '打开中' } as const;
+export type CardAction = keyof typeof cardActionProgress;
+
 type Options = {
   context: any; view: { kind: string; id: string; state?: string; device: string }; selectedId?: string; selection?: Target; activeCommentId?: string;
   button: (text: string, fn: () => unknown | Promise<unknown>, className?: string) => HTMLButtonElement;
@@ -11,6 +14,9 @@ type Options = {
   onReply: (comment: any) => unknown; onAdd: (target: Target) => unknown;
   onEditReply: (message: any) => unknown; locate: (comment: any, original?: boolean) => unknown;
   onArchivePageChange: () => void;
+  pendingSubmission?: (id: string) => { failed: boolean } | undefined;
+  pendingAction?: (id: string) => CardAction | undefined;
+  onResubmit: (id: string) => void;
   local?: boolean;
   filter: string; versionName: (id: string) => string;
 };
@@ -54,7 +60,8 @@ export function renderTeamComments(options: Options) {
   for (const [id, key, label] of [['active-tab', 'all', '进行中'], ['mine-tab', 'mine', '我的'], ['review-tab', 'review', '待我验收'], ['archive-tab', 'archive', '已归档']]) {
     const tab = document.getElementById(id)!; tab.hidden = false; tab.textContent = label; if (counts[key]) tab.append(node('b', String(counts[key]))); tab.setAttribute('aria-pressed', String(filter === key));
   }
-  document.getElementById('count')!.textContent = String(context.comments.length); document.getElementById('mobile-count')!.textContent = String(context.comments.length);
+  document.getElementById('count')!.textContent = String(options.local ? counts[filter] : context.comments.length);
+  document.getElementById('mobile-count')!.textContent = String(context.comments.length);
   const activeList = node('div'); activeList.id = 'active-comments'; activeList.hidden = filter === 'archive';
   const archiveList = node('div'); archiveList.id = 'archived-comments'; archiveList.hidden = filter !== 'archive'; list.append(activeList, archiveList);
   const destination = filter === 'archive' ? archiveList : activeList;
@@ -67,8 +74,10 @@ export function renderTeamComments(options: Options) {
     meta.append(time); if (status) meta.append(node('span', status, status === '已验收' ? 'request-status accepted' : 'request-status')); head.append(meta); return head;
   };
   const requestCard = (c: any) => {
-    const card = node('article', '', `comment-card${options.activeCommentId === c.id ? ' selected' : ''}`); card.dataset.commentId = c.id; card.dataset.status = c.status; card.tabIndex = -1;
-    const facts = commentFacts(c, context.batches); const status = facts.busy ? facts.processing ? '处理中' : '已纳入更新' : c.status === 'resolved' && c.resolution === 'archived' ? '已归档' : c.status === 'awaiting_review' && c.authorId !== actor.id ? '待作者验收' : names[c.status];
+    const submission = options.pendingSubmission?.(c.id);
+    const pendingAction = options.pendingAction?.(c.id);
+    const card = node('article', '', `comment-card${options.activeCommentId === c.id ? ' selected' : ''}`); card.dataset.commentId = c.id; card.dataset.status = submission ? 'pending-submission' : c.status; card.tabIndex = -1;
+    const facts = commentFacts(c, context.batches); const status = submission ? '待提交' : facts.busy ? facts.processing ? '处理中' : '已纳入更新' : c.status === 'resolved' && c.resolution === 'archived' ? '已归档' : c.status === 'awaiting_review' && c.authorId !== actor.id ? '待作者验收' : names[c.status];
     card.append(author(c.authorName ?? '原参与者', c.authorId, c.createdAt, status), node('p', c.text, 'comment-body'));
     const resultBox = (result: any) => { const box = node('div', '', 'request-result'); const title = node('div', '', 'result-title'); title.append(icon('check'), document.createTextNode(`修改结果${result.revisionId ? ` · ${options.versionName(result.revisionId)}` : ''}`)); box.append(title, node('p', result.message)); return box; };
     if (c.results.length) {
@@ -79,12 +88,19 @@ export function renderTeamComments(options: Options) {
       if (c.results.length > 1) { const history = node('details', '', 'result-history'); history.append(node('summary', `此前处理记录 ${c.results.length - 1}`)); for (const result of c.results.slice(0, -1)) history.append(resultBox(result)); card.append(history); }
     }
     const mayManage = actor.role === 'owner' || c.authorId === actor.id;
-    let actions = commentActions(c, context.batches, context.revision.id).filter(action => !['locate', 'original'].includes(action) && (options.local || action !== 'cancel_reopen') && (action === 'reply' || mayManage));
+    let actions = commentActions(c, context.batches, context.revision.id).filter(action => !['locate', 'original'].includes(action) && (options.local || !['archive', 'cancel_reopen'].includes(action)) && (action === 'reply' || mayManage));
     if (actor.role !== 'owner' && c.thread.some((t: any) => t.authorId !== actor.id)) actions = actions.filter(action => action !== 'delete');
     if (!options.local) { if (!actions.includes('reply')) actions.unshift('reply'); else actions = ['reply', ...actions.filter(action => action !== 'reply')]; }
     const controls = node('div', '', 'comment-actions');
-    const labels: Partial<Record<CommentAction, string>> = { reply: '回复', edit: actor.role === 'owner' && c.authorId !== actor.id ? '代为编辑' : '编辑', delete: '删除', resolve: actor.role === 'owner' && c.authorId !== actor.id ? '代为验收' : '确认解决', reopen: '重新打开', cancel_reopen: '撤销重新打开' };
-    for (const action of actions) controls.append(button(labels[action] ?? action, () => action === 'reply' ? options.onReply(c) : options.onAction(c, action), action === 'resolve' ? 'primary' : action === 'delete' ? 'danger' : ''));
+    const labels: Partial<Record<CommentAction, string>> = { reply: '回复', edit: actor.role === 'owner' && c.authorId !== actor.id ? '代为编辑' : '编辑', delete: '删除', resolve: actor.role === 'owner' && c.authorId !== actor.id ? '代为验收' : '确认解决', archive: '存档', reopen: '重新打开', cancel_reopen: '撤销重新打开' };
+    if (submission) {
+      if (submission.failed) controls.append(button('编辑', () => options.onAction(c, 'edit')), button('重新提交', () => options.onResubmit(c.id), 'danger'));
+    } else for (const action of actions) {
+      const label = pendingAction && pendingAction === action ? cardActionProgress[pendingAction] : labels[action] ?? action;
+      const control = button(label, () => action === 'reply' ? options.onReply(c) : options.onAction(c, action), action === 'resolve' ? 'primary' : action === 'delete' ? 'danger' : '');
+      control.disabled = !!pendingAction;
+      controls.append(control);
+    }
     if (actor.id !== 'visitor') card.append(controls);
     for (const t of c.thread) {
       const reply = node('div', '', 'thread'); reply.append(author(t.authorName ?? (t.author === 'agent' ? 'AI' : '原参与者'), t.authorId, t.at), node('p', t.text, 'reply-body'));
@@ -132,6 +148,7 @@ export function renderTeamComments(options: Options) {
     pager.append(previous, label, next); list.after(pager);
     paging.selection = current;
   }
-  document.getElementById('pending-count')!.textContent = `${context.comments.filter((c: any) => c.status === 'draft').length} 条评论待处理`;
+  const drafts = context.comments.filter((c: any) => c.status === 'draft' && !options.pendingSubmission?.(c.id)).length;
+  document.getElementById('pending-count')!.textContent = drafts ? `${drafts} 条评论待处理` : '没有待处理评论';
   return current;
 }
