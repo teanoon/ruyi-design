@@ -41,7 +41,7 @@ export const acceptSchema = hostedEnvelope.extend({ requestId: hostedId, resultI
 export type HostedRevision = z.infer<typeof hostedRevisionSchema>;
 export type HostedEnvelope = z.infer<typeof hostedEnvelope>;
 export type HostedActor = { id: string; name: string; role: "owner" | "participant" };
-export type HostedMember = HostedActor & { credentialHash: string; revoked: boolean };
+export type HostedMember = HostedActor & { credentialHash: string; revoked: boolean; accountId?: string };
 export type HostedMessage = {
   id: string; authorId: string; text: string; version: number; at: number;
   discussionId: string; requestId?: string;
@@ -63,18 +63,18 @@ export type HostedState = {
   members: HostedMember[];
   discussions: { id: string; target: z.infer<typeof targetSchema> }[];
   messages: HostedMessage[]; requests: HostedRequest[]; batches: HostedBatch[];
-  revisions: (HostedRevision & { status: "candidate" | "published" | "expired"; created: number; baseRevision?: string; source?: "initial" | "feedback" | "conversation"; request?: string; batchId?: string })[];
+  revisions: (HostedRevision & { status: "candidate" | "published" | "expired"; created: number; uploaded?: string[]; baseRevision?: string; source?: "initial" | "feedback" | "conversation" | "sync"; request?: string; batchId?: string; reconciling?: true })[];
   activeRevision?: string;
-  /** Content-free tombstones prevent a legacy import from resurrecting pruned feedback. */
+  /** Content-free tombstones prevent imports from resurrecting removed feedback. */
   prunedRequestIds?: string[];
   localSync?: { cursor: number; at: number };
   operations: Record<string, { hash: string; actorId: string; result: unknown }>;
-  audit: { actorId: string; action: string; targetId?: string; at: number }[];
+  audit: { actorId: string; action: string; targetId?: string; at: number; accountId?: string; sessionId?: string; keyId?: string }[];
 };
 export type HostedSnapshot = {
   protocolVersion: 1; shareId: string; cursor: number;
   state: Omit<HostedState, "ownerHash" | "invitationHash" | "operations" | "members" | "batches"> & {
-    members: Omit<HostedMember, "credentialHash">[];
+    members: Omit<HostedMember, "credentialHash" | "accountId">[];
     batches: Omit<HostedBatch, "leaseTokenHash">[];
   };
 };

@@ -1,6 +1,7 @@
 import { button as workspaceButton, deviceSelector, shortcutHelp, samplePages, sampleDevices } from '../ui.js';
 import { adjacent, bindShortcuts } from '../shortcuts.js';
 const initial = new URLSearchParams(location.search).get('state') || 'default';
+const newMessageId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
 const updatedScene = ['updated','owner-updated','replying-review'].includes(initial);
 const ownerScenes = ['owner','sharing','members','ending','owner-updated','ending-unsynced','disconnected','sync-info','local','create-share','share-creating','share-error','share-created','participants-overflow'];
 const asset = file => new URL(`../../assets/${file}`, import.meta.url).href;
@@ -41,7 +42,7 @@ if(initial==='archive-pagination'){
 const app = document.getElementById('team-app');
 const statusName = r => ({pending:'待处理',review:'待我验收',resolved:'已验收'})[r.status];
 const mine = r => state.role!=='guest' && r.authorId===state.actor;
-const authorName = r => r.authorId===state.actor ? state.name : r.author;
+const authorName = r => r.authorId===state.actor ? '你' : r.author;
 const canManage = r => state.role==='owner' || mine(r);
 const memberList = () => [['linzhi','林知','发起人','dark'],['xiaoman',state.actor==='xiaoman'?state.name:'小满','参与者',''],['yian','以安','参与者','ochre'],...(state.actor==='new-participant'?[[state.actor,state.name,'参与者','lilac']]:[]),...state.extraMembers].filter(([id])=>!state.removedMembers.includes(id)&&(!state.freshShare||id===state.actor));
 let toastTimer;
@@ -79,7 +80,7 @@ function elementLabel(target=state.target) {
 }
 function authorHeader(name,{id='',when='刚刚',status='',role=''}={}) {
   const self=id===state.actor;
-  return `<div class="author">${avatar(name,id==='linzhi'?'dark':id==='yian'?'ochre':'')}<strong class="person-name" title="${escape(name)}">${escape(name)}</strong>${self?'<span class="pill green">我</span>':role?`<span class="author-role">${role}</span>`:''}<span class="author-meta"><time>${when}</time>${status?`<span class="request-status ${status==='已验收'?'accepted':''}">${status}</span>`:''}</span></div>`;
+  return `<div class="author">${avatar(name,id==='linzhi'?'dark':id==='yian'?'ochre':'')}<strong class="person-name" title="${escape(self?'你':name)}">${escape(self?'你':name)}</strong>${!self&&role?`<span class="author-role">${role}</span>`:''}<span class="author-meta"><time>${when}</time>${status?`<span class="request-status ${status==='已验收'?'accepted':''}">${status}</span>`:''}</span></div>`;
 }
 function replyEntry(reply) {
   return `<div class="thread-reply" data-review-id="team-reply-${reply.id}">${authorHeader(reply.authorId===state.actor?state.name:reply.author,{id:reply.authorId,when:reply.when||'刚刚',role:reply.authorId==='linzhi'?'发起人':''})}<p class="body">${escape(reply.text)}</p></div>`;
@@ -96,7 +97,7 @@ function inlineComposer(request=null) {
 function requestCard(r) {
   const own=mine(r), label=r.status==='review'&&!own?'待作者验收':statusName(r);
   return `<article class="thread-card ${own?'mine':''}" data-review-id="team-request-${r.id}" data-request="${r.id}">
-    ${authorHeader(authorName(r),{id:r.authorId,when:'10 分钟前',status:label})}
+    ${authorHeader(r.authorId===state.actor?state.name:r.author,{id:r.authorId,when:'10 分钟前',status:label})}
     <p class="body">${escape(r.text)}</p>
     ${r.result?`<div class="result"><div class="row">${icon('check')}修改结果 · v05</div>${escape(r.result)}${r.acceptedBy?`<div class="small" style="margin-top:6px">由 ${escape(r.acceptedBy)}${r.acceptedBy!==r.author?' 代为':''}验收</div>`:''}</div>`:''}
     <div class="request-actions">
@@ -256,8 +257,8 @@ app.addEventListener('submit',event=>{
   if(event.target.id==='inline-comment-form'){
     const text=state.draft.trim();if(!text)return;
     const request=state.requests.find(r=>r.id===state.reply),changed=request&&state.replyIntent==='change'&&canManage(request);
-    if(state.reply){state.replies.push({id:crypto.randomUUID(),authorId:state.actor,author:state.name,text,target:state.target,requestId:state.reply});if(changed)request.status='pending'}
-    else state.requests.push({id:crypto.randomUUID(),authorId:state.actor,author:state.name,text,status:'pending',target:state.target,result:''});
+    if(state.reply){state.replies.push({id:newMessageId(),authorId:state.actor,author:state.name,text,target:state.target,requestId:state.reply});if(changed)request.status='pending'}
+    else state.requests.push({id:newMessageId(),authorId:state.actor,author:state.name,text,status:'pending',target:state.target,result:''});
     delete state.drafts[editorKey()];state.reply='';state.composing=false;state.draft='';state.replyIntent='discussion';render();toast(changed?'回复已保存，对应需求已回到待处理。':'评论已保存。');
   }
   if(event.target.id==='name-form'){

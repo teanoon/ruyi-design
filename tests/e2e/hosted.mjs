@@ -7,8 +7,9 @@ import {execFileSync} from 'node:child_process';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {launchValidationBrowser} from '../../dist/core/browser/index.js';
-import {HOSTED_SERVICE_ORIGIN} from '../../dist/contracts/hosted-service-origin.js';
+import {HOSTED_ACCOUNT_PATH,HOSTED_SERVICE_ORIGIN} from '../../dist/contracts/hosted-service-origin.js';
 import {writeReport} from './report.mjs';
+import {accountFixture} from './hosted-account-fixture.mjs';
 
 // This runner owns only its freshly created shares. No workload restart or port forwarding.
 const base='https://ruyi.dev.test:34000', context='kind-local', namespace='ruyi-local';
@@ -16,23 +17,25 @@ const runId=new Date().toISOString().replace(/[:.]/g,'-')+'-'+randomUUID().slice
 const directory=path.resolve('artifacts/hosted-e2e',runId);
 await mkdir(path.join(directory,'videos'),{recursive:true});await mkdir(path.join(directory,'screenshots'));
 const result={runId,status:'running',startedAt:new Date().toISOString(),command:'NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt npm run test:e2e',environment:{context,namespace,origin:base},steps:[],videos:[],cleanup:{summary:'尚未执行'}};
-const secrets=new Set(),roles=new Map(),created=[];let root,design,browser,client,transport,info,share,owner,invitation,actorA,actorB,batch,lease,published,initialRevision,savedLocalCount;
+const secrets=new Set(),roles=new Map(),created=[];let root,design,browser,client,transport,info,share,owner,ownerWeb,ownerKeyId,foreignAccount,foreignKey,invitation,actorA,actorB,batch,lease,published,initialRevision,savedLocalCount;
 const errors=[];
 const redact=value=>{let text=String(value);for(const secret of secrets)if(secret)text=text.replaceAll(secret,'[REDACTED]');return text.replace(/(?:token|invitation|__ruyi_preview)=[^\s&"'<>]+/g,'credential=[REDACTED]').replace(/Bearer\s+\S+/g,'Bearer [REDACTED]');};
 const remember=value=>{if(value)secrets.add(value);return value;};
 const kubectl=args=>execFileSync('kubectl',['--context',context,'-n',namespace,...args],{encoding:'utf8',timeout:60000,maxBuffer:2*1024*1024});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(fn,label,timeout=30000){const end=Date.now()+timeout;let last;while(Date.now()<end){try{if(await fn())return;}catch(e){last=e;}await sleep(150);}throw new Error(`${label}${last?': '+redact(last.message):''}`);}
+const accounts=accountFixture({base,kubectl,until,remember});
 async function api(route,credential,body,method=body?'POST':'GET'){
  for(let attempt=0;attempt<8;attempt++){
-  const response=await fetch(base+route,{method,headers:{Authorization:`Bearer ${credential}`,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)});
+  const identity=typeof credential==='string'?{Authorization:`Bearer ${credential}`}:{Cookie:credential.cookie,'X-Ruyi-CSRF':credential.csrf,Origin:base};
+  const response=await fetch(base+HOSTED_ACCOUNT_PATH+route,{method,headers:{...identity,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)});
   const data=await response.json();if(response.status===429&&data.error?.code==='rate_limited'&&attempt<7){console.log('API rate limit: retrying the same operation in 10s');await sleep(10000);continue;}return{status:response.status,data};
  }
 }
 const snapshot=async()=>{const r=await api(`/api/shares/${share}/snapshot`,owner);assert.equal(r.status,200,redact(JSON.stringify(r.data)));return r.data;};
 const command=(action,fields={},credential=owner,operationId=randomUUID())=>api(`/api/shares/${share}/commands`,credential,{protocolVersion:1,shareId:share,operationId,action,...fields});
 async function okCommand(...args){const r=await command(...args);assert.equal(r.status,200,redact(JSON.stringify(r.data)));return r.data;}
-async function connect(){transport=new StdioClientTransport({command:process.execPath,args:[path.resolve('dist/cli/index.js'),'mcp'],env:process.env,stderr:'pipe'});client=new Client({name:'hosted-e2e-video',version:'1'});await client.connect(transport);assert.equal((await client.listTools()).tools.length,9);}
+async function connect(){transport=new StdioClientTransport({command:process.execPath,args:['--import',path.resolve('tests/e2e/hosted-key-fixture.mjs'),path.resolve('dist/cli/index.js'),'mcp'],env:{...process.env,RUYI_E2E_CREDENTIAL_DIRECTORY:path.join(root,'credentials')},stderr:'pipe'});client=new Client({name:'hosted-e2e-video',version:'1'});await client.connect(transport);assert.equal((await client.listTools()).tools.length,9);}
 async function disconnect(){await client?.close();await transport?.close();client=undefined;transport=undefined;}
 async function call(name,args={}){
  for(let attempt=0;attempt<8;attempt++){
@@ -63,20 +66,37 @@ async function processPending(key,version){const before=await localContext();con
 const steps=[];
 function scenario(title,description,roleNames,run,evidence){steps.push({title,description,roles:roleNames,run,evidence});}
 scenario('环境与存储前置检查','验证固定官方开发网关、kind-local/ruyi-local、工作负载、镜像及真实存储可用性。',[],async()=>{
- assert.equal(HOSTED_SERVICE_ORIGIN,base,'Run npm run build:local before E2E');assert(process.env.NODE_EXTRA_CA_CERTS,'Trust the local gateway CA');
- const pods=JSON.parse(kubectl(['get','pods','-o','json']));result.environment.workloads=pods.items.filter(p=>/ruyi-(api|worker|objects|postgres)-/.test(p.metadata.name)).map(p=>({name:p.metadata.name,images:p.spec.containers.map(c=>c.image),imageIDs:(p.status.containerStatuses??[]).map(c=>c.imageID),ready:p.status.containerStatuses?.every(c=>c.ready)}));assert(result.environment.workloads.length>=4);assert(result.environment.workloads.every(p=>p.ready));
- result.environment.storage=kubectl(['exec','deploy/ruyi-objects','--','df','-h','/data']).trim();const health=await fetch(base+'/health/ready');assert.equal(health.status,200);
- const html=await(await fetch(base+'/')).text();const assets=[...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(m=>m[1]);assert.equal(assets.length,2);result.environment.frontendIntegrity=[];for(const file of assets){const remote=Buffer.from(await(await fetch(base+file)).arrayBuffer()),local=await readFile(path.join('dist/workspace',file));assert(remote.equals(local),'Deployed JS/CSS must match the local test build');result.environment.frontendIntegrity.push({file,sha256:createHash('sha256').update(remote).digest('hex'),matchesLocal:true});}
+ assert.equal(HOSTED_SERVICE_ORIGIN,base,'Run npm run build:local before E2E');assert.equal(HOSTED_ACCOUNT_PATH,'/membership');assert(process.env.NODE_EXTRA_CA_CERTS,'Trust the local gateway CA');
+ const pods=JSON.parse(kubectl(['get','pods','-o','json']));result.environment.workloads=pods.items.filter(p=>/ruyi-membership-(api|worker|objects|postgres)-/.test(p.metadata.name)).map(p=>({name:p.metadata.name,images:p.spec.containers.map(c=>c.image),imageIDs:(p.status.containerStatuses??[]).map(c=>c.imageID),ready:p.status.containerStatuses?.every(c=>c.ready)}));assert(result.environment.workloads.length>=4);assert(result.environment.workloads.every(p=>p.ready));
+ result.environment.storage=kubectl(['exec','deploy/ruyi-membership-objects','--','df','-h','/data']).trim();const health=await fetch(base+HOSTED_ACCOUNT_PATH+'/health/ready');assert.equal(health.status,200);
+ const html=await(await fetch(base+'/')).text();const assets=[...new Set([...html.matchAll(/(?:src|href)="\/membership(\/assets\/[^"]+\.(?:js|css))"/g)].map(m=>m[1]))];
+ assert(assets.some(file=>file.endsWith('.js'))&&assets.some(file=>file.endsWith('.css')),'Membership portal needs a JS entry and stylesheet');
+ result.environment.frontendIntegrity=[];for(const file of assets){const remote=Buffer.from(await(await fetch(base+HOSTED_ACCOUNT_PATH+file)).arrayBuffer()),local=await readFile(path.join('dist/workspace',file)).catch(()=>undefined);assert(local&&remote.equals(local),'Deployed membership JS/CSS must match the local test build');result.environment.frontendIntegrity.push({file,sha256:createHash('sha256').update(remote).digest('hex'),matchesLocal:true});}
 
- root=await mkdtemp(path.join(os.tmpdir(),'ruyi-hosted-e2e-'));design=path.join(root,'design');await mkdir(design);await writeFile(path.join(design,'manifest.json'),JSON.stringify({schemaVersion:1,id:'e2e-video',name:'E2E 团队验收',devices:[{id:'desktop',name:'桌面',width:1000,height:700}],pages:[{id:'home',name:'团队评审',states:[{id:'default',name:'默认',entries:{desktop:{path:'index.html'}}}]}]}));await writePrototype(1);await connect();({browser}=await launchValidationBrowser());
+ root=await mkdtemp(path.join(os.tmpdir(),'ruyi-hosted-e2e-'));design=path.join(root,'design');await mkdir(design);await writeFile(path.join(design,'manifest.json'),JSON.stringify({schemaVersion:1,id:'e2e-video',name:'E2E 团队验收',devices:[{id:'desktop',name:'桌面',width:1000,height:700}],pages:[{id:'home',name:'团队评审',states:[{id:'default',name:'默认',entries:{desktop:{path:'index.html'}}}]}]}));await writePrototype(1);
+ const primary=await accounts.register('隔离发起人','owner');ownerWeb=primary.auth;const configured=await accounts.key(ownerWeb,path.join(root,'credentials'));owner=configured.key;ownerKeyId=configured.id;
+ foreignAccount=await accounts.reset(await accounts.register('隔离评审者','peer'));foreignKey=await accounts.key(foreignAccount.auth);
+ await connect();({browser}=await launchValidationBrowser());
 });
 scenario('本地创建官方分享','从本地工作区点击创建，真实上传资源；产品不提供托管地址输入，邀请不包含管理凭证。',['local'],async()=>{
  info=await call('ruyi_design_start_review',{projectRoot:root,designRoot:design});initialRevision=info.revisionId;const p=await newRole('local','本地发起人');await p.goto(info.reviewUrl);await p.frameLocator('iframe').locator('#save').waitFor();await p.getByRole('button',{name:'分享',exact:true}).click();assert.equal(await p.locator('dialog input').count(),0);await p.getByRole('button',{name:'创建分享链接',exact:true}).click();
- await p.locator('.share-link input').waitFor({timeout:45000});info=await call('ruyi_design_start_review',{projectRoot:root,designRoot:design});const sharing=info.sharing;assert(sharing.initialized);share=sharing.shareId;owner=remember(new URLSearchParams(new URL(sharing.managementUrl).hash.slice(1)).get('token'));invitation=remember(new URLSearchParams(new URL(sharing.reviewUrl).hash.slice(1)).get('token'));created.push({id:share,owner});assert.equal(new URL(sharing.reviewUrl).origin,base);assert(!(await p.locator('.share-link input').inputValue()).includes(owner));await p.locator('.dialog-close').click();
+ await p.locator('.share-link input').waitFor({timeout:45000});info=await call('ruyi_design_start_review',{projectRoot:root,designRoot:design});const sharing=info.sharing;assert(sharing.initialized);share=sharing.shareId;invitation=remember(new URLSearchParams(new URL(sharing.reviewUrl).hash.slice(1)).get('token'));created.push({id:share,owner});assert.equal(new URL(sharing.reviewUrl).origin,base);assert.equal(new URL(sharing.reviewUrl).searchParams.get('site'),'membership');assert(!(await p.locator('.share-link input').inputValue()).includes(owner));
+ const projects=await accounts.api('/membership/api/account/projects',{auth:ownerWeb});assert.equal(projects.response.status,200);const project=projects.data.projects.find(item=>item.shareId===share);assert(project);created.at(-1).projectId=project.id;assert.equal((await api(`/api/shares/${share}/snapshot`,foreignKey.key)).status,404);await p.locator('.dialog-close').click();
 });
-scenario('匿名访问、同名身份与浏览器记忆','两个独立浏览器均取名小满；刷新及新标签保留自己的身份，同名不会共享身份。',['owner','a','b','a-tab'],async()=>{
- const op=await newRole('owner','远程发起人'),a=await newRole('a','成员甲'),b=await newRole('b','成员乙');await op.goto(info.sharing.managementUrl);await a.goto(info.sharing.reviewUrl);await b.goto(info.sharing.reviewUrl);await a.frameLocator('iframe').locator('#save').waitFor();assert.equal(await a.locator('.comment-card').count(),0);actorA=await join(a,'小满');actorB=await join(b,'小满');assert.notEqual(actorA.id,actorB.id);await a.reload();await a.frameLocator('iframe').locator('#save').waitFor();assert.equal((await api(`/api/shares/${share}/snapshot`,actorA.credential)).data.actor.id,actorA.id);
- const tabStartedAt=Date.now(),tab=await roles.get('a').ctx.newPage(),tabVideo=tab.video();await tab.goto(base+`/?session=${share}&hosted=1`);await tab.getByRole('button',{name:'小满 · 参与者',exact:true}).first().waitFor();await tab.close();await tabVideo.saveAs(path.join(directory,'videos/a-tab.webm'));await rm(await tabVideo.path(),{force:true});result.videos.push({role:'a-tab',label:'成员甲新标签',file:'videos/a-tab.webm',startedAt:tabStartedAt,width:1440,height:1000});
+scenario('匿名访问、同名身份与浏览器记忆','两个独立浏览器均取名小满，刷新及新标签保留独立身份。官网账号可复用其评审身份，退出后旧会话失效。',['owner','a','b','a-tab','account-peer'],async()=>{
+ const op=await newRole('owner','远程发起人'),a=await newRole('a','成员甲'),b=await newRole('b','成员乙');await accounts.browserSession(op.context(),ownerWeb);await op.goto(info.sharing.managementUrl);await a.goto(info.sharing.reviewUrl);await b.goto(info.sharing.reviewUrl);await a.frameLocator('iframe').locator('#save').waitFor();assert.equal(await a.locator('.comment-card').count(),0);actorA=await join(a,'小满');actorB=await join(b,'小满');assert.notEqual(actorA.id,actorB.id);await a.reload();await a.frameLocator('iframe').locator('#save').waitFor();assert.equal((await api(`/api/shares/${share}/snapshot`,actorA.credential)).data.actor.id,actorA.id);
+ const tabStartedAt=Date.now(),tab=await roles.get('a').ctx.newPage(),tabVideo=tab.video();await tab.goto(base+`/share?site=membership&session=${share}&hosted=1`);await tab.getByRole('button',{name:'小满 · 参与者',exact:true}).first().waitFor();await tab.close();await tabVideo.saveAs(path.join(directory,'videos/a-tab.webm'));await rm(await tabVideo.path(),{force:true});result.videos.push({role:'a-tab',label:'成员甲新标签',file:'videos/a-tab.webm',startedAt:tabStartedAt,width:1440,height:1000});
+ const peer=await newRole('account-peer','登录账号评审者');await accounts.browserSession(peer.context(),foreignAccount.auth);await peer.goto(info.sharing.reviewUrl);
+ await peer.frameLocator('iframe').locator('#save').waitFor();
+ const firstPeer=await api(`/api/shares/${share}/snapshot`,foreignAccount.auth);assert.equal(firstPeer.status,200);assert.equal(firstPeer.data.actor.name,'隔离评审者');assert.notEqual(firstPeer.data.actor.id,actorA.id);
+ const secondPeer=await accounts.login(foreignAccount.email,foreignAccount.password);
+ assert.equal((await api(`/api/shares/${share}/snapshot`,secondPeer)).data.actor.id,firstPeer.data.actor.id);
+ assert.equal((await accounts.api('/membership/api/account/session',{method:'DELETE',auth:foreignAccount.auth})).response.status,204);
+ assert.equal((await api(`/api/shares/${share}/snapshot`,foreignAccount.auth)).status,401);
+ assert.equal((await api(`/api/shares/${share}/snapshot`,actorA.credential)).status,200);
+ foreignAccount.auth=secondPeer;
+ await evidenceShot('account-peer','identity');
+ await closeRole('account-peer');
 });
 scenario('连续评论、原地展开与实时同步','甲连续评论两个元素；乙在同一元素提出独立需求；旧评论不折叠、不移到顶部，云端自动同步本地。',['a','b','owner'],async()=>{
  const a=page('a'),b=page('b');await select(a,'save');await save(a,'甲：修改保存按钮文案');await card(b,'甲：修改保存按钮文案').waitFor();await select(a,'other');await save(a,'甲：调整预览按钮留白');await card(b,'甲：调整预览按钮留白').waitFor();const order=await groups(a);assert.equal(order.length,2);assert(await card(a,'甲：修改保存按钮文案').isVisible());await select(b,'save');await b.locator('.discussion-group.selected .new-request').click();await save(b,'乙：增大保存按钮点击区域');await card(a,'乙：增大保存按钮点击区域').waitFor();assert.deepEqual(await groups(a),order);await until(async()=>{const c=await localContext();return c.comments.length===3&&c.batches.length===0&&c.activity==='idle';},'自动同步且不启动智能体');const s=await snapshot();assert.equal(s.state.discussions.length,2);assert.equal(s.state.requests.length,3);
@@ -86,7 +106,7 @@ scenario('本人详情、修改名字与评论归属','通过本人头像详情�
 });
 scenario('编辑、越权拒绝与项目隔离','本人可以编辑；同名成员直接越权编辑、管理及同步确认被拒绝；跨项目凭证无效，预览与工作区来源隔离。',['a','b'],async()=>{
  const a=page('a');await card(a,'甲：调整预览按钮留白').getByRole('button',{name:'编辑',exact:true}).click();await save(a,'甲：调整预览按钮留白（已编辑）');const s=await snapshot(),r=s.state.requests.find(r=>r.authorId===actorA.id&&isElement(r,'save')),m=s.state.messages.find(m=>m.id===r.messageId);assert.equal((await command('edit',{messageId:m.id,expectedVersion:m.version,text:'越权覆盖'},actorB.credential)).status,403);assert.equal((await command('revoke',{participantId:actorA.id},actorB.credential)).status,403);assert.equal((await api(`/api/shares/${share}/synchronization`,actorB.credential,{cursor:s.cursor})).status,403);
- const credential=remember(randomBytes(32).toString('hex')),inv=remember(randomBytes(32).toString('hex'));const second=await api('/api/shares','',{protocolVersion:1,operationId:randomUUID(),name:'E2E 隔离验证',ownerCredential:credential,invitationCredential:inv});assert.equal(second.status,200);created.push({id:second.data.shareId,owner:credential});assert.equal((await api(`/api/shares/${second.data.shareId}/snapshot`,actorA.credential)).status,401);
+ const inv=remember(randomBytes(32).toString('hex'));const second=await api('/api/shares',foreignKey.key,{protocolVersion:1,operationId:randomUUID(),name:'E2E 隔离验证',bindingId:randomUUID(),invitationCredential:inv});assert.equal(second.status,200);created.push({id:second.data.shareId,owner:foreignKey.key});assert.equal((await api(`/api/shares/${second.data.shareId}/snapshot`,actorA.credential)).status,401);
  const frameOrigin=await a.frameLocator('iframe').locator('body').evaluate(()=>location.origin);assert.notEqual(frameOrigin,base);assert.equal(await a.frameLocator('iframe').locator('body').evaluate(()=>{try{return parent.document.body!==null;}catch{return false;}}),false);assert(!(await a.locator('iframe').getAttribute('src')).includes(owner));
 });
 scenario('本地停止仍可评审，恢复后自动补齐','真正关闭 MCP 本地进程，乙在线回复成功；重连同一项目后补齐回复且没有自动创建批次。',['b','local-restored'],async()=>{
@@ -107,7 +127,7 @@ scenario('独立验收、普通回复与再次修改','甲验收自己的需求�
 scenario('真实归档数据与 20/20/7 分页','通过真实 API 补齐47个元素讨论，用 MCP 处理发布后验收；分页不折叠、无遗漏，跨页草稿与画布编号正确。',['a','owner'],async()=>{
  let s=await snapshot();const needed=47-s.state.discussions.length;
  for(let i=0;i<needed;i++)await okCommand('request',{target:{kind:'page',objectId:'home',stateId:'default',deviceId:'desktop',revisionId:s.state.activeRevision,context:{anchor:{selector:`#item-${i}`,reviewId:`item-${i}`,tag:'BUTTON'}}},text:`分页验收需求 ${i+1}`});
- await until(async()=>(await localContext()).comments.length===48,'批量测试数据同步',45000);await processPending('archive',3);s=await snapshot();for(const r of s.state.requests.filter(r=>r.status==='awaiting_review'))await okCommand('accept',{requestId:r.id,resultId:r.results.at(-1).id});
+ await until(async()=>(await localContext()).comments.length===48,'批量测试数据同步',45000);await processPending('archive',3);s=await snapshot();for(const r of s.state.requests.filter(r=>r.status==='awaiting_review'))await okCommand('accept',{requestId:r.id,resultId:r.results.at(-1).id},ownerWeb);
  const a=page('a');await until(async()=>await a.locator('#archive-tab b').textContent()==='48','全部验收同步至浏览器',30000);await a.locator('#archive-tab').click();await a.locator('#archive-pagination').waitFor();await until(async()=>await a.locator('.discussion-group').count()===20,'第一页20个讨论');const ids1=await groups(a);const pager=a.locator('#archive-pagination');await card(a,'甲：修改保存按钮文案').getByRole('button',{name:'回复',exact:true}).click();await a.getByLabel('评论内容',{exact:true}).fill('跨页保留草稿');await pager.getByRole('button',{name:'下一页',exact:true}).click();const ids2=await groups(a);assert.equal(ids2.length,20);await pager.getByRole('button',{name:'下一页',exact:true}).click();const ids3=await groups(a);assert.equal(ids3.length,7);assert.equal(new Set([...ids1,...ids2,...ids3]).size,47);assert(await pager.getByRole('button',{name:'下一页',exact:true}).isDisabled());
  await a.frameLocator('iframe').locator(`[data-ruyi-discussion="${ids1[0]}"]`).click();await a.locator(`.discussion-group.selected[data-discussion-id="${ids1[0]}"]`).waitFor();assert.deepEqual(await groups(a),ids1);await card(a,'甲：修改保存按钮文案').getByRole('button',{name:'回复',exact:true}).click();assert.equal(await a.getByLabel('评论内容',{exact:true}).inputValue(),'跨页保留草稿');await save(a,'跨页保留草稿',true);
 },'真实 API 准备批量需求；MCP 验证发布；真实浏览器分页、草稿与定位');
@@ -131,19 +151,19 @@ scenario('未同步结束门禁与并发反馈保护','结束前必须勾选；�
 scenario('显式结束、旧链接终态与实际远程清理','用户界面确认结束后，旧链接与迟到写入失效；轮询真实数据库和对象存储，确保资源与正文清理。',['owner','a','mobile'],async()=>{
  const op=page('owner');await op.getByRole('button',{name:'分享',exact:true}).click();await op.getByRole('button',{name:'结束分享',exact:true}).click();await op.locator('.end-share-dialog input[type=checkbox]').check();await op.getByRole('button',{name:'结束并清理',exact:true}).click();await op.locator('.ended-card').waitFor();assert(await op.locator('#app').isHidden());assert.equal((await api(`/api/shares/${share}/snapshot`,owner)).status,410);assert.equal((await command('rename',{name:'迟到操作'},actorA.credential)).status,410);await page('a').reload();await page('a').locator('.ended-card').waitFor();
  const probe=`import {Pool} from 'pg';import {S3Client,ListObjectsV2Command} from '@aws-sdk/client-s3';const db=new Pool({connectionString:process.env.DATABASE_URL});const s3=new S3Client({endpoint:process.env.RUYI_HOSTED_S3_ENDPOINT,region:'us-east-1',forcePathStyle:true,credentials:{accessKeyId:process.env.RUYI_HOSTED_S3_KEY,secretAccessKey:process.env.RUYI_HOSTED_S3_SECRET}});const row=(await db.query('SELECT status,state FROM ruyi_shares WHERE id=$1',['${share}'])).rows[0];const objects=await s3.send(new ListObjectsV2Command({Bucket:process.env.RUYI_HOSTED_S3_BUCKET,Prefix:'${share}/'}));console.log(JSON.stringify({status:row?.status,stateCleared:row?.state===null,objects:objects.KeyCount}));await db.end();`;
- await until(async()=>{const text=execFileSync('kubectl',['--context',context,'-n',namespace,'exec','-i','deploy/ruyi-api','--','node','--input-type=module'],{input:probe,encoding:'utf8',timeout:20000});const d=JSON.parse(text);result.environment.erasure=d;return d.status==='deleted'&&d.stateCleared&&d.objects===0;},'真实远程清理完成',45000);
+ await until(async()=>{const text=execFileSync('kubectl',['--context',context,'-n',namespace,'exec','-i','deploy/ruyi-membership-api','--','node','--input-type=module'],{input:probe,encoding:'utf8',timeout:20000});const d=JSON.parse(text);result.environment.erasure=d;return d.status==='deleted'&&d.stateCleared&&d.objects===0;},'真实远程清理完成',45000);
 });
 scenario('本地记录保留与再次分享隔离','结束后恢复本地进程，已同步记录仍保留；显式再次分享创建新空间，旧评论不自动迁移。',['local-after-end'],async()=>{
  await connect();info=await call('ruyi_design_start_review',{projectRoot:root,designRoot:design});await until(async()=>(await localContext()).sharing?.ended===true,'本地确认旧分享结束');assert.equal((await localContext()).comments.length,savedLocalCount);assert(savedLocalCount>0);const p=await newRole('local-after-end','结束后保留的本地记录');await p.goto(info.reviewUrl);await p.frameLocator('iframe').locator('#save').waitFor();await evidenceShot('local-after-end','retained');
- info=await call('ruyi_design_start_review',{projectRoot:root,designRoot:design,share:true});assert.notEqual(info.sharing.shareId,share);const nextOwner=remember(new URLSearchParams(new URL(info.sharing.managementUrl).hash.slice(1)).get('token'));remember(new URLSearchParams(new URL(info.sharing.reviewUrl).hash.slice(1)).get('token'));created.push({id:info.sharing.shareId,owner:nextOwner});assert.equal((await localContext()).comments.length,0);assert.equal((await api(`/api/shares/${share}/snapshot`,owner)).status,410);assert.equal((await api(`/api/shares/${info.sharing.shareId}/snapshot`,nextOwner)).data.state.requests.length,0);
+ info=await call('ruyi_design_start_review',{projectRoot:root,designRoot:design,share:true});assert.notEqual(info.sharing.shareId,share);const nextOwner=owner;remember(new URLSearchParams(new URL(info.sharing.reviewUrl).hash.slice(1)).get('token'));created.push({id:info.sharing.shareId,owner:nextOwner});assert.equal((await localContext()).comments.length,0);assert.equal((await api(`/api/shares/${share}/snapshot`,owner)).status,410);assert.equal((await api(`/api/shares/${info.sharing.shareId}/snapshot`,nextOwner)).data.state.requests.length,0);
 });
 scenario('清理中断、历史关联与备份恢复不复活','使用同一部署代码及真实 PostgreSQL/S3，在独立 schema 和测试桶中验证中断重放、混合讨论保护及备份恢复。',[],async()=>{
- const code=await readFile('tests/integration/archive-retention-k8s.mjs','utf8');const output=execFileSync('kubectl',['--context',context,'-n',namespace,'exec','-i','deploy/ruyi-api','--','node','--input-type=module'],{input:code,encoding:'utf8',timeout:120000,maxBuffer:1024*1024});const line=output.trim().split('\n').findLast(l=>l.startsWith('{'));const d=JSON.parse(line);assert(d.passed);assert(d.crashReplayed&&d.backupCannotResurrect&&d.replayCannotResurrect);result.environment.retentionRecovery=d;
+ const code=await readFile('tests/integration/archive-retention-k8s.mjs','utf8');const output=execFileSync('kubectl',['--context',context,'-n',namespace,'exec','-i','deploy/ruyi-membership-api','--','node','--input-type=module'],{input:code,encoding:'utf8',timeout:120000,maxBuffer:1024*1024});const line=output.trim().split('\n').findLast(l=>l.startsWith('{'));const d=JSON.parse(line);assert(d.passed);assert(d.crashReplayed&&d.backupCannotResurrect&&d.replayCannotResurrect);result.environment.retentionRecovery=d;
 },'服务集成测试，无浏览器视频；独立 schema 与三个测试桶，执行后自行清理');
 
 
 scenario('发布失败、并发冲突与清理恢复','真实数据库及对象存储验证不完整候选保护、并发发布单赢家、幂等写入、新服务连接保留数据、关停拒绝迟到上传、失败清理重试及结束后备份不复活。',[],async()=>{
- const code=await readFile('tests/integration/hosted-resilience-k8s.mjs','utf8');const output=execFileSync('kubectl',['--context',context,'-n',namespace,'exec','-i','deploy/ruyi-api','--','node','--input-type=module'],{input:code,encoding:'utf8',timeout:120000,maxBuffer:1024*1024});const d=JSON.parse(output.trim().split('\n').findLast(l=>l.startsWith('{')));assert(d.passed);result.environment.resilience=d;
+ const code=await readFile('tests/integration/hosted-resilience-k8s.mjs','utf8');const output=execFileSync('kubectl',['--context',context,'-n',namespace,'exec','-i','deploy/ruyi-membership-api','--','node','--input-type=module'],{input:code,encoding:'utf8',timeout:120000,maxBuffer:1024*1024});const d=JSON.parse(output.trim().split('\n').findLast(l=>l.startsWith('{')));assert(d.passed);result.environment.resilience=d;
 },'服务集成测试，无浏览器录像；独立 schema/桶；重建服务实例及连接池，不重启共享工作负载');
 
 let failure;
@@ -157,8 +177,22 @@ try{
 finally{
  for(const definition of steps.slice(result.steps.length))result.steps.push({title:definition.title,description:definition.description,roles:definition.roles,evidence:definition.evidence,status:'not_run'});
  const cleanupErrors=[];
- if(client&&info){try{const last=await localContext(),sharing=last.sharing;if(sharing?.initialized&&!sharing.ended&&!created.some(s=>s.id===sharing.shareId)){const credential=remember(new URLSearchParams(new URL(sharing.managementUrl).hash.slice(1)).get('token'));if(credential)created.push({id:sharing.shareId,owner:credential});}}catch{}}
+ if(client&&info){try{const last=await localContext(),sharing=last.sharing;if(sharing?.initialized&&!sharing.ended&&!created.some(s=>s.id===sharing.shareId)){if(owner)created.push({id:sharing.shareId,owner});}}catch{}}
  for(const createdShare of created){try{const r=await api(`/api/shares/${createdShare.id}/commands`,createdShare.owner,{protocolVersion:1,shareId:createdShare.id,operationId:randomUUID(),action:'end',synchronizedCursor:0,discardUnsynchronized:true});if(![200,410].includes(r.status))cleanupErrors.push('测试分享清理返回 '+r.status);}catch(e){cleanupErrors.push(redact(e.message));}}
+ if(!cleanupErrors.length)for(const id of new Set(created.flatMap(item=>item.projectId?[item.projectId]:[]))){
+  try{
+   const deleted=await accounts.api('/membership/api/account/projects/'+id,{method:'DELETE',auth:ownerWeb,body:{confirm:true,discardUnsynchronized:true}});
+   assert([200,404].includes(deleted.response.status),'仅清理本轮首次上传创建的项目');
+  }catch(error){cleanupErrors.push(redact(error.message));}
+ }
+ if(!cleanupErrors.length)for(const [id,auth,key] of [[ownerKeyId,ownerWeb,owner],[foreignKey?.id,foreignAccount?.auth,foreignKey?.key]]){
+  if(!id||!auth)continue;
+  try{
+   const revoked=await accounts.api('/membership/api/account/keys/'+id,{method:'DELETE',auth});
+   assert.equal(revoked.response.status,204,'测试 Key 必须撤销');
+   assert.equal((await api('/api/account/plugin/identity',key)).status,401);
+  }catch(error){cleanupErrors.push(redact(error.message));}
+ }
  await disconnect().catch(e=>cleanupErrors.push(redact(e.message)));for(const role of roles.keys())await closeRole(role).catch(e=>cleanupErrors.push(redact(e.message)));await browser?.close();if(cleanupErrors.length){await writeFile(path.join(os.tmpdir(),`ruyi-hosted-e2e-pending-${runId}.json`),JSON.stringify({runId,root,created}),{mode:0o600});}else if(root)await rm(root,{recursive:true,force:true});
  result.cleanup={summary:cleanupErrors.length?'清理存在失败，请查看错误':'仅结束本轮创建的分享，关闭测试浏览器及 MCP，删除临时项目；保留视频和截图。',errors:cleanupErrors};result.browserErrors=errors;result.finishedAt=new Date().toISOString();result.status=failure?(result.steps[0]?.status==='blocked'?'blocked':'failed'):errors.length||cleanupErrors.length?'failed':'passed';
  await writeReport(directory,JSON.parse(redact(JSON.stringify(result))));await writeFile(path.resolve('artifacts/hosted-e2e/latest.json'),JSON.stringify({runId,status:result.status,report:`${runId}/report.html`},null,2));console.log(JSON.stringify({status:result.status,report:path.join(directory,'report.html'),passed:result.steps.filter(s=>s.status==='passed').length,total:result.steps.length}));if(failure)console.error(redact(failure.message));process.exitCode=result.status==='passed'?0:1;

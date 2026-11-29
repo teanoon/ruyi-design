@@ -1,0 +1,212 @@
+{
+  "passed": true,
+  "layout": "scene-first",
+  "videos": [
+    {
+      "role": "local",
+      "duration": 27.04,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "a-tab",
+      "duration": 2.2,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "account-peer",
+      "duration": 4.24,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "owner",
+      "duration": 98.12,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "a",
+      "duration": 96.48,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "b",
+      "duration": 96.32,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "local-restored",
+      "duration": 62.12,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    },
+    {
+      "role": "mobile",
+      "duration": 22.16,
+      "width": 390,
+      "height": 844,
+      "decoded": true
+    },
+    {
+      "role": "local-after-end",
+      "duration": 6.52,
+      "width": 1440,
+      "height": 1000,
+      "decoded": true
+    }
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "operations": 4,
+      "inlineVideo": false
+    },
+    {
+      "scene": 2,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 1,
+      "stepSeek": true
+    },
+    {
+      "scene": 3,
+      "operations": 5,
+      "inlineVideo": true,
+      "roleViews": 5,
+      "stepSeek": true
+    },
+    {
+      "scene": 4,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 3,
+      "stepSeek": true
+    },
+    {
+      "scene": 5,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 1,
+      "stepSeek": true
+    },
+    {
+      "scene": 6,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 2,
+      "stepSeek": true
+    },
+    {
+      "scene": 7,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 2,
+      "stepSeek": true
+    },
+    {
+      "scene": 8,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 1,
+      "stepSeek": true
+    },
+    {
+      "scene": 9,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 3,
+      "stepSeek": true
+    },
+    {
+      "scene": 10,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 3,
+      "stepSeek": true
+    },
+    {
+      "scene": 11,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 3,
+      "stepSeek": true
+    },
+    {
+      "scene": 12,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 2,
+      "stepSeek": true
+    },
+    {
+      "scene": 13,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 2,
+      "stepSeek": true
+    },
+    {
+      "scene": 14,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 1,
+      "stepSeek": true
+    },
+    {
+      "scene": 15,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 3,
+      "stepSeek": true
+    },
+    {
+      "scene": 16,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 2,
+      "stepSeek": true
+    },
+    {
+      "scene": 17,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 3,
+      "stepSeek": true
+    },
+    {
+      "scene": 18,
+      "operations": 4,
+      "inlineVideo": true,
+      "roleViews": 1,
+      "stepSeek": true
+    },
+    {
+      "scene": 19,
+      "operations": 4,
+      "inlineVideo": false
+    },
+    {
+      "scene": 20,
+      "operations": 4,
+      "inlineVideo": false
+    }
+  ],
+  "images": 40,
+  "byteRanges": true,
+  "stepSeek": true,
+  "roleSwitch": true,
+  "speedControl": true,
+  "mobileNoOverflow": true,
+  "errors": []
+}

@@ -55,13 +55,18 @@ export class HostedBackups {
       for (const row of data.rows as ShareRow[]) {
         if (await this.deletions.has(row.id) || await this.deletions.creationClosed(row.creation_key)) continue;
         ensure(row.state && row.status === "active", "invalid_backup", "Unexpected share in backup");
+        if (row.project_id) {
+          const owner = await db.query("SELECT 1 FROM ruyi_projects WHERE id=$1 AND status='ready'", [row.project_id]);
+          ensure(owner.rowCount, "restore_project_missing", "Restore the account project catalogue before restoring its review.", 409);
+        }
         const archived = await this.deletions.archivedRequests(row.id);
         if (archived.length && eraseArchivedRequests(row.state, archived)) row.state.cursor++;
         for (const revision of row.state.revisions.filter(r => r.status === "published")) for (const file of revision.files) {
           const key = objectKey(row.id, revision.id, file.sha256);
           await this.copy(this.bucket, `${prefix}assets/${key}`, this.resources, key);
         }
-        await db.query("INSERT INTO ruyi_shares(id,status,creation_key,creation_hash,state) VALUES($1,$2,$3,$4,$5)", [row.id, row.status, row.creation_key, row.creation_hash, JSON.stringify(row.state)]);
+        await db.query("INSERT INTO ruyi_shares(id,status,creation_key,creation_hash,state,project_id,invitation_cipher) VALUES($1,$2,$3,$4,$5,$6,$7)",
+          [row.id, row.status, row.creation_key, row.creation_hash, JSON.stringify(row.state), row.project_id ?? null, row.invitation_cipher ?? null]);
         restored++;
       }
       await db.query("COMMIT"); await this.db.enforceDeletionLedger(); return { restored };

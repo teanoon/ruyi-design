@@ -130,7 +130,7 @@
         },
         {
           "id": "connected",
-          "name": "首次分享成功",
+          "name": "首次分享发布后",
           "entries": {
             "desktop": {
               "path": "pages/portal.html",
@@ -833,6 +833,46 @@
               }
             }
           }
+        },
+        {
+          "id": "ended-history",
+          "name": "分享结束后的版本历史",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ended-history"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ended-history"
+              }
+            }
+          }
+        },
+        {
+          "id": "ended-delete",
+          "name": "删除已结束的项目",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ended-delete"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-project",
+                "state": "ended-delete"
+              }
+            }
+          }
         }
       ]
     },
@@ -1047,7 +1087,7 @@
         },
         {
           "id": "renew",
-          "name": "主动续费订单",
+          "name": "自动续费确认",
           "entries": {
             "desktop": {
               "path": "pages/portal.html",
@@ -1061,6 +1101,26 @@
               "query": {
                 "screen": "console-membership",
                 "state": "renew"
+              }
+            }
+          }
+        },
+        {
+          "id": "renewal-failed",
+          "name": "自动续费失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "renewal-failed"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-membership",
+                "state": "renewal-failed"
               }
             }
           }
@@ -1152,6 +1212,126 @@
               "query": {
                 "screen": "console-orders",
                 "state": "pending"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-request",
+          "name": "申请退款",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-request"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-request"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-requested",
+          "name": "退款待审核",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-requested"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-requested"
+              }
+            }
+          }
+        },
+        {
+          "id": "refunding",
+          "name": "退款处理中",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refunding"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refunding"
+              }
+            }
+          }
+        },
+        {
+          "id": "refunded",
+          "name": "退款成功",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refunded"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refunded"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-rejected",
+          "name": "退款申请未通过",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-rejected"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-rejected"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-failed",
+          "name": "退款失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-failed"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "console-orders",
+                "state": "refund-failed"
               }
             }
           }
@@ -1263,26 +1443,6 @@
               "query": {
                 "screen": "console-keys",
                 "state": "revoke"
-              }
-            }
-          }
-        },
-        {
-          "id": "expired",
-          "name": "Key 已到期",
-          "entries": {
-            "desktop": {
-              "path": "pages/portal.html",
-              "query": {
-                "screen": "console-keys",
-                "state": "expired"
-              }
-            },
-            "mobile": {
-              "path": "pages/portal.html",
-              "query": {
-                "screen": "console-keys",
-                "state": "expired"
               }
             }
           }
@@ -1932,6 +2092,126 @@
               }
             }
           }
+        },
+        {
+          "id": "refund-reject",
+          "name": "填写拒绝原因",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-reject"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-reject"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-requested",
+          "name": "退款待审核",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-requested"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-requested"
+              }
+            }
+          }
+        },
+        {
+          "id": "refunding",
+          "name": "退款处理中",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refunding"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refunding"
+              }
+            }
+          }
+        },
+        {
+          "id": "refunded",
+          "name": "退款成功",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refunded"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refunded"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-rejected",
+          "name": "退款申请未通过",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-rejected"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-rejected"
+              }
+            }
+          }
+        },
+        {
+          "id": "refund-failed",
+          "name": "退款失败",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-failed"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "admin-orders",
+                "state": "refund-failed"
+              }
+            }
+          }
         }
       ]
     },
@@ -2495,6 +2775,24 @@
               "path": "pages/team-review.html",
               "query": {
                 "state": "archive-pagination"
+              }
+            }
+          }
+        },
+        {
+          "id": "signed-in",
+          "name": "已登录官网 · 直接参与",
+          "entries": {
+            "desktop": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "signed-in"
+              }
+            },
+            "mobile": {
+              "path": "pages/team-review.html",
+              "query": {
+                "state": "signed-in"
               }
             }
           }

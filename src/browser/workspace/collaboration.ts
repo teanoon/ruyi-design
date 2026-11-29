@@ -1,3 +1,4 @@
+import { sharePath, workspacePath } from "./base.js";
 import { browserUuid } from '../uuid.js';
 import { icon, avatar as memberAvatar } from './icons.js';
 import { browserCredential, hostedDialog, dialogShell } from './hosted.js';
@@ -61,7 +62,7 @@ export function renderCollaboration(root: HTMLElement, options: Options): { show
     document.body.append(dialog); dialog.showModal(); close.focus();
   };
   const create = async () => {
-    const content = node('div', '', 'create-share-content'), summary = node('div', '', 'create-summary'), mark = node('img'); mark.src = '/ruyi-mark.svg'; mark.alt = '';
+    const content = node('div', '', 'create-share-content'), summary = node('div', '', 'create-summary'), mark = node('img'); mark.src = workspacePath('/ruyi-mark.svg'); mark.alt = '';
     const text = node('div'); text.append(node('strong', '当前设计与评审记录'), node('small', '将保存到如意设计官方托管服务')); const version = node('span', `v${String(Math.max(1, (context.history?.findIndex((r: any) => r.id === context.revision.id) ?? 0) + 1)).padStart(2, '0')}`, 'dialog-pill'); summary.append(mark, text, version); content.append(summary);
     for (const [title, body] of [['谁可以参与', '任何持链接的人都可查看。取名后可以评论、回复，编辑自己的内容并验收自己的需求。'], ['保留历史', '你可以随时结束分享，远程设计稿和评审记录随后会被清理；本地已同步内容保留。']]) { const section = node('section', '', 'share-rule'); const heading = node('h3', title); if (title === '保留历史') heading.append(node('span', '当前版 + 最近 9 版', 'history-limit')); section.append(heading, node('p', body, 'hint')); content.append(section); }
     const created = await hostedDialog({ title: '创建分享', content, description: '让团队通过一个链接体验设计、评论并分别验收修改。', submit: '创建分享链接', pending: '正在创建分享…', retrySubmit: '重试创建', hideCancel: true, dialogClass: 'create-share-dialog', footnote: '创建完成后再将链接发给参与者。', onSubmit: async () => { await options.api('share', {}); await refresh(); notice('分享已创建，邀请链接已准备好。'); } });
@@ -77,7 +78,7 @@ export function renderCollaboration(root: HTMLElement, options: Options): { show
     let tab = initialTab;
     let invitation = context.sharing?.reviewUrl ?? '';
     if (hostedWorkspace && options.invitation()) {
-      const url = new URL('/', location.origin); url.searchParams.set('session', context.sessionId); url.searchParams.set('hosted', '1'); url.hash = `token=${options.invitation()}`; invitation = url.href;
+      const url = new URL(sharePath(), location.origin); url.searchParams.set('session', context.sessionId); url.searchParams.set('hosted', '1'); url.hash = `token=${options.invitation()}`; invitation = url.href;
     }
     const draw = () => {
       content.replaceChildren();
@@ -112,7 +113,7 @@ export function renderCollaboration(root: HTMLElement, options: Options): { show
         history.append(action('撤销分享入口', guarded(async () => {
           await hostedDialog({ title: '撤销分享入口', description: '旧邀请链接将失效，已加入的成员保留身份。', submit: '生成新入口', onSubmit: async () => {
             const credential = browserCredential(); await hostedCommand('rotate', { invitationCredential: credential }); options.saveInvitation(credential);
-            const url = new URL(context.sharing?.reviewUrl ?? location.origin); url.search = new URLSearchParams({ session: context.sharing?.shareId ?? context.sessionId, hosted: '1' }).toString(); url.hash = `token=${credential}`; invitation = url.href; await refresh(); draw();
+            const url = new URL(context.sharing?.reviewUrl ?? sharePath(), location.origin); url.searchParams.set("session", context.sharing?.shareId ?? context.sessionId); url.searchParams.set("hosted", "1"); url.hash = `token=${credential}`; invitation = url.href; await refresh(); draw();
           } });
         }), 'secondary'));
         const danger = node('div', '', 'share-danger'); danger.append(node('p', '结束后将清理远程内容', 'hint'), action('结束分享', guarded(async () => {

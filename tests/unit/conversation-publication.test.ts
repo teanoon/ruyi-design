@@ -1,8 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { mkdtemp, mkdir, writeFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { ReviewSession } from "../../src/core/sessions/index.js";
+import { HostedConnection } from "../../src/hosted/client.js";
+import type { HostedSnapshot } from "../../src/contracts/hosted.js";
+import { randomUUID } from "node:crypto";
 
 async function fixture(run: (session: ReviewSession, design: string) => Promise<void>) {
   const root = await mkdtemp(path.join(os.tmpdir(), "ruyi-conversation-"));
@@ -34,6 +37,37 @@ describe("conversation-request publication", () => {
     await expect(s.publish({ batchId: "other", leaseToken: "other", expectedBaseRevision: base, idempotencyKey: "conversation-1" }, async () => {})).rejects.toThrow("another request");
     await expect(s.publish(direct(base, "stale"), async () => {})).rejects.toThrow("Reload current revision");
   }));
+  it("shows an unpublished local revision through a divergence and accepts remote-only updates once it is shared", () => fixture(async (s) => {
+    const published = s.active()!;
+    const middle = await s.publish(direct(published.id), async () => {});
+    const newest = await s.publish(direct(middle.id, "conversation-2"), async () => {});
+    const connection = new HostedConnection(s);
+    s.hosted = connection;
+    vi.spyOn(connection, "ready", "get").mockReturnValue(true);
+    const shareId = randomUUID();
+    const remote = { id: published.id, created: published.created, status: "published" as const, manifest: published.manifest, files: [] };
+    const discussionId = randomUUID(), requestId = randomUUID(), messageId = randomUUID();
+    const target = { kind: "page" as const, objectId: "home", stateId: "default", deviceId: "desktop", revisionId: published.id, context: {} };
+    const snapshot: HostedSnapshot = {
+      protocolVersion: 1, shareId, cursor: 1,
+      state: { name: "Fixture", cursor: 1, revisions: [remote], activeRevision: remote.id, members: [], batches: [], audit: [],
+        discussions: [{ id: discussionId, target }],
+        messages: [{ id: messageId, authorId: "owner", text: "Shared feedback", version: 1, at: 1, discussionId }],
+        requests: [{ id: requestId, discussionId, authorId: "owner", messageId, target, status: "draft", results: [], acceptances: [] }],
+      },
+    };
+    vi.spyOn(connection.mirror, "snapshot").mockReturnValue(snapshot);
+    expect(s.context()).toMatchObject({ revision: { id: newest.id }, localAhead: true,
+      comments: [{ id: requestId, text: "Shared feedback" }] });
+    const remoteOnly = { ...remote, id: randomUUID() };
+    snapshot.state.revisions.push(remoteOnly);
+    snapshot.state.activeRevision = remoteOnly.id;
+    expect(s.context()).toMatchObject({ revision: { id: newest.id }, localAhead: true });
+    snapshot.state.revisions.push({ ...remote, id: newest.id });
+    expect(s.context()).toMatchObject({ revision: { id: remoteOnly.id }, localAhead: false });
+    expect(s.active()?.id).toBe(newest.id);
+  }));
+
   it("keeps the old revision on failed validation and supports a retry with the same key", () => fixture(async (s) => {
     const base = s.active()!.id;
     await expect(s.publish(direct(base), async () => { throw new Error("Candidate broken"); })).rejects.toThrow("Candidate broken");

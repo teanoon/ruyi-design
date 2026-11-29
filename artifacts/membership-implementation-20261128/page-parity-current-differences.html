@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计稿与当前测试站 · 如意设计</title>
+<style>
+:root{color-scheme:light;--ink:#263c32;--muted:#536559;--paper:#fff;--canvas:#f5f5ef;--line:#dce5dc;--accent:#245640;--selected:#e6efe6}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1560px;margin:0 auto;padding:clamp(12px,3vw,36px)}h1,h2,p,figure{margin:0}h1{font-size:clamp(21px,3vw,30px);line-height:1.25}h2{font-size:18px;line-height:1.35}
+header{margin-bottom:16px}.coverage{margin-top:4px;color:var(--muted);font-size:13px}button{font:inherit;color:inherit;padding:7px 10px;min-height:38px;border:1px solid transparent;border-radius:7px;background:transparent;cursor:pointer;text-align:left}
+button:hover{background:#eff4ee}[role=tab][aria-selected=true]{background:var(--selected);color:var(--accent);border-color:#bbd1bf;font-weight:650}
+button:focus-visible,a:focus-visible,.shot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.workspace{display:grid;grid-template-columns:172px minmax(0,1fr);gap:18px;align-items:start}
+.page-tabs{padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;display:grid;gap:8px}.page-group{display:grid;gap:2px}
+.page-group>span{font-size:12px;font-weight:600;color:var(--muted);padding:5px 10px 0}.page-tabs button{width:100%}
+.comparison-panel{min-width:0}.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.device-tabs,.state-tabs{display:flex;flex-wrap:wrap;gap:4px}.state-tabs{margin-bottom:8px}.device-tabs button{border-radius:7px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+figure{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-width:0;overflow:hidden}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 12px;font-weight:650}
+a{color:var(--accent);text-underline-offset:3px}figcaption a{font-size:12px;font-weight:500;white-space:nowrap;display:inline-flex;min-height:32px;align-items:center}
+.shot{overflow:auto;height:clamp(350px,69vh,1000px);border-top:1px solid var(--line);background:#f7f8f4;overscroll-behavior:contain}
+.shot img{display:block;width:100%;height:auto;margin:0 auto}[data-device=mobile] .shot img{max-width:390px}
+.difference{margin-top:11px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted)}
+@media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr);gap:12px}.page-tabs{display:flex;overflow-x:auto;gap:8px;padding:5px;scrollbar-width:thin}.page-group{display:contents}.page-group>span{display:none}.page-tabs button{width:auto;flex:none;white-space:nowrap}.compare{gap:6px}figcaption{padding:5px 7px;font-size:13px}.shot{height:clamp(290px,60vh,760px)}}
+</style></head>
+<body><main><header><h1>设计稿与当前测试站</h1><p class="coverage">21 个页面 · 29 个实拍状态</p></header>
+<div class="workspace">
+  <nav class="page-tabs" id="page-tabs" role="tablist" aria-label="页面" aria-orientation="vertical"><div class="page-group" role="group" aria-label="官网与账号"><span aria-hidden="true">官网与账号</span><button type="button" role="tab" id="tab-site-home" aria-controls="page-panel" aria-selected="true" tabindex="0" data-page="site-home">官网首页</button><button type="button" role="tab" id="tab-site-pricing" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="site-pricing">会员套餐</button><button type="button" role="tab" id="tab-site-guide" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="site-guide">开始使用</button><button type="button" role="tab" id="tab-account-login" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="account-login">登录</button><button type="button" role="tab" id="tab-account-register" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="account-register">注册</button><button type="button" role="tab" id="tab-account-verify" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="account-verify">邮箱验证</button><button type="button" role="tab" id="tab-account-recovery" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="account-recovery">找回密码</button></div><div class="page-group" role="group" aria-label="个人工作区"><span aria-hidden="true">个人工作区</span><button type="button" role="tab" id="tab-console-projects" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="console-projects">我的项目</button><button type="button" role="tab" id="tab-console-project" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="console-project">项目详情</button><button type="button" role="tab" id="tab-console-membership" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="console-membership">我的会员</button><button type="button" role="tab" id="tab-console-orders" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="console-orders">我的订单</button><button type="button" role="tab" id="tab-console-keys" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="console-keys">API Key</button><button type="button" role="tab" id="tab-console-account" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="console-account">账号设置</button></div><div class="page-group" role="group" aria-label="运营后台"><span aria-hidden="true">运营后台</span><button type="button" role="tab" id="tab-admin-overview" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="admin-overview">运营概览</button><button type="button" role="tab" id="tab-admin-accounts" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="admin-accounts">会员账号</button><button type="button" role="tab" id="tab-admin-plans" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="admin-plans">套餐与权益</button><button type="button" role="tab" id="tab-admin-subscriptions" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="admin-subscriptions">订阅管理</button><button type="button" role="tab" id="tab-admin-orders" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="admin-orders">订单记录</button><button type="button" role="tab" id="tab-admin-audit" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="admin-audit">运营审计</button></div><div class="page-group" role="group" aria-label="评审与设计"><span aria-hidden="true">评审与设计</span><button type="button" role="tab" id="tab-team-review" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="team-review">团队共享评审</button><button type="button" role="tab" id="tab-workbench" aria-controls="page-panel" aria-selected="false" tabindex="-1" data-page="workbench">设计工作区</button></div></nav>
+  <section class="comparison-panel" id="page-panel" role="tabpanel" aria-labelledby="tab-site-home">
+    <div class="results-toolbar">
+      <h2 id="page-title">官网首页</h2>
+      <div class="device-tabs" id="device-tabs" role="tablist" aria-label="设备">
+        <button type="button" id="device-desktop" role="tab" aria-controls="device-panel" aria-selected="true" tabindex="0" data-device-tab="desktop">桌面</button>
+        <button type="button" id="device-mobile" role="tab" aria-controls="device-panel" aria-selected="false" tabindex="-1" data-device-tab="mobile">手机</button>
+      </div>
+    </div>
+    <div class="state-tabs" id="state-tabs" role="tablist" aria-label="页面状态" hidden></div>
+    <div id="state-panel">
+      <div id="device-panel" role="tabpanel" aria-labelledby="device-desktop" data-device="desktop">
+        <div class="compare"><figure>
+      <figcaption id="design-caption">设计稿<a id="design-source" href="page-parity-images/site-home-desktop-design.webp" target="_blank" rel="noopener" aria-label="打开设计稿原图">原图 ↗</a></figcaption>
+      <div id="design-scroll" class="shot" tabindex="0" aria-labelledby="design-caption">
+        <img id="design-image" src="page-parity-images/site-home-desktop-design.webp" width="1280" height="2994" alt="设计稿 · 官网首页 · 桌面">
+      </div>
+    </figure><figure>
+      <figcaption id="live-caption">当前测试站<a id="live-source" href="page-parity-images/site-home-desktop-live.webp" target="_blank" rel="noopener" aria-label="打开当前测试站原图">原图 ↗</a></figcaption>
+      <div id="live-scroll" class="shot" tabindex="0" aria-labelledby="live-caption">
+        <img id="live-image" src="page-parity-images/site-home-desktop-live.webp" width="1280" height="2994" alt="当前测试站 · 官网首页 · 桌面">
+      </div>
+    </figure></div>
+        <p class="difference" id="difference">默认状态已通过逐节点 HTML 树比对。</p>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="comparison-data">[{"id": "site-home", "name": "官网首页", "description": "默认状态已通过逐节点 HTML 树比对。", "states": [{"id": "site-home", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/site-home-desktop-design.webp", "width": 1280, "height": 2994}, {"src": "page-parity-images/site-home-desktop-live.webp", "width": 1280, "height": 2994}], "mobile": [{"src": "page-parity-images/site-home-mobile-design.webp", "width": 390, "height": 3724}, {"src": "page-parity-images/site-home-mobile-live.webp", "width": 390, "height": 3724}]}}]}, {"id": "site-pricing", "name": "会员套餐", "description": "三个套餐已显示。免费版托管额度为 50 MiB，设计稿为 256 MiB。价格、容量单位和部分套餐文案的显示格式仍有差异。", "states": [{"id": "site-pricing", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/site-pricing-desktop-design.webp", "width": 1280, "height": 1326}, {"src": "page-parity-images/site-pricing-desktop-live.webp", "width": 1280, "height": 1326}], "mobile": [{"src": "page-parity-images/site-pricing-mobile-design.webp", "width": 390, "height": 2322}, {"src": "page-parity-images/site-pricing-mobile-live.webp", "width": 390, "height": 2322}]}}]}, {"id": "site-guide", "name": "开始使用", "description": "默认状态已通过逐节点 HTML 树比对。", "states": [{"id": "site-guide", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/site-guide-desktop-design.webp", "width": 1280, "height": 1091}, {"src": "page-parity-images/site-guide-desktop-live.webp", "width": 1280, "height": 1091}], "mobile": [{"src": "page-parity-images/site-guide-mobile-design.webp", "width": 390, "height": 1187}, {"src": "page-parity-images/site-guide-mobile-live.webp", "width": 390, "height": 1187}]}}]}, {"id": "account-login", "name": "登录", "description": "默认状态已通过逐节点 HTML 树比对。", "states": [{"id": "account-login", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/account-login-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/account-login-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/account-login-mobile-design.webp", "width": 390, "height": 952}, {"src": "page-parity-images/account-login-mobile-live.webp", "width": 390, "height": 952}]}}]}, {"id": "account-register", "name": "注册", "description": "默认状态已通过逐节点 HTML 树比对。", "states": [{"id": "account-register", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/account-register-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/account-register-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/account-register-mobile-design.webp", "width": 390, "height": 999}, {"src": "page-parity-images/account-register-mobile-live.webp", "width": 390, "height": 999}]}}]}, {"id": "account-verify", "name": "邮箱验证", "description": "等待页使用通用收件提示，设计稿显示具体收件地址。测试站的重发操作会打开邮箱输入弹窗，设计稿在验证页直接触发重发状态。", "states": [{"id": "account-verify", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/account-verify-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/account-verify-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/account-verify-mobile-design.webp", "width": 390, "height": 890}, {"src": "page-parity-images/account-verify-mobile-live.webp", "width": 390, "height": 871}]}}]}, {"id": "account-recovery", "name": "找回密码", "description": "默认状态已通过逐节点 HTML 树比对。", "states": [{"id": "account-recovery", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/account-recovery-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/account-recovery-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/account-recovery-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/account-recovery-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "console-projects", "name": "我的项目", "description": "已显示封面、待验收计数、状态筛选及版本。项目类型、描述、配色和筛选控件的位置仍有差异。", "states": [{"id": "console-projects", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/console-projects-desktop-design.webp", "width": 1280, "height": 1285}, {"src": "page-parity-images/console-projects-desktop-live.webp", "width": 1280, "height": 1232}], "mobile": [{"src": "page-parity-images/console-projects-mobile-design.webp", "width": 390, "height": 1703}, {"src": "page-parity-images/console-projects-mobile-live.webp", "width": 390, "height": 1604}]}}]}, {"id": "console-project", "name": "项目详情", "description": "概览采用紧凑的发布摘要，显示实际页面、状态、设备和当前版本。进入评审可查看完整原型。预览标题及示例数据仍随实际项目而异。", "states": [{"id": "console-project", "label": "概览", "devices": {"desktop": [{"src": "page-parity-images/console-project-desktop-design.webp", "width": 1280, "height": 952}, {"src": "page-parity-images/console-project-desktop-live.webp", "width": 1280, "height": 913}], "mobile": [{"src": "page-parity-images/console-project-mobile-design.webp", "width": 390, "height": 1377}, {"src": "page-parity-images/console-project-mobile-live.webp", "width": 390, "height": 1444}]}}, {"id": "console-project-history", "label": "版本历史", "devices": {"desktop": [{"src": "page-parity-images/console-project-history-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/console-project-history-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-project-history-mobile-design.webp", "width": 390, "height": 1142}, {"src": "page-parity-images/console-project-history-mobile-live.webp", "width": 390, "height": 844}]}}, {"id": "console-project-delete", "label": "删除确认", "devices": {"desktop": [{"src": "page-parity-images/console-project-delete-desktop-design.webp", "width": 1280, "height": 952}, {"src": "page-parity-images/console-project-delete-desktop-live.webp", "width": 1280, "height": 913}], "mobile": [{"src": "page-parity-images/console-project-delete-mobile-design.webp", "width": 390, "height": 1377}, {"src": "page-parity-images/console-project-delete-mobile-live.webp", "width": 390, "height": 1444}]}}]}, {"id": "console-membership", "name": "我的会员", "description": "生效与到期不续费页面的额度说明、到期提示和套餐区布局仍有差异。", "states": [{"id": "console-membership", "label": "生效中", "devices": {"desktop": [{"src": "page-parity-images/console-membership-desktop-design.webp", "width": 1280, "height": 1234}, {"src": "page-parity-images/console-membership-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-membership-mobile-design.webp", "width": 390, "height": 2540}, {"src": "page-parity-images/console-membership-mobile-live.webp", "width": 390, "height": 844}]}}, {"id": "console-membership-cancelled", "label": "到期不续费", "devices": {"desktop": [{"src": "page-parity-images/console-membership-cancelled-desktop-design.webp", "width": 1280, "height": 1234}, {"src": "page-parity-images/console-membership-cancelled-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-membership-cancelled-mobile-design.webp", "width": 390, "height": 2540}, {"src": "page-parity-images/console-membership-cancelled-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "console-orders", "name": "我的订单", "description": "列表已显示成交快照中的套餐名称。状态标签和待支付、退款待审核的详情提示布局仍有差异。", "states": [{"id": "console-orders", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/console-orders-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/console-orders-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-orders-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/console-orders-mobile-live.webp", "width": 390, "height": 844}]}}, {"id": "console-orders-pending", "label": "支付确认中", "devices": {"desktop": [{"src": "page-parity-images/console-orders-pending-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/console-orders-pending-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-orders-pending-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/console-orders-pending-mobile-live.webp", "width": 390, "height": 844}]}}, {"id": "console-orders-refund-requested", "label": "退款待审核", "devices": {"desktop": [{"src": "page-parity-images/console-orders-refund-requested-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/console-orders-refund-requested-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-orders-refund-requested-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/console-orders-refund-requested-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "console-keys", "name": "API Key", "description": "表格的最近使用信息、撤销操作样式和状态呈现仍有差异。", "states": [{"id": "console-keys", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/console-keys-desktop-design.webp", "width": 1280, "height": 913}, {"src": "page-parity-images/console-keys-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-keys-mobile-design.webp", "width": 390, "height": 1197}, {"src": "page-parity-images/console-keys-mobile-live.webp", "width": 390, "height": 1140}]}}]}, {"id": "console-account", "name": "账号设置", "description": "登录会话已在正文展示，支持逐个退出和退出其他会话。创建于本次更新之前的会话可能显示为未知设备。密码区仍有少量布局差异。", "states": [{"id": "console-account", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/console-account-desktop-design.webp", "width": 1280, "height": 1002}, {"src": "page-parity-images/console-account-desktop-live.webp", "width": 1280, "height": 950}], "mobile": [{"src": "page-parity-images/console-account-mobile-design.webp", "width": 390, "height": 1194}, {"src": "page-parity-images/console-account-mobile-live.webp", "width": 390, "height": 1136}]}}, {"id": "console-account-sessions", "label": "登录会话", "devices": {"desktop": [{"src": "page-parity-images/console-account-sessions-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/console-account-sessions-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/console-account-sessions-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/console-account-sessions-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "admin-overview", "name": "运营概览", "description": "已显示本月实收、七天内到期、套餐分布和增长摘要。统计口径文案、订单表格和部分控件样式仍有差异。", "states": [{"id": "admin-overview", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/admin-overview-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-overview-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-overview-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-overview-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "admin-accounts", "name": "会员账号", "description": "已显示套餐名称、订阅状态和详情弹窗。列表分页、订阅状态标记的部分样式仍有差异。", "states": [{"id": "admin-accounts", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/admin-accounts-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-accounts-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-accounts-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-accounts-mobile-live.webp", "width": 390, "height": 844}]}}, {"id": "admin-accounts-detail", "label": "账号详情", "devices": {"desktop": [{"src": "page-parity-images/admin-accounts-detail-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-accounts-detail-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-accounts-detail-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-accounts-detail-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "admin-plans", "name": "套餐与权益", "description": "套餐表已显示系统免费额度。套餐发布仍沿用单步确认，表格操作栏也与设计稿有差异。", "states": [{"id": "admin-plans", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/admin-plans-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-plans-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-plans-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-plans-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "admin-subscriptions", "name": "订阅管理", "description": "列表使用来源订单号作为主要标识，订阅编号和分页布局与稿不同。", "states": [{"id": "admin-subscriptions", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/admin-subscriptions-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-subscriptions-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-subscriptions-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-subscriptions-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "admin-orders", "name": "订单记录", "description": "订单已显示成交快照中的套餐名称。详情、退款状态标签与分页结构仍有差异。", "states": [{"id": "admin-orders", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/admin-orders-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-orders-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-orders-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-orders-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "admin-audit", "name": "运营审计", "description": "动作和运营身份以内部标识呈现，筛选项和分页布局与稿不同。", "states": [{"id": "admin-audit", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/admin-audit-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/admin-audit-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/admin-audit-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/admin-audit-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "team-review", "name": "团队共享评审", "description": "已使用同一张山野拾光画布。画布缩放、工具栏、讨论分组与归档面板仍明显不同。", "states": [{"id": "team-review", "label": "进行中", "devices": {"desktop": [{"src": "page-parity-images/team-review-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/team-review-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/team-review-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/team-review-mobile-live.webp", "width": 390, "height": 844}]}}, {"id": "team-review-archived", "label": "已归档", "devices": {"desktop": [{"src": "page-parity-images/team-review-archived-desktop-design.webp", "width": 1280, "height": 900}, {"src": "page-parity-images/team-review-archived-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/team-review-archived-mobile-design.webp", "width": 390, "height": 844}, {"src": "page-parity-images/team-review-archived-mobile-live.webp", "width": 390, "height": 844}]}}]}, {"id": "workbench", "name": "设计工作区", "description": "页面导航、画布工具栏和讨论区结构仍有差异。测试站画面来自同一版本的本地工作区和独立测试会话。", "states": [{"id": "workbench", "label": "默认状态", "devices": {"desktop": [{"src": "page-parity-images/workbench-desktop-design.webp", "width": 1280, "height": 926}, {"src": "page-parity-images/workbench-desktop-live.webp", "width": 1280, "height": 900}], "mobile": [{"src": "page-parity-images/workbench-mobile-design.webp", "width": 390, "height": 1419}, {"src": "page-parity-images/workbench-mobile-live.webp", "width": 390, "height": 844}]}}]}]</script>
+<script>
+const allPages = JSON.parse(document.getElementById("comparison-data").textContent);
+const pageTabs = document.getElementById("page-tabs");
+const stateTabs = document.getElementById("state-tabs");
+const deviceTabs = document.getElementById("device-tabs");
+const pagePanel = document.getElementById("page-panel");
+const statePanel = document.getElementById("state-panel");
+const devicePanel = document.getElementById("device-panel");
+let currentPage = allPages[0];
+let currentState = currentPage.states[0];
+let currentDevice = "desktop";
+
+function refreshSelection(group, id) {
+  for (const tab of group.querySelectorAll('[role="tab"]')) {
+    const value = tab.id === id;
+    tab.setAttribute("aria-selected", String(value));
+    tab.tabIndex = value ? 0 : -1;
+  }
+}
+
+function refreshStateTabs() {
+  stateTabs.replaceChildren();
+  stateTabs.hidden = currentPage.states.length < 2;
+  if (stateTabs.hidden) {
+    statePanel.removeAttribute("role");
+    statePanel.removeAttribute("aria-labelledby");
+    return;
+  }
+  statePanel.setAttribute("role", "tabpanel");
+  for (const state of currentPage.states) {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.id = "state-" + state.id;
+    tab.dataset.state = state.id;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", "state-panel");
+    tab.textContent = state.label;
+    stateTabs.append(tab);
+  }
+}
+
+function setPicture(side, currentLabel, data) {
+  const img = document.getElementById(side + "-image");
+  const link = document.getElementById(side + "-source");
+  img.width = data.width;
+  img.height = data.height;
+  img.alt = currentLabel + " · " + currentPage.name + " · " + currentState.label +
+    " · " + (currentDevice === "desktop" ? "桌面 1280 px" : "手机 390 px");
+  if (img.getAttribute("src") !== data.src) img.src = data.src;
+  link.href = data.src;
+  document.getElementById(side + "-scroll").scrollTop = 0;
+}
+
+function render() {
+  document.getElementById("page-title").textContent = currentPage.name;
+  document.getElementById("difference").textContent = currentPage.description;
+  refreshSelection(pageTabs, "tab-" + currentPage.id);
+  pagePanel.setAttribute("aria-labelledby", "tab-" + currentPage.id);
+  if (!stateTabs.hidden) {
+    refreshSelection(stateTabs, "state-" + currentState.id);
+    statePanel.setAttribute("aria-labelledby", "state-" + currentState.id);
+  }
+  refreshSelection(deviceTabs, "device-" + currentDevice);
+  devicePanel.dataset.device = currentDevice;
+  devicePanel.setAttribute("aria-labelledby", "device-" + currentDevice);
+  const [design, live] = currentState.devices[currentDevice];
+  setPicture("design", "设计稿", design);
+  setPicture("live", "当前测试站", live);
+}
+
+function readLocation() {
+  const [pageId, stateId, device] = location.hash.slice(1).split("/");
+  const page = allPages.find(item => item.id === pageId) || allPages[0];
+  currentPage = page;
+  currentState = page.states.find(item => item.id === stateId) || page.states[0];
+  currentDevice = ["desktop", "mobile"].includes(device) ? device :
+    (matchMedia("(max-width: 640px)").matches ? "mobile" : "desktop");
+  refreshStateTabs();
+  render();
+}
+
+function select(page, state, device) {
+  if (page !== currentPage) {
+    currentPage = page;
+    refreshStateTabs();
+  }
+  currentState = state;
+  currentDevice = device;
+  const fragment = "#" + [page.id, state.id, device].join("/");
+  if (location.hash !== fragment) history.replaceState(null, "", fragment);
+  render();
+}
+
+function connect(group, activate, previousKeys, nextKeys) {
+  group.addEventListener("click", event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab && group.contains(tab)) activate(tab);
+  });
+  group.addEventListener("keydown", event => {
+    if (![...previousKeys, ...nextKeys, "Home", "End"].includes(event.key)) return;
+    const tabs = Array.from(group.querySelectorAll('[role="tab"]'));
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    let next = (index + (nextKeys.includes(event.key) ? 1 : -1) + tabs.length) % tabs.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = tabs.length - 1;
+    tabs[next].focus();
+    activate(tabs[next]);
+  });
+}
+
+connect(pageTabs, tab => {
+  const page = allPages.find(item => item.id === tab.dataset.page);
+  if (page && page !== currentPage) select(page, page.states[0], currentDevice);
+ }, ["ArrowUp", "ArrowLeft"], ["ArrowDown", "ArrowRight"]);
+const pageStack = matchMedia("(max-width: 760px)");
+function updatePageOrientation() {
+  pageTabs.setAttribute("aria-orientation", pageStack.matches ? "horizontal" : "vertical");
+}
+pageStack.addEventListener("change", updatePageOrientation);
+updatePageOrientation();
+connect(stateTabs, tab => {
+  const state = currentPage.states.find(item => item.id === tab.dataset.state);
+  if (state) select(currentPage, state, currentDevice);
+}, ["ArrowLeft"], ["ArrowRight"]);
+connect(deviceTabs, tab => select(currentPage, currentState, tab.dataset.deviceTab), ["ArrowLeft"], ["ArrowRight"]);
+window.addEventListener("hashchange", readLocation);
+readLocation();
+</script></main></body></html>

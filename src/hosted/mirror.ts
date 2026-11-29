@@ -4,7 +4,7 @@ import { eraseArchivedRequests } from "./archive-retention.js";
 import { ensure } from "../core/errors.js";
 
 export type HostedAssociation = {
-  id: "association"; shareId: string; baseUrl: string; ownerCredential: string;
+  id: "association"; shareId: string; baseUrl: string; ownerCredential?: string; bindingId?: string; accountId?: string; projectId?: string;
   invitationCredential: string; creationOperation: string; initialized: boolean; ended: boolean;
   creationName?: string;
 };

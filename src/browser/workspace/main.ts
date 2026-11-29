@@ -14,6 +14,7 @@ import "../../../design/components/connection-status.css";
 import { isBridgeMessage, type BridgeMessage, type StateRequest } from "../../contracts/bridge.js";
 import { previewHtmlCacheParam, routedUrl } from "../../contracts/urls.js";
 import { browserUuid } from "../uuid.js";
+import { workspaceAssetPath, workspacePath } from "./base.js";
 import {
   combinations,
   type Entry,
@@ -30,7 +31,7 @@ const identityKey = `ruyi-hosted:${session}:identity`;
 const invitationKey = `ruyi-hosted:${session}:invitation`;
 const gatewayPort = params.get("port");
 function apiUrl(route: string) {
-  const base = new URL("/", location.origin);
+  const base = new URL(workspaceAssetPath("/"), location.origin);
   if (gatewayPort) base.searchParams.set("port", gatewayPort);
   return routedUrl(base.href, `api/sessions/${session}/${route}`).href;
 }
@@ -55,6 +56,7 @@ if (token) {
 if (hostedWorkspace && !token) {
   try { token = localStorage.getItem(identityKey) ?? localStorage.getItem(invitationKey) ?? ""; } catch { /* The error below explains missing access. */ }
 }
+let accountCsrf: string | undefined;
 let context: any;
 let historicalRevision: any;
 let originalCommentId: string | undefined = params.get("comment") ?? undefined;
@@ -129,6 +131,7 @@ async function api(route: string, body?: unknown, method?: string, operationId?:
       Authorization: `Bearer ${token}`,
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(operationId ? { "Idempotency-Key": operationId } : {}),
+      ...(accountCsrf ? { "X-Ruyi-CSRF": accountCsrf } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -139,7 +142,7 @@ async function api(route: string, body?: unknown, method?: string, operationId?:
 }
 async function hostedCommand(action: string, fields: object = {}) {
   if (!hostedWorkspace) return api("hosted/commands", { action, fields });
-  const response = await fetch(`/api/shares/${session}/commands`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ protocolVersion: 1, shareId: session, operationId: browserUuid(), action, ...fields }) });
+  const response = await fetch(workspacePath(`/api/shares/${session}/commands`), { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(accountCsrf ? { "X-Ruyi-CSRF": accountCsrf } : {}) }, body: JSON.stringify({ protocolVersion: 1, shareId: session, operationId: browserUuid(), action, ...fields }) });
   const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? "操作失败，请重试。");
   return data;
 }
@@ -147,7 +150,7 @@ async function ensureParticipant() {
   if (!hostedWorkspace || context.hosted.actor.id !== "visitor") return true;
   return hostedDialog({ title: "取个名字，一起评审", label: "你的名字", description: "无需注册，名字会显示在你的评论和需求旁。", submit: "加入评审", hideCancel: true, dialogClass: "naming-dialog", placeholder: "例如：小满", inputHelp: "身份保存在当前浏览器。名字可以修改，重名不会共享权限。换浏览器或清除数据后，将作为新的参与者，无法自动编辑原来的评论。", footnote: "所有人都能查看，你只需验收自己提出的需求。", onSubmit: async name => {
     const credential = browserCredential();
-    const response = await fetch(`/api/shares/${session}/join`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ protocolVersion: 1, name, credential }) });
+    const response = await fetch(workspacePath(`/api/shares/${session}/join`), { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ protocolVersion: 1, name, credential }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? "未能保存身份，请重试。");
     try { localStorage.setItem(identityKey, credential); }
     catch { throw new Error("浏览器无法保存匿名身份，请允许本站存储后重试。"); }
@@ -203,6 +206,7 @@ function writeViewUrl(replace = false) {
   });
   if (gatewayPort) q.set("port", gatewayPort);
   if (hostedWorkspace) q.set("hosted", "1");
+  if (hostedWorkspace && params.get("site") === "membership") q.set("site", "membership");
   if (historicalRevision) {
     q.set("revision", historicalRevision.id);
     if (originalCommentId) q.set("comment", originalCommentId);
@@ -904,7 +908,7 @@ function stopHostedView(message: string) {
   document.querySelectorAll('dialog').forEach(dialog => dialog.remove());
   const main = document.createElement('main'); main.className = 'ended-page';
   const card = document.createElement('section'); card.className = 'ended-card';
-  const mark = document.createElement('img'); mark.src = '/ruyi-mark.svg'; mark.alt = '如意设计';
+  const mark = document.createElement('img'); mark.src = workspacePath('/ruyi-mark.svg'); mark.alt = '如意设计';
   const title = document.createElement('h1'); title.textContent = message.includes('撤销') || message.includes('失效') ? '此评审入口已失效' : '这次分享已结束';
   const copy = document.createElement('p'); copy.textContent = message.includes('清理') ? '设计稿已停止公开，远程评论与历史正在清理。如需继续评审，请联系发起人获取新链接。' : message;
   const note = document.createElement('span'); note.className = 'ended-local-note'; note.textContent = '本地已同步的记录仍然保留';
@@ -915,6 +919,13 @@ function stopHostedView(message: string) {
 function renderLocalSynchronization() {
   const sync = context?.hosted?.localSync;
   const banner = el('local-sync-banner');
+  if (!hostedWorkspace && context?.localAhead) {
+    banner.hidden = false;
+    el("local-sync-text").textContent = "正在查看本地最新设计 · 在线评审尚未同步到此版本";
+    banner.dataset.state = "offline";
+    banner.removeAttribute("title");
+    return;
+  }
   banner.hidden = !hostedWorkspace || context?.hosted?.actor.role !== 'owner' || sync?.status === 'synced';
   if (!banner.hidden) {
     el('local-sync-text').textContent = sync?.status === 'offline' ? '本地暂未连接 · 在线评论不受影响' : sync?.status === 'syncing' ? '正在同步到本地 · 在线评论已保存' : '本地同步尚未确认 · 在线评论已保存';
@@ -1415,7 +1426,11 @@ window.onpopstate = async () => {
   renderCanvas();
 };
 async function init() {
-  if (!token) throw new Error("请从 AI 客户端提供的评审链接打开工作区。");
+  if (hostedWorkspace) {
+    const sessionResponse = await fetch(workspacePath("/api/account/session")).catch(() => undefined);
+    if (sessionResponse?.status === 200) accountCsrf = (await sessionResponse.json()).csrf;
+  }
+  if (!token && !accountCsrf) throw new Error("请从 AI 客户端提供的评审链接打开工作区。");
   await refresh();
   if (hostedWorkspace && context.hosted.actor.id === "visitor") {
     try {

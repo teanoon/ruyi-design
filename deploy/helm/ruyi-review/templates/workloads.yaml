@@ -15,6 +15,9 @@ spec:
       labels: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $role }} }
     spec:
       {{- include "ruyi.wait" $ | nindent 6 }}
+      {{- if and $.Values.accounts.enabled $.Values.accounts.mail.capture }}
+      securityContext: { fsGroup: 1000 }
+      {{- end }}
       containers:
         - name: {{ $role }}
           image: {{ include "ruyi.image" $ | quote }}
@@ -41,11 +44,23 @@ spec:
           livenessProbe:
             httpGet: { path: /health/live, port: web, scheme: {{ ternary "HTTPS" "HTTP" $.Values.tls.enabled }} }
             periodSeconds: 10
-          {{- if $.Values.tls.enabled }}
-          volumeMounts: [{ name: tls, mountPath: /tls, readOnly: true }]
+          {{- if or $.Values.tls.enabled (and $.Values.accounts.enabled $.Values.accounts.mail.capture) }}
+          volumeMounts:
+            {{- if $.Values.tls.enabled }}
+            - { name: tls, mountPath: /tls, readOnly: true }
+            {{- end }}
+            {{- if and $.Values.accounts.enabled $.Values.accounts.mail.capture }}
+            - { name: mail, mountPath: /mail }
+            {{- end }}
       volumes:
+        {{- if $.Values.tls.enabled }}
         - name: tls
           secret: { secretName: {{ $.Values.tls.existingSecret }} }
+        {{- end }}
+        {{- if and $.Values.accounts.enabled $.Values.accounts.mail.capture }}
+        - name: mail
+          emptyDir: {}
+        {{- end }}
           {{- end }}
 {{- end }}
 ---

@@ -2,11 +2,25 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {launchValidationBrowser} from '../../dist/core/browser/index.js';
+import {writeReport} from './report.mjs';
 const[directory,url]=process.argv.slice(2);assert(directory&&url,'Usage: node tests/e2e/verify-report.mjs <run-directory> <local-report-url>');assert(['127.0.0.1','localhost'].includes(new URL(url).hostname));
 const result=JSON.parse(await readFile(path.join(directory,'result.json'),'utf8'));const{browser}=await launchValidationBrowser();
 async function metadata(el){return el.evaluate(async v=>{v.preload='metadata';if(v.readyState<1)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Video metadata timeout')),15000);v.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve()},{once:true});v.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Video decoding error'))},{once:true});v.load()});return{duration:v.duration,width:v.videoWidth,height:v.videoHeight}})}
 try{
- const p=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`)});p.setDefaultTimeout(15000);await p.goto(url);console.log('Report loaded');
+ const p=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+ const recorded=[];
+ for(const clip of result.videos){
+  const media=new URL(clip.file,url).href;
+  const range=await fetch(media,{headers:{Range:'bytes=0-31'}});
+  assert.equal(range.status,206);assert.match(range.headers.get('content-range')??'',/^bytes 0-31\/\d+$/);
+  await range.arrayBuffer();
+  await p.setContent('<video preload="metadata"></video>');
+  await p.locator('video').evaluate((element,source)=>{element.src=source},media);
+  recorded.push({role:clip.role,...await metadata(p.locator('video'))});
+ }
+ await writeFile(path.join(directory,'report-verification.json'),JSON.stringify({passed:false,videos:recorded},null,2));
+ await writeReport(directory,result);
+ p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`)});p.setDefaultTimeout(15000);await p.goto(url);console.log('Report loaded');
  assert.equal(await p.locator('article.scene').count(),result.steps.length);
  const videos=new Map(),scenes=[];
  for(let i=0;i<result.steps.length;i++){
@@ -27,5 +41,5 @@ try{
  assert.equal(videos.size,result.videos.length);await p.locator('img').evaluateAll(nodes=>nodes.forEach(n=>n.loading='eager'));await p.locator('.evidence-images').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));await p.waitForFunction(()=>[...document.images].every(n=>n.complete&&n.naturalWidth>0),null,{timeout:20000});await p.locator('.evidence-images').evaluateAll(nodes=>nodes.forEach(n=>n.open=false));
  await p.locator('#step-3').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(directory,'report-desktop.png')});const body=p.locator('#step-3 .scene-body');assert.equal(await body.evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),2);
  await p.setViewportSize({width:390,height:844});await p.locator('#step-3').evaluate(n=>n.scrollIntoView({block:'start'}));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await body.evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),1);await p.screenshot({path:path.join(directory,'report-mobile.png')});assert.deepEqual(errors,[]);
- const verification={passed:true,layout:'scene-first',videos:[...videos.values()],scenes,images:await p.locator('img').count(),stepSeek:true,roleSwitch:true,speedControl:true,mobileNoOverflow:true,errors};await writeFile(path.join(directory,'report-verification.json'),JSON.stringify(verification,null,2));console.log(JSON.stringify({passed:true,scenes:scenes.length,inlineScenes:scenes.filter(s=>s.inlineVideo).length,uniqueVideos:videos.size,images:verification.images,errors}));
+ const verification={passed:true,layout:'scene-first',videos:[...videos.values()],scenes,images:await p.locator('img').count(),byteRanges:true,stepSeek:true,roleSwitch:true,speedControl:true,mobileNoOverflow:true,errors};await writeFile(path.join(directory,'report-verification.json'),JSON.stringify(verification,null,2));console.log(JSON.stringify({passed:true,scenes:scenes.length,inlineScenes:scenes.filter(s=>s.inlineVideo).length,uniqueVideos:videos.size,images:verification.images,errors}));
 }finally{await browser.close()}
