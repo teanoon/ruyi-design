@@ -1,41 +1,61 @@
 import { Pool, type PoolClient } from "pg";
 import { hostedId, type HostedState } from "../contracts/hosted.js";
 import { ensure } from "../core/errors.js";
+import { migrateBilling } from "./billing/schema.js";
+import { migrateProjects } from "./accounts/project-schema.js";
+import { migrateAccounts } from "./accounts/schema.js";
 
 export type ShareRow = {
   id: string; status: "active" | "closing" | "deleted";
-  state: HostedState | null; creation_hash: string; creation_key: string;
+  state: HostedState | null; creation_hash: string; creation_key: string; project_id?: string | null; created?: Date; invitation_cipher?: string | null;
 };
 export class HostedDatabase {
   constructor(readonly pool: Pool) {}
   async migrate() {
-    const db = await this.pool.connect();
-    try {
-      await db.query("BEGIN");
+    await this.transaction(async db => {
       await db.query("SELECT pg_advisory_xact_lock(174004321)");
-      await db.query(`CREATE TABLE IF NOT EXISTS ruyi_hosted_schema (id integer PRIMARY KEY CHECK(id=1), version integer NOT NULL)`);
-      const version = await db.query("SELECT version FROM ruyi_hosted_schema WHERE id=1");
-      ensure(!version.rowCount || version.rows[0].version === 1, "future_database", "Unsupported hosted database version");
-      await db.query(`CREATE TABLE IF NOT EXISTS ruyi_shares (
-        id uuid PRIMARY KEY, status text NOT NULL CHECK(status IN ('active','closing','deleted')),
-        creation_key text NOT NULL UNIQUE, creation_hash text NOT NULL, state jsonb,
-        created timestamptz NOT NULL DEFAULT now(), closed timestamptz
+      await db.query("CREATE TABLE IF NOT EXISTS ruyi_hosted_schema (id integer PRIMARY KEY CHECK(id=1), version integer NOT NULL)");
+      const result = await db.query<{ version: number }>("SELECT version FROM ruyi_hosted_schema WHERE id=1");
+      const version = result.rows[0]?.version ?? 0;
+      ensure(version === 0 || version === 1, "future_database", "Unsupported hosted database version");
+      if (version === 0) {
+        await db.query(`CREATE TABLE IF NOT EXISTS ruyi_shares (
+          id uuid PRIMARY KEY, status text NOT NULL CHECK(status IN ('active','closing','deleted')),
+          creation_key text NOT NULL UNIQUE, creation_hash text NOT NULL, state jsonb,
+          created timestamptz NOT NULL DEFAULT now(), closed timestamptz
+        )`);
+        await db.query(`CREATE TABLE IF NOT EXISTS ruyi_events (
+          share_id uuid NOT NULL REFERENCES ruyi_shares(id), sequence bigint NOT NULL,
+          type text NOT NULL, created timestamptz NOT NULL DEFAULT now(),
+          PRIMARY KEY(share_id,sequence)
+        )`);
+        await db.query(`CREATE TABLE IF NOT EXISTS ruyi_deletions (
+          share_id uuid PRIMARY KEY, closed timestamptz NOT NULL DEFAULT now(),
+          completed timestamptz
+        )`);
+        await db.query("INSERT INTO ruyi_hosted_schema VALUES (1, 1)");
+      }
+
+      // Account tables extend the version-one review schema without changing its format.
+      await db.query(`CREATE TABLE IF NOT EXISTS ruyi_hosted_extensions (
+        id integer PRIMARY KEY CHECK(id=1), version integer NOT NULL
       )`);
-      await db.query(`CREATE TABLE IF NOT EXISTS ruyi_events (
-        share_id uuid NOT NULL REFERENCES ruyi_shares(id), sequence bigint NOT NULL,
-        type text NOT NULL, created timestamptz NOT NULL DEFAULT now(),
-        PRIMARY KEY(share_id,sequence)
-      )`);
-      await db.query(`CREATE TABLE IF NOT EXISTS ruyi_deletions (
-        share_id uuid PRIMARY KEY, closed timestamptz NOT NULL DEFAULT now(),
-        completed timestamptz
-      )`);
-      await db.query("INSERT INTO ruyi_hosted_schema VALUES (1,1) ON CONFLICT(id) DO NOTHING");
-      await db.query("COMMIT");
-    } catch (error) { await db.query("ROLLBACK"); throw error; }
-    finally { db.release(); }
+      const extension = await db.query<{ version: number }>("SELECT version FROM ruyi_hosted_extensions WHERE id=1");
+      const accountVersion = extension.rows[0]?.version ?? 0;
+      ensure([0, 1, 2, 3, 4, 5, 6].includes(accountVersion), "future_database", "Unsupported hosted account database version");
+      if (accountVersion < 1) await migrateAccounts(db);
+      if (accountVersion < 2) await migrateProjects(db);
+      if (accountVersion < 3) await migrateBilling(db);
+      if (accountVersion < 4) await db.query("ALTER TABLE ruyi_orders ADD COLUMN paid_at timestamptz");
+      if (accountVersion < 5) await db.query("ALTER TABLE ruyi_account_sessions ADD COLUMN client jsonb");
+      if (accountVersion < 6) {
+        await db.query("ALTER TABLE ruyi_accounts ADD COLUMN password_changed_at timestamptz");
+        await db.query("ALTER TABLE ruyi_commercial_audit ADD COLUMN result text");
+        await db.query("INSERT INTO ruyi_hosted_extensions VALUES (1, 6) ON CONFLICT (id) DO UPDATE SET version=EXCLUDED.version");
+      }
+    });
   }
-  private async transaction<T>(work: (db: PoolClient) => Promise<T>) {
+  async transaction<T>(work: (db: PoolClient) => Promise<T>) {
     const db = await this.pool.connect();
     try {
       await db.query("BEGIN");
@@ -65,6 +85,12 @@ export class HostedDatabase {
   async mutate<T>(id: string, work: (row: ShareRow, db: PoolClient) => Promise<T> | T, event?: string | (() => string | undefined)) {
     hostedId.parse(id);
     return this.transaction(async db => {
+      // Allocation and share mutations lock the owning account before the share.
+      await db.query(`
+        SELECT a.id FROM ruyi_accounts a
+        JOIN ruyi_projects p ON p.account_id=a.id JOIN ruyi_shares s ON s.project_id=p.id
+        WHERE s.id=$1 FOR UPDATE OF a
+      `, [id]);
       const result = await db.query<ShareRow>("SELECT * FROM ruyi_shares WHERE id=$1 FOR UPDATE", [id]);
       ensure(result.rowCount, "not_found", "Share not found", 404);
       const row = result.rows[0];

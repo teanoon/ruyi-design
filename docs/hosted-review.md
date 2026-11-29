@@ -1,5 +1,13 @@
 # 托管团队评审
 
+## 官网账号与插件 Key
+
+在官网注册并验证邮箱后，从「API Key」创建一把 Key。完整 Key 只在创建成功时显示一次。在受信终端运行 `ruyi-design key set`，按提示输入 Key。使用 `ruyi-design key status` 查看当前认证状态，使用 `ruyi-design key clear` 清除本机凭证。换用另一个账号时执行 `ruyi-design key set --replace-account`。给同一账号更换 Key 后，已关联项目继续使用原项目和同步进度。需要让旧 Key 立即失效时，请在官网撤销它。
+
+在如意设计工作区选择在线分享并完成首次上传。发布成功后，项目会出现在官网项目列表。项目详情分别显示当前版本和历史版本的用量，账号总用量也会计入候选、评审数据和待清理资源。可在项目详情中结束分享并保留项目，或确认删除；未同步反馈的处置需单独确认。
+
+启用会员后，在结账前确认月付或年付价格及续费授权。官网会员页可管理自动续费，订单页显示付款和退款结果。首版只接受当前已付账期订单的退款申请，退款由运营审核并在支付渠道确认后更新权益。
+
 本地模式无需云服务。托管模式在线保存明确发布的设计快照和评审记录，源代码与智能体仍在本地。本仓库提供服务实现及本地 Kubernetes 验收；公网入口需单独部署，本文不表示官方生产服务已经上线。
 
 ## 分享与匿名身份
@@ -89,7 +97,13 @@ node tests/e2e/serve-report.mjs artifacts/hosted-e2e 8766
 
 可选：`RUYI_HOSTED_PORT`（8443）、`RUYI_HOSTED_RETAIN`（10）、`RUYI_HOSTED_CANDIDATE_TTL`（3600000 毫秒）、`RUYI_HOSTED_TLS_CERT` / `RUYI_HOSTED_TLS_KEY`、`RUYI_HOSTED_ROLE`（`all`、`api` 或 `worker`）。Kubernetes 配置将 API/预览入口与清理 worker 分开部署。TLS 可在受控入口终止，代理须保留配置的 Host，不能将预览代理成管理来源。
 
+账号服务同时配置 `RUYI_HOSTED_FREE_PROJECTS`、`RUYI_HOSTED_FREE_BYTES` 和 HTTPS 邮件中继 `RUYI_HOSTED_MAIL_RELAY`。中继令牌 `RUYI_HOSTED_MAIL_RELAY_TOKEN` 由 Secret 注入。经过受控入口时，可配置 `RUYI_HOSTED_TRUSTED_PROXIES` 为代理 IP 或 CIDR 列表，使账号限流使用实际客户端地址。独立的 `*.dev.test` 测试站可以将邮件写入 `RUYI_HOSTED_LOCAL_MAIL_CAPTURE` 指定的私有目录。
+
+商业运营使用独立身份。由有权访问服务数据库的运维人员在终端运行 `ruyi-design hosted-operator provision --email <运维邮箱>`，在隐藏提示中设置密码。使用同一命令的 `recover` 或 `disable` 子命令恢复或停用身份。启用正式支付前，提供 HTTPS 中继、结账来源、API 令牌及回调签名密钥。隔离开发环境使用本地沙盒，便于验收而不触发真实扣款。
+
 资源桶、`<bucket>-backups`、`<bucket>-deletions` 分桶保存，桶名须满足服务长度限制。恢复不得覆盖独立删除账本。`RUYI_HOSTED_BACKUP_ACTION=create|prune|restore` 执行一次操作后退出；恢复另需 `RUYI_HOSTED_BACKUP_ID`，目标数据库必须为空且服务停止。部署脚本提供每日备份和定时清理 CronJob。
+
+启用账号后，另行备份 PostgreSQL 的账号、项目和商业记录。恢复账号所属分享时，须先恢复相应的账号与项目目录，再运行对象快照恢复。
 
 默认限额：单文件 16 MiB、设计包 64 MiB/2048 文件、目标上下文 128 KiB、500 名成员、5000 项需求、32 MiB 聚合评审数据，每 IP 每分钟 300 次写请求。结束分享不被评审容量上限阻止。生产上线前配置正式 HTTPS/通配预览域名、私有存储、持久数据库、清理告警和恢复演练；生产部署、推送、发布需另行授权。
 
@@ -113,7 +127,7 @@ node tests/browser/hosted-layout.mjs
 该测试仅创建和清理自身的临时分享，验证真实多用户权限、发布/独立验收、普通回复/再次修改、草稿、成员人数和手机操作，不关闭用户的分享。
 
 
-托管地址由维护者在 `config/hosted-service.json` 配置并在构建时固化，运行时不能通过评论页面、MCP 参数或环境变量替换。`npm run build:local` 固定使用已批准的本地开发地址 `https://ruyi.dev.test:34000`；默认 `npm run build` 和打包前构建使用正式配置。正式域名暂未确定，正式构建的分享功能保持未配置，本地评审照常可用。`prepack` 强制正式构建，不将本地开发地址带入发布包。
+托管地址由维护者在 `config/hosted-service.json` 配置并在构建时固化，运行时不能通过评论页面、MCP 参数或环境变量替换。`npm run build:local` 使用本地开发地址 `https://ruyi.dev.test:34000`。有账号 Key 的项目经同域 `/membership` 连接会员服务，原评审沿用其根路径 API。默认 `npm run build` 和打包前构建使用正式配置。正式域名暂未确定，正式构建的分享功能保持未配置，本地评审照常可用。`prepack` 强制正式构建，不将本地开发地址带入发布包。
 
 实际工作区的版本栏和历史列表使用已发布的真实元数据；候选和失败版本不列入已发布历史。原版本只读查看保留当前评论草稿，返回最新不改变验收状态。新版本提示显示个人待验收数量。
 

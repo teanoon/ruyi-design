@@ -24,7 +24,7 @@ node deploy/local.mjs status --context kind-local
 
 用户入口固定为 `https://ruyi.dev.test:34000`，每个分享的原型来源为 `https://<shareId>.dev.test:34000`。访问经过现有共享 Caddy 网关直接到 `local-control-plane:30085`（NodePort）再进入 API，不使用 kubectl port-forward、SSH 隧道或本地监听端口映射。PostgreSQL 和 S3 仍仅在集群内开放。
 
-网关配置片段维护在 `deploy/Caddyfile.ruyi`，加入现有 `https://*.dev.test:34000` 站点，先 `caddy validate` 再热加载。它只匹配 `ruyi.dev.test` 及 UUID 格式的分享域名，不改变其他项目路由；`flush_interval -1` 保持 SSE 实时转发。部署脚本不自动修改共享网关。DNS 须将这些单层 dev.test 子域名解析到现有网关，浏览器须信任该网关已有 CA。本环境已完成路由配置与访问验证。
+网关配置片段维护在 `deploy/Caddyfile.ruyi`，加入现有 `https://*.dev.test:34000` 站点，先 `caddy validate` 再热加载。它匹配如意的工作区、会员路径及两类独立预览域名。`flush_interval -1` 保持 SSE 实时转发。部署脚本不自动修改共享网关。DNS 须将这些单层 dev.test 子域名解析到现有网关，浏览器须信任该网关已有 CA。本环境已完成路由配置与访问验证。
 
 示例发起人进程只负责本地原型和同步，审核入口均使用网关域名：
 
@@ -56,6 +56,12 @@ NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt node scripts/preview-hosted-l
 
 Chart 可关闭 `postgres.enabled`、`objects.enabled` 并指定 `objects.endpoint`，使用独立 PostgreSQL 和 S3。默认 `service.type=NodePort`、`service.nodePort=30085`、`tls.enabled=false`，由现有受控网关终止 HTTPS；也支持其他环境的 ClusterIP 与服务内 TLS。工作区和每分享预览仍必须使用隔离来源。
 
+使用隔离的 `*.dev.test` 站点验收账号与会员时，设置 `accounts.enabled=true`、测试项目数和字节上限 `accounts.freeProjects`、`accounts.freeBytes`，以及 `accounts.mail.capture=true`、`accounts.payment.sandbox=true`。收件箱在 API Pod 的 `/mail/inbox`，仅供有权进入 Pod 的验收人员读取。每个 API Pod 的测试收件箱随 Pod 生命周期管理。验收文档和录像应隐藏收件箱链接、密码及 Key。
+
+两个本地实例共用 `https://ruyi.dev.test:34000`。会员验收 release 设置 `workspaceOrigin=https://ruyi.dev.test:34000/membership`、`siteRoutes=sections`，对外提供官网 `/`、登录后的工作区 `/membership`、运营后台 `/operation`。会员 API 和静态资源仍走 `/membership/` 下的前缀。两套分享的对外路径均为 `/share`，会员分享链接通过 `site=membership` 参数路由到 NodePort 30086，原分享路由到 30085。原邀请和旧会员域名通过重定向兼容。两套服务的原型继续使用独立的 UUID 子域名。网关示例见 [Caddyfile.ruyi](Caddyfile.ruyi)。
+
+正式环境设置 `accounts.mail.relay` 并在独立 Secret 添加 `mailRelayToken`。启用支付时设置 `accounts.payment.relay`、`accounts.payment.checkoutOrigin`，在 Secret 加入 `paymentRelayToken` 与 `paymentCallbackKey`。受信反向代理地址由 `accounts.trustedProxies` 指定。
+
 未来 FC 部署将维护单独适配层，复用现有运行环境变量、PostgreSQL/S3 与共享协议；需要验证 FC 对 HTTP/SSE 长连接的支持，并将清理与备份改为相应定时任务。当前 worker 的常驻循环、Kubernetes Secret/PVC、Helm 不直接作为 FC 部署方案。本轮未实现或部署 FC。
 
 本地构建的托管地址固定来自 `config/hosted-service.json` 的 `localOrigin`。插件用户只选择是否分享，不能填写服务地址。正式打包始终选择 `officialOrigin`；尚未配置正式域名时禁用分享，不使用开发网关替代正式服务。
@@ -69,3 +75,25 @@ NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt node scripts/preview-project-
 ```
 
 本地控制入口监听 `127.0.0.1:4181`，原型入口为 `127.0.0.1:4182`；带当前有效凭证的地址保存在私有 `.ruyi-design/hosted-entry.json`。该脚本固定使用原项目与数据目录，加载开发网关 CA，不创建新设计会话或关闭既有分享。运行时需保持进程存活；由后台启动器运行时应分离标准输入与终端生命周期。评论已关联在线分享时，即使从本地地址打开，保存仍由云端确认。
+
+## 会员站点与本地插件验收
+
+通过 NetBird 访问 `https://ruyi.dev.test:34000/` 进入官网。`/membership` 是个人工作区，`/operation` 使用独立运维账号，`/share` 打开邀请。网站先注册并完成邮箱验证，再从会员工作区的「API Key」创建 Key。测试邮件只写入会员 API Pod 的私有收件箱。
+
+使用本地构建的插件连接会员服务：
+
+```bash
+npm run build:local
+NODE_EXTRA_CA_CERTS=.ruyi-design/netbird-gateway-ca.crt node dist/cli/index.js key set
+node dist/cli/index.js key status
+```
+
+在终端隐藏输入中粘贴 Key，随后从如意设计的本地评审页首次分享。网站项目列表会自动出现已发布的项目。用同账号的新 Key 替换撤销的 Key，可以继续恢复原项目。撤销 Key 或退出官网不会结束匿名评审。
+
+运行会员托管端到端验收：
+
+```bash
+NODE_EXTRA_CA_CERTS=.ruyi-design/netbird-gateway-ca.crt npm run test:e2e
+```
+
+测试校验网关提供的前端资源与本地构建一致，随后创建隔离账号、项目和临时插件凭证，复用现有 HTTPS 入口。真实截屏、录像和失败记录写入 `artifacts/hosted-e2e/`。本机已有 Key、原分享和原评审数据目录无需参与测试。

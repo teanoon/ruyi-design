@@ -67,8 +67,7 @@ export function renderTeamComments(options: Options) {
   const destination = filter === 'archive' ? archiveList : activeList;
   const names: Record<string, string> = { draft: '待处理', submitted: '已纳入更新', needs_clarification: '待澄清', awaiting_review: '待我验收', resolved: '已验收' };
   const author = (name: string, id: string, at?: number, status?: string) => {
-    const head = node('div', '', 'comment-meta'); head.append(avatar(name, id), node('strong', name, 'person-name'));
-    if (id === actor.id) head.append(node('span', '我', 'self-badge'));
+    const head = node('div', '', 'comment-meta'); head.append(avatar(name, id), node('strong', id === actor.id ? '你' : name, 'person-name'));
     const meta = node('span', '', 'author-meta'); const time = node('time');
     if (at) { const date = new Date(at), minutes = Math.max(0, Math.floor((Date.now() - at) / 60000)); time.dateTime = date.toISOString(); time.title = date.toLocaleString(); time.textContent = minutes < 1 ? '刚刚' : minutes < 60 ? `${minutes} 分钟前` : minutes < 1440 ? `${Math.floor(minutes / 60)} 小时前` : date.toLocaleDateString(); }
     meta.append(time); if (status) meta.append(node('span', status, status === '已验收' ? 'request-status accepted' : 'request-status')); head.append(meta); return head;

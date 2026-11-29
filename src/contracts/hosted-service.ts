@@ -1,8 +1,9 @@
-import { HOSTED_SERVICE_ORIGIN } from './hosted-service-origin.js';
+import { HOSTED_ACCOUNT_PATH, HOSTED_SERVICE_ORIGIN } from './hosted-service-origin.js';
 import { ensure } from '../core/errors.js';
 
 export const isHostedServiceOrigin = (origin: string) => !!HOSTED_SERVICE_ORIGIN && origin === HOSTED_SERVICE_ORIGIN;
 export const hostedServiceAvailable = () => !!HOSTED_SERVICE_ORIGIN;
+export const hostedAccountPath = () => HOSTED_ACCOUNT_PATH;
 export function hostedServiceOrigin() {
   ensure(HOSTED_SERVICE_ORIGIN, 'hosted_not_configured', '官方托管服务尚未配置，请使用本地评审。', 503);
   return HOSTED_SERVICE_ORIGIN;

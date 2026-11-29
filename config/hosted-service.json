@@ -1,4 +1,5 @@
 {
   "officialOrigin": null,
-  "localOrigin": "https://ruyi.dev.test:34000"
+  "localOrigin": "https://ruyi.dev.test:34000",
+  "localAccountPath": "/membership"
 }

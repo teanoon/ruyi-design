@@ -96,12 +96,15 @@ export class ReviewSession {
     this.feedback.recover();
     const batches = this.store.all<Batch>("batch");
     const shared = this.hosted?.ready ? this.hosted.project() : undefined;
+    const local = this.active();
+    const localAhead = Boolean(this.hosted?.pendingRevision());
     const lastAssociation = this.store.get<any>("hosted", "association");
     return {
       sessionId: this.id,
       projectRoot: this.projectRoot,
       designRoot: this.designRoot,
-      revision: shared?.revision ? { ...shared.revision, mode: "reload" } : this.active(),
+      revision: shared?.revision && !localAhead ? { ...shared.revision, mode: "reload" } : local,
+      localAhead,
       comments: shared?.comments ?? this.store.all<Comment>("comment"),
       batches: shared?.batches ?? batches.map(({ leaseToken, ...b }) => b),
       ...(this.hosted ? { sharing: this.hosted.info() } : lastAssociation?.ended ? { sharing: { shareId: lastAssociation.shareId, ended: true, connected: false } } : {}),

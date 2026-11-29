@@ -1,5 +1,73 @@
-# Insert inside the existing https://*.dev.test:34000 site block.
-# Workspace and each UUID preview have separate origins; no local tunnel.
+# Insert before the fallback of the https://*.dev.test:34000 site block.
+@ruyi_old_workspace {
+	host ruyi.dev.test
+	path /
+	query session=*
+}
+redir @ruyi_old_workspace /share?{query} 308
+
+@ruyi_old_membership_share {
+	host ruyi.dev.test
+	path /membership /membership/
+	query session=*
+}
+redir @ruyi_old_membership_share /share?site=membership&{query} 308
+
+@ruyi_previous_host_share {
+	host ruyi-membership.dev.test
+	path /
+	query session=*
+}
+redir @ruyi_previous_host_share https://ruyi.dev.test:34000/share?site=membership&{query} 308
+
+@ruyi_previous_host_public {
+	host ruyi-membership.dev.test
+	path / /guide /pricing /account/*
+}
+redir @ruyi_previous_host_public https://ruyi.dev.test:34000{uri} 308
+
+@ruyi_previous_host host ruyi-membership.dev.test
+redir @ruyi_previous_host https://ruyi.dev.test:34000/membership{uri} 308
+
+@ruyi_membership_share {
+	host ruyi.dev.test
+	path /share /share/
+	query site=membership
+}
+handle @ruyi_membership_share {
+	reverse_proxy local-control-plane:30086 {
+		flush_interval -1
+	}
+}
+
+@ruyi_member_site {
+	host ruyi.dev.test
+	path / /guide /pricing /account/* /membership /membership/* /operation /operation/*
+}
+handle @ruyi_member_site {
+	reverse_proxy local-control-plane:30086 {
+		flush_interval -1
+	}
+}
+
+@ruyi_original_share {
+	host ruyi.dev.test
+	path /share /share/
+}
+handle @ruyi_original_share {
+	rewrite * /
+	reverse_proxy local-control-plane:30085 {
+		flush_interval -1
+	}
+}
+
+@ruyi_membership_preview expression `{http.request.host}.matches('(?i)^ruyi-membership-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[.]dev[.]test$')`
+handle @ruyi_membership_preview {
+	reverse_proxy local-control-plane:30086 {
+		flush_interval -1
+	}
+}
+
 @ruyi expression `host('ruyi.dev.test') || {http.request.host}.matches('(?i)^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}[.]dev[.]test$')`
 handle @ruyi {
 	reverse_proxy local-control-plane:30085 {

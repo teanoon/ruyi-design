@@ -107,8 +107,18 @@ export class ReviewServer {
   }
   context() {
     const snapshot = this.session.hosted?.ready ? this.session.hosted.mirror.snapshot() : undefined;
-    return { ...this.session.context(), runtime, hostingAvailable: hostedServiceAvailable(),
-      history: snapshot ? snapshot.state.revisions.filter(r => r.status === "published" || r.status === "expired" && r.source !== undefined).map(({ id, created, status, source, request }) => ({ id, created, status, source, summary: publicationSummary({ source, request }) })) : this.session.store.all<Revision>("revision").map(({ id, created, source, request }) => ({ id, created, status: "published", source, summary: publicationSummary({ source, request }) })),
+    const local = this.session.store.all<Revision>("revision");
+    const localIds = new Set(local.map(revision => revision.id));
+    const history: { id: string; created: number; status: string; source?: Revision["source"] | "initial" | "sync"; summary: string }[] =
+      local.map(({ id, created, source, request }) => ({
+        id, created, status: "published", source, summary: publicationSummary({ source, request }),
+      }));
+    for (const revision of snapshot?.state.revisions ?? []) {
+      if (localIds.has(revision.id) || (revision.status !== "published" && !(revision.status === "expired" && revision.source))) continue;
+      const { id, created, status, source, request } = revision;
+      history.push({ id, created, status, source, summary: publicationSummary({ source, request }) });
+    }
+    return { ...this.session.context(), runtime, hostingAvailable: hostedServiceAvailable(), history,
       ...(snapshot ? { hosted: { actor: { id: "owner", name: "发起人", role: "owner" }, members: snapshot.state.members } } : {}) };
   }
   async createShare() {
@@ -305,7 +315,12 @@ export class ReviewServer {
       const body = z
         .object({ text: z.string(), target: targetSchema, id: z.uuid().optional() })
         .parse(req.body);
-      if (this.session.hosted?.ready) return this.session.hosted.command("request", { text: body.text, target: body.target }, req.headers["idempotency-key"] as string | undefined);
+      if (this.session.hosted?.ready) {
+        const context = this.session.context();
+        ensure(!context.localAhead || body.target.revisionId !== context.revision?.id,
+          "revision_not_synced", "此版本目前只在本地查看。同步后可在此版本保存共享评论。", 409);
+        return this.session.hosted.command("request", { text: body.text, target: body.target }, req.headers["idempotency-key"] as string | undefined);
+      }
       this.session.validateTarget(body.target);
       return this.session.feedback.add(body.text, body.target, body.id);
     });

@@ -241,6 +241,7 @@ describe.skipIf(!statePath)("hosted service against local Kubernetes dependencie
       expect(connection.ready).toBe(false);
       await connection.create(async () => {});
       const association = connection.association(); created.push(association.shareId);
+      if (!association.ownerCredential) throw new Error("Legacy integration fixture must use a legacy owner credential");
       expect((await service.context(association.shareId, association.ownerCredential)).state.requests.filter(r => r.id === original.id)).toHaveLength(1);
       const imported = (await service.context(association.shareId, association.ownerCredential)).state;
       expect(imported.requests.some(r => r.id === removable.id)).toBe(false);
