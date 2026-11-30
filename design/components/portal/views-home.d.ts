@@ -15,4 +15,6 @@ export function renderHomepage(options?: {
   screenshots?: { tokens: string; states: string };
 }): string;
 
+export function setHomepageMemberState(root: HTMLElement, signedIn: boolean, routes?: Readonly<Record<string, string>>): void;
+
 export function assignReviewIds(root: HTMLElement): void;

@@ -1,6 +1,6 @@
 import "../../../design/components/portal/styles.css";
 import "../../../design/components/portal/home.css";
-import { assignReviewIds, renderHomepage, websiteChrome } from "../../../design/components/portal/views-home.js";
+import { assignReviewIds, renderHomepage, setHomepageMemberState, websiteChrome } from "../../../design/components/portal/views-home.js";
 import { auth as renderAccountAuth, guide, renderAuth } from "../../../design/components/portal/views-public.js";
 import { alert, empty, heading, icon, pill, renderConsoleFrame, stat, table } from "../../../design/components/portal/ui.js";
 import { browserUuid } from "../uuid.js";
@@ -168,6 +168,11 @@ function publicPage() {
       states: workspacePath(new URL("../../../design/assets/site-home/workbench-states.webp", import.meta.url).pathname),
     },
   });
+}
+
+async function refreshHomepageMember() {
+  const signedIn = await api<Session>("/session").then(result => Boolean(result?.account?.id), () => false);
+  setHomepageMemberState(app, signedIn, websiteRoutes);
 }
 
 async function pricingPage() {
@@ -1114,6 +1119,12 @@ async function start() {
     ?? (path.startsWith("/console/projects/") ? "项目详情" : undefined);
   if (name) document.title = name + " · 如意设计";
   assignReviewIds(app);
+  if (path === "/") {
+    void refreshHomepageMember();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) void refreshHomepageMember();
+    });
+  }
   if (path.startsWith("/account/")) setupAuthForm();
   if (path === "/account/verify") await verifyFromMail();
 }

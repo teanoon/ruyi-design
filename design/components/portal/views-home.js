@@ -39,6 +39,26 @@ export function renderHomepage({ routes, brandImage, screenshots } = {}) {
   return `${chrome.header()}${renderHomeContent(chrome.link, screenshots)}${chrome.footer()}`;
 }
 
+export function setHomepageMemberState(root, signedIn, routes) {
+  const actions = root.querySelector('.site-header > div');
+  const login = actions.querySelector('[data-go="account-login"]');
+  if (login.hidden === signedIn) return;
+
+  login.hidden = signedIn;
+  if (signedIn) actions.dataset.reviewId = 'home-member-actions';
+  else delete actions.dataset.reviewId;
+
+  const destination = signedIn ? 'console-projects' : 'account-register';
+  const href = routes?.[destination] ?? `?screen=${destination}&state=default`;
+  const start = actions.querySelector('.primary');
+  const primary = root.querySelector('.hero-actions .primary');
+  for (const action of [start, primary]) {
+    action.href = href;
+    action.dataset.go = destination;
+  }
+  primary.firstChild.textContent = signedIn ? '进入工作区 ' : '创建我的工作区 ';
+}
+
 function renderHomeContent(renderLink, screenshots = {
   tokens: '../assets/site-home/workbench-tokens.webp',
   states: '../assets/site-home/workbench-states.webp',
