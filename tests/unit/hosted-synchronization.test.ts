@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { localSynchronization, LOCAL_SYNC_TIMEOUT_MS } from '../../src/hosted/synchronization.js';
+import { localSynchronization, LOCAL_SYNC_TIMEOUT_MS } from '../../apps/hosted/src/hosted/synchronization.js';
 
 describe('durable local synchronization status', () => {
   const now = 100000;

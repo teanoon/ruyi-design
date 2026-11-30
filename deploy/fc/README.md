@@ -15,7 +15,7 @@
 
 ## 准备部署配置
 
-将从目标 RDS 获取并验证过的 CA 公钥证书放在受控的构建目录中，文件名为 `rds-ca.pem`。先构建 `deploy/hosted/Dockerfile` 镜像，再以只包含 CA 文件的目录为构建上下文，使用 `deploy/fc/Dockerfile` 将证书加入基础镜像。`RUYI_HOSTED_IMAGE` 构建参数填写基础镜像。为如意使用同账号下的香港私有 ACR 仓库，目标路径按项目名取 `registry.cn-hongkong.aliyuncs.com/teanoon/ruyi-design`。推送后将 `RUYI_FC_IMAGE` 设置为该仓库的构建标签或摘要，用香港 FC 签名候选调用验证冷启动拉取。 [阿里云个人版镜像仓库](https://help.aliyun.com/zh/acr/user-guide/use-a-container-registry-personal-edition-instance-to-push-and-pull-images)
+将从目标 RDS 获取并验证过的 CA 公钥证书放在受控的构建目录中，文件名为 `rds-ca.pem`。先运行 `npm run build:website`，再构建 `deploy/hosted/Dockerfile` 镜像，再以只包含 CA 文件的目录为构建上下文，使用 `deploy/fc/Dockerfile` 将证书加入基础镜像。`RUYI_HOSTED_IMAGE` 构建参数填写基础镜像。为如意使用同账号下的香港私有 ACR 仓库，目标路径按项目名取 `registry.cn-hongkong.aliyuncs.com/teanoon/ruyi-design`。推送后将 `RUYI_FC_IMAGE` 设置为该仓库的构建标签或摘要，用香港 FC 签名候选调用验证冷启动拉取。 [阿里云个人版镜像仓库](https://help.aliyun.com/zh/acr/user-guide/use-a-container-registry-personal-edition-instance-to-push-and-pull-images)
 
 香港生产 Web 使用 `fc-checkout-20261130030610`，远端 OCI 索引摘要为 `sha256:a2d2eb7d82b929a208de7af2c280ab09c4196b28a57e7851b4b354a9e4dcef97`。维护函数使用 `fc-maintenance-20261130033308`，摘要为 `sha256:9b4b2475a751b6cc185f1dc56163c4782c7fe6bc20c6059ee1f9867e5f0b3eca`。候选容器使用非 root 用户 `node` 运行，构建时为 CA 所在目录设置遍历权限。后续构建使用新标签，并通过 `RUYI_FC_IMAGE` 指定。
 
@@ -33,7 +33,7 @@ Web 和维护使用 `ruyi-deploy`，可用 `RUYI_FC_OSS_ROLE` 指定其他角色
 
 ## 应用入口
 
-官网版本记录在 `config/website.json`，对应的 Git 附注标签为 `web-v<版本>`。只改官网时更新这个文件。正式构建会把版本写入公开页面的 `ruyi-website-version` 元标签，可在部署后检查实际页面。部署计划报告当前源码版本，FC 函数版本号和镜像摘要用于定位部署与回退。MCP 和 npm 包另用 `package.json` 及 `v<版本>` 标签，官网标签不会触发 npm 发布。
+官网版本记录在 `config/website.json`，对应的 Git 附注标签为 `web-v<版本>`。只改官网时更新这个文件。正式构建会把版本写入公开页面的 `ruyi-website-version` 元标签，可在部署后检查实际页面。部署计划报告当前源码版本，FC 函数版本号和镜像摘要用于定位部署与回退。MCP 和 npm 包另用 `packages/mcp/package.json` 及 `v<版本>` 标签，官网标签不会触发 npm 发布。
 
 `node deploy/fc/run.mjs plan` 输出离线部署顺序。安装 Serverless Devs 后通过 `deploy migration --skip-push` 和 `deploy maintenance --skip-push` 选择对应资源。只通过签名调用迁移函数，事件内容为 `{"action":"migrate"}`。迁移完成后通过应用连接验证 schema，并单独收回不再需要的管理访问。香港 FC 拒绝 30 秒间隔，已将邮件队列调整为每分钟处理。临时函数收到了符合维护事件格式的真实定时调用。
 
@@ -49,7 +49,7 @@ Web 和维护使用 `ruyi-deploy`，可用 `RUYI_FC_OSS_ROLE` 指定其他角色
 
 指定测试邮箱完成了生产验证码登录和重复验证码拒绝验收。实际重置邮件中的链接可用一次。重置后旧密码、旧会员会话及旧插件 Key 均被拒绝，新密码可登录。普通会员使用 `/account/login`，运营使用 `/operation/login`。生产验证了会员凭据和会话无法进入运营，运营凭据和会话也无法用于会员登录。首个正式运营账号已创建并验证登录、查询概览和退出。
 
-首个独立运营账号通过现有 `ruyi-design hosted-operator provision` 创建。运营邮箱和密码来自项目 `.env` 中的 `MANAGEMENT_ADMIN_USER` 和 `MANAGEMENT_ADMIN_PASSWORD`。临时签名 FC 通过校验证书和主机名的 TLS 连接私有 RDS，通过受保护标准输入把密码交给 CLI，执行完成后删除该函数。数据库只保存密码哈希，业务函数环境只保留运行所需配置。若运营邮箱也用于会员，初始化会拒绝复用会员密码。
+首个独立运营账号通过官网 workspace 的 `npm run operator --workspace apps/hosted -- provision` 创建。运营邮箱和密码来自项目 `.env` 中的 `MANAGEMENT_ADMIN_USER` 和 `MANAGEMENT_ADMIN_PASSWORD`。临时签名 FC 通过校验证书和主机名的 TLS 连接私有 RDS，通过受保护标准输入把密码交给 CLI，执行完成后删除该函数。数据库只保存密码哈希，业务函数环境只保留运行所需配置。若运营邮箱也用于会员，初始化会拒绝复用会员密码。
 
 ## 支付宝
 

@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { Store } from "../../src/storage/index.js";
-import { Feedback, type Comment } from "../../src/core/feedback/index.js";
+import { Store } from "../../packages/mcp/src/storage/index.js";
+import { Feedback, type Comment } from "../../packages/mcp/src/core/feedback/index.js";
 const target = { kind: "page" as const, objectId: "home", deviceId: "desktop", stateId: "default", revisionId: "v1", context: { anchor: { selector: "#one", reviewId: "one" } } };
 async function fixture(check: (f: Feedback, store: Store, root: string) => void | Promise<void>) {
   const root = await mkdtemp(path.join(os.tmpdir(), "ruyi-comment-policy-"));

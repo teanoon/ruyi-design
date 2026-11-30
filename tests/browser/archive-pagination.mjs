@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { ReviewServer, startSchema } from '../../dist/server/index.js';
-import { launchValidationBrowser } from '../../dist/core/browser/index.js';
+import { ReviewServer, startSchema } from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
+import { launchValidationBrowser } from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 const root = await mkdtemp(path.join(os.tmpdir(), 'ruyi-pagination-')), design = path.join(root, 'design');
 let server, browser;
 try {

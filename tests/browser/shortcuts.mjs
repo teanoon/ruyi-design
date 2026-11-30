@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';
 import Fastify from 'fastify';import {chromium} from 'playwright';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
 const browser=await chromium.launch();
 const html=`<!doctype html><html lang="zh-CN"><head><title>Keyboard fixture</title></head><body><h1 tabindex="0">Canvas</h1><button id="target" data-review-id="target">Comment target</button><label>Field<input id="field"/></label><textarea id="notes"></textarea><select id="native"><option>A</option><option>B</option></select><div id="editable" contenteditable="true"><span>Edit</span></div><div id="slider" role="slider" tabindex="0">Slider</div></body></html>`;
 async function exercise(opaque){

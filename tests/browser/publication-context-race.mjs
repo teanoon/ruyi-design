@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';
-import {launchValidationBrowser} from '../../dist/core/browser/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
+import {launchValidationBrowser} from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 
 // Deterministic transport-order regression, separate from the real gateway E2E.
 // Context, comment storage, validation and publication are real local services.

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { ReviewServer, startSchema } from "../../dist/server/index.js";
+import { ReviewServer, startSchema } from "../../packages/mcp/dist/packages/mcp/src/server/index.js";
 const root = await mkdtemp(path.join(os.tmpdir(), "uxai-gateway-"));
 await cp("examples/starter/design", path.join(root, "design"), {
   recursive: true,

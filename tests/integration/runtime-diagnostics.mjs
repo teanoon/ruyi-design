@@ -102,6 +102,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const name of ["dist", "skills"]) await cp(path.join(source, name), path.join(installation, name), { recursive: true, filter: file => !file.endsWith(".tgz") });
     await cp(path.join(source, "package.json"), path.join(installation, "package.json"));
     await symlink(path.join(source, "node_modules"), path.join(installation, "node_modules"), "dir");
-    await verifyRuntime({ cli: path.join(installation, "dist/cli/index.js"), packageJson: path.join(installation, "package.json"), guidePath: path.join(installation, "skills/ruyi-design-review/SKILL.md") });
+    await verifyRuntime({ cli: path.join(installation, "dist/packages/mcp/src/cli/index.js"), packageJson: path.join(installation, "package.json"), guidePath: path.join(installation, "skills/ruyi-design-review/SKILL.md") });
   } finally { await rm(installation, { recursive: true, force: true }); }
 }

@@ -50,7 +50,7 @@
 
 ```bash
 npm ci --ignore-scripts
-npm run build
+npm run build:website
 node scripts/build-hosted-objects.mjs
 kind load docker-image --name local ruyi-hosted-objects:minio-9e49d5e7a648
 node scripts/hosted-k8s.mjs setup --context kind-local --namespace ruyi-hosted-test-example
@@ -84,7 +84,7 @@ node tests/e2e/serve-report.mjs artifacts/hosted-e2e 8766
 
 ## 服务配置
 
-运行 `node dist/hosted/index.js` 或 `ruyi-design hosted`。镜像只包含构建产物和生产依赖。必填变量：
+本地运行 `npm run start --workspace apps/hosted`。容器使用官网 workspace 的启动入口。镜像包含官网产物和生产依赖。必填变量：
 
 | 变量 | 用途 |
 | --- | --- |
@@ -99,7 +99,7 @@ node tests/e2e/serve-report.mjs artifacts/hosted-e2e 8766
 
 账号服务同时配置 `RUYI_HOSTED_FREE_PROJECTS`、`RUYI_HOSTED_FREE_BYTES` 和 HTTPS 邮件中继 `RUYI_HOSTED_MAIL_RELAY`。中继令牌 `RUYI_HOSTED_MAIL_RELAY_TOKEN` 由 Secret 注入。经过受控入口时，可配置 `RUYI_HOSTED_TRUSTED_PROXIES` 为代理 IP 或 CIDR 列表，使账号限流使用实际客户端地址。独立的 `*.dev.test` 测试站可以将邮件写入 `RUYI_HOSTED_LOCAL_MAIL_CAPTURE` 指定的私有目录。
 
-商业运营使用独立身份。由有权访问服务数据库的运维人员在终端运行 `ruyi-design hosted-operator provision --email <运维邮箱>`，在隐藏提示中设置密码。使用同一命令的 `recover` 或 `disable` 子命令恢复或停用身份。启用正式支付前，提供 HTTPS 中继、结账来源、API 令牌及回调签名密钥。隔离开发环境使用本地沙盒，便于验收而不触发真实扣款。
+商业运营使用独立身份。由有权访问服务数据库的运维人员在终端运行 `npm run operator --workspace apps/hosted -- provision --email <运维邮箱>`，在隐藏提示中设置密码。使用同一命令的 `recover` 或 `disable` 子命令恢复或停用身份。启用正式支付前，提供 HTTPS 中继、结账来源、API 令牌及回调签名密钥。隔离开发环境使用本地沙盒，便于验收而不触发真实扣款。
 
 资源桶、`<bucket>-backups`、`<bucket>-deletions` 分桶保存，桶名须满足服务长度限制。恢复不得覆盖独立删除账本。`RUYI_HOSTED_BACKUP_ACTION=create|prune|restore` 执行一次操作后退出；恢复另需 `RUYI_HOSTED_BACKUP_ID`，目标数据库必须为空且服务停止。部署脚本提供每日备份和定时清理 CronJob。
 

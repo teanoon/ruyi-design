@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { expiredArchiveRequests, eraseArchivedRequests } from '../../src/hosted/archive-retention.js';
-import type { HostedState, HostedRequest, HostedSnapshot } from '../../src/contracts/hosted.js';
-import { HostedMirror } from '../../src/hosted/mirror.js';
-import { Store } from '../../src/storage/index.js';
+import { expiredArchiveRequests, eraseArchivedRequests } from '../../packages/shared/src/hosted/archive-retention.js';
+import type { HostedState, HostedRequest, HostedSnapshot } from '../../packages/shared/src/contracts/hosted.js';
+import { HostedMirror } from '../../packages/mcp/src/hosted/mirror.js';
+import { Store } from '../../packages/mcp/src/storage/index.js';
 function fixture() {
   const original = randomUUID(), accepted = randomUUID(), discussion = randomUUID();
   const target = { kind: 'page' as const, objectId: 'home', stateId: 'default', deviceId: 'desktop', revisionId: original, context: {} };

@@ -4,10 +4,10 @@ import { mkdtemp, mkdir, writeFile, symlink, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { hostedEnvelope, requestSchema, createShareSchema, type HostedSnapshot } from "../../src/contracts/hosted.js";
-import { validateHostedRevision, objectKey, readHostedAsset, assetHash } from "../../src/hosted/assets.js";
-import { HostedMirror } from "../../src/hosted/mirror.js";
-import { Store } from "../../src/storage/index.js";
+import { hostedEnvelope, requestSchema, createShareSchema, type HostedSnapshot } from "../../packages/shared/src/contracts/hosted.js";
+import { validateHostedRevision, objectKey, readHostedAsset, assetHash } from "../../packages/shared/src/hosted/assets.js";
+import { HostedMirror } from "../../packages/mcp/src/hosted/mirror.js";
+import { Store } from "../../packages/mcp/src/storage/index.js";
 
 const manifest = { schemaVersion: 1, id: "demo", name: "Demo", devices: [{ id: "desktop", name: "Desktop", width: 1280, height: 800 }], pages: [{ id: "home", name: "Home", states: [{ id: "default", name: "Default", entries: { desktop: { path: "index.html" } } }] }] };
 const envelope = () => ({ protocolVersion: 1, shareId: randomUUID(), operationId: "operation-1" });

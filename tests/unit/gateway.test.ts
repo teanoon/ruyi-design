@@ -5,8 +5,8 @@ import {
   gatewayJavaScript,
   gatewayCss,
   gatewayHtml,
-} from "../../src/server/preview/gateway.js";
-import { routedUrl } from "../../src/contracts/urls.js";
+} from "../../packages/shared/src/server/preview/gateway.js";
+import { routedUrl } from "../../packages/shared/src/contracts/urls.js";
 const base =
   "https://design.dev.test:34000/_preview/r/v1/pages/login.html?port=4173";
 it("preserves gateway routing through URL resolution", () => {

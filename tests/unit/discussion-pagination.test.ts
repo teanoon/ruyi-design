@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {discussionPage} from '../../src/contracts/discussion-pagination.js';
+import {discussionPage} from '../../packages/shared/src/contracts/discussion-pagination.js';
 describe('archive discussion pages',()=>{
  const ids=Array.from({length:47},(_,i)=>`discussion-${i+1}`);
  it('keeps stable groups over three pages without splitting or duplication',()=>{

@@ -62,7 +62,7 @@ jobs:
         with:
           ref: ${{ steps.target.outputs.sha }}
           persist-credentials: false
-      - run: npm ci --ignore-scripts
+      - run: npm ci --workspace packages/mcp --include-workspace-root --ignore-scripts
       - name: Prepare and accept one archive
         env:
           RELEASE_VERSION: ${{ steps.target.outputs.version }}

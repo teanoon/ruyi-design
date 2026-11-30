@@ -6,8 +6,8 @@ import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
-import {launchValidationBrowser} from '../../dist/core/browser/index.js';
-import {HOSTED_ACCOUNT_PATH,HOSTED_SERVICE_ORIGIN} from '../../dist/contracts/hosted-service-origin.js';
+import {launchValidationBrowser} from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
+import {HOSTED_ACCOUNT_PATH,HOSTED_SERVICE_ORIGIN} from '../../packages/mcp/dist/packages/mcp/src/contracts/hosted-service-origin.js';
 import {writeReport} from './report.mjs';
 import {accountFixture} from './hosted-account-fixture.mjs';
 
@@ -35,7 +35,7 @@ async function api(route,credential,body,method=body?'POST':'GET'){
 const snapshot=async()=>{const r=await api(`/api/shares/${share}/snapshot`,owner);assert.equal(r.status,200,redact(JSON.stringify(r.data)));return r.data;};
 const command=(action,fields={},credential=owner,operationId=randomUUID())=>api(`/api/shares/${share}/commands`,credential,{protocolVersion:1,shareId:share,operationId,action,...fields});
 async function okCommand(...args){const r=await command(...args);assert.equal(r.status,200,redact(JSON.stringify(r.data)));return r.data;}
-async function connect(){transport=new StdioClientTransport({command:process.execPath,args:['--import',path.resolve('tests/e2e/hosted-key-fixture.mjs'),path.resolve('dist/cli/index.js'),'mcp'],env:{...process.env,RUYI_E2E_CREDENTIAL_DIRECTORY:path.join(root,'credentials')},stderr:'pipe'});client=new Client({name:'hosted-e2e-video',version:'1'});await client.connect(transport);assert.equal((await client.listTools()).tools.length,9);}
+async function connect(){transport=new StdioClientTransport({command:process.execPath,args:['--import',path.resolve('tests/e2e/hosted-key-fixture.mjs'),path.resolve('packages/mcp/dist/packages/mcp/src/cli/index.js'),'mcp'],env:{...process.env,RUYI_E2E_CREDENTIAL_DIRECTORY:path.join(root,'credentials')},stderr:'pipe'});client=new Client({name:'hosted-e2e-video',version:'1'});await client.connect(transport);assert.equal((await client.listTools()).tools.length,9);}
 async function disconnect(){await client?.close();await transport?.close();client=undefined;transport=undefined;}
 async function call(name,args={}){
  for(let attempt=0;attempt<8;attempt++){
@@ -71,7 +71,7 @@ scenario('环境与存储前置检查','验证固定官方开发网关、kind-lo
  result.environment.storage=kubectl(['exec','deploy/ruyi-membership-objects','--','df','-h','/data']).trim();const health=await fetch(base+HOSTED_ACCOUNT_PATH+'/health/ready');assert.equal(health.status,200);
  const html=await(await fetch(base+'/')).text();const assets=[...new Set([...html.matchAll(/(?:src|href)="\/membership(\/assets\/[^"]+\.(?:js|css))"/g)].map(m=>m[1]))];
  assert(assets.some(file=>file.endsWith('.js'))&&assets.some(file=>file.endsWith('.css')),'Membership portal needs a JS entry and stylesheet');
- result.environment.frontendIntegrity=[];for(const file of assets){const remote=Buffer.from(await(await fetch(base+HOSTED_ACCOUNT_PATH+file)).arrayBuffer()),local=await readFile(path.join('dist/workspace',file)).catch(()=>undefined);assert(local&&remote.equals(local),'Deployed membership JS/CSS must match the local test build');result.environment.frontendIntegrity.push({file,sha256:createHash('sha256').update(remote).digest('hex'),matchesLocal:true});}
+ result.environment.frontendIntegrity=[];for(const file of assets){const remote=Buffer.from(await(await fetch(base+HOSTED_ACCOUNT_PATH+file)).arrayBuffer()),local=await readFile(path.join('apps/hosted/dist/workspace',file)).catch(()=>undefined);assert(local&&remote.equals(local),'Deployed membership JS/CSS must match the local test build');result.environment.frontendIntegrity.push({file,sha256:createHash('sha256').update(remote).digest('hex'),matchesLocal:true});}
 
  root=await mkdtemp(path.join(os.tmpdir(),'ruyi-hosted-e2e-'));design=path.join(root,'design');await mkdir(design);await writeFile(path.join(design,'manifest.json'),JSON.stringify({schemaVersion:1,id:'e2e-video',name:'E2E 团队验收',devices:[{id:'desktop',name:'桌面',width:1000,height:700}],pages:[{id:'home',name:'团队评审',states:[{id:'default',name:'默认',entries:{desktop:{path:'index.html'}}}]}]}));await writePrototype(1);
  const primary=await accounts.register('隔离发起人','owner');ownerWeb=primary.auth;const configured=await accounts.key(ownerWeb,path.join(root,'credentials'));owner=configured.key;ownerKeyId=configured.id;

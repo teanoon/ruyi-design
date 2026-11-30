@@ -3,8 +3,8 @@ import { mkdtemp, rm, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { chromium } from "playwright";
-import { ReviewServer, startSchema } from "../../dist/server/index.js";
-import { combinations } from "../../dist/contracts/catalog.js";
+import { ReviewServer, startSchema } from "../../packages/mcp/dist/packages/mcp/src/server/index.js";
+import { combinations } from "../../packages/mcp/dist/packages/shared/src/contracts/catalog.js";
 const data = await mkdtemp(path.join(os.tmpdir(), "uxai-starter-test-"));
 const root = process.cwd();
 const server = await ReviewServer.start(

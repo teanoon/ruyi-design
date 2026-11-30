@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { commentActions, commentFacts, findElementComment, sameCommentElement } from "../../src/contracts/comment-actions.js";
-import type { Target } from "../../src/contracts/catalog.js";
+import { commentActions, commentFacts, findElementComment, sameCommentElement } from "../../packages/shared/src/contracts/comment-actions.js";
+import type { Target } from "../../packages/shared/src/contracts/catalog.js";
 
 const target: Target = { kind: "page", objectId: "home", stateId: "default", deviceId: "desktop", revisionId: "v1", context: { anchor: { selector: "#button", reviewId: "button" } } };
 const comment = { id: "one", target, status: "draft", results: [] };

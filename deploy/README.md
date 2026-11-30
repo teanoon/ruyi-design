@@ -84,8 +84,8 @@ NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt node scripts/preview-project-
 
 ```bash
 npm run build:local
-NODE_EXTRA_CA_CERTS=.ruyi-design/netbird-gateway-ca.crt node dist/cli/index.js key set
-node dist/cli/index.js key status
+NODE_EXTRA_CA_CERTS=.ruyi-design/netbird-gateway-ca.crt node packages/mcp/dist/packages/mcp/src/cli/index.js key set
+node packages/mcp/dist/packages/mcp/src/cli/index.js key status
 ```
 
 在终端隐藏输入中粘贴 Key，随后从如意设计的本地评审页首次分享。网站项目列表会自动出现已发布的项目。用同账号的新 Key 替换撤销的 Key，可以继续恢复原项目。撤销 Key 或退出官网不会结束匿名评审。

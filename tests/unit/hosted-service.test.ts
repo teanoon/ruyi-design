@@ -3,13 +3,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { Store } from '../../src/storage/index.js';
-import type { ReviewSession } from '../../src/core/sessions/index.js';
+import { Store } from '../../packages/mcp/src/storage/index.js';
+import type { ReviewSession } from '../../packages/mcp/src/core/sessions/index.js';
 const config = vi.hoisted(() => ({ origin: undefined as string | undefined }));
-vi.mock('../../src/contracts/hosted-service-origin.js', () => ({ get HOSTED_SERVICE_ORIGIN() { return config.origin; } }));
-import { hostedServiceOrigin, assertHostedServiceOrigin } from '../../src/contracts/hosted-service.js';
-import { HostedConnection } from '../../src/hosted/client.js';
-import { startSchema } from '../../src/server/index.js';
+vi.mock('../../packages/mcp/src/contracts/hosted-service-origin.js', () => ({ get HOSTED_SERVICE_ORIGIN() { return config.origin; } }));
+import { hostedServiceOrigin, assertHostedServiceOrigin } from '../../packages/mcp/src/contracts/hosted-service.js';
+import { HostedConnection } from '../../packages/mcp/src/hosted/client.js';
+import { startSchema } from '../../packages/mcp/src/server/index.js';
 afterEach(() => { config.origin = undefined; vi.restoreAllMocks(); });
 describe('official hosted service boundary', () => {
   it('does not enable hosting or accept runtime address overrides in an unconfigured release', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { HostedKeyStore } from '../../dist/hosted/account-key.js';
+import { HostedKeyStore } from '../../packages/mcp/dist/packages/mcp/src/hosted/account-key.js';
 
 const inboxProbe = `
 import { readdir, readFile } from 'node:fs/promises';

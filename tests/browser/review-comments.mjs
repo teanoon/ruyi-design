@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';
 import {chromium} from 'playwright';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
 const root=await mkdtemp(path.join(os.tmpdir(),'ruyi-comments-')),design=path.join(root,'design');await mkdir(design);
 await writeFile(path.join(design,'manifest.json'),JSON.stringify({schemaVersion:1,id:'comments',name:'Comments',devices:[{id:'desktop',name:'Desktop',width:1000,height:800}],pages:[{id:'home',name:'Home',states:[{id:'default',name:'Default',entries:{desktop:{path:'index.html'}}}]}]}));
 await writeFile(path.join(design,'index.html'),'<html><head><title>Comments</title></head><body><section id="parent" style="padding:40px;background:#eee"><div id="middle" style="padding:40px;background:#ddd"><button id="child">Child</button></div></section></body></html>');

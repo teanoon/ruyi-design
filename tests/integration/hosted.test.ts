@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-vi.mock("../../src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "http://127.0.0.1:58443" }));
+vi.mock("../../packages/mcp/src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "http://127.0.0.1:58443" }));
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { readFile, mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -7,15 +7,15 @@ import os from "node:os";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { S3Client, CreateBucketCommand, ListObjectsV2Command, DeleteObjectsCommand, DeleteBucketCommand } from "@aws-sdk/client-s3";
-import { HostedDatabase } from "../../src/hosted/database.js";
-import { HostedService } from "../../src/hosted/service.js";
-import { S3Assets } from "../../src/hosted/s3.js";
-import { assetHash, hostedDigest, validateHostedRevision, objectKey } from "../../src/hosted/assets.js";
-import { hostedHttp } from "../../src/hosted/http.js";
-import { DeletionLedger } from "../../src/hosted/deletions.js";
-import { HostedBackups } from "../../src/hosted/backup.js";
-import { ReviewSession } from "../../src/core/sessions/index.js";
-import { HostedConnection } from "../../src/hosted/client.js";
+import { HostedDatabase } from "../../apps/hosted/src/hosted/database.js";
+import { HostedService } from "../../apps/hosted/src/hosted/service.js";
+import { S3Assets } from "../../apps/hosted/src/hosted/s3.js";
+import { assetHash, hostedDigest, validateHostedRevision, objectKey } from "../../packages/shared/src/hosted/assets.js";
+import { hostedHttp } from "../../apps/hosted/src/hosted/http.js";
+import { DeletionLedger } from "../../apps/hosted/src/hosted/deletions.js";
+import { HostedBackups } from "../../apps/hosted/src/hosted/backup.js";
+import { ReviewSession } from "../../packages/mcp/src/core/sessions/index.js";
+import { HostedConnection } from "../../packages/mcp/src/hosted/client.js";
 
 // Explicit opt-in: this suite requires PostgreSQL and S3 from the local k8s namespace.
 const statePath = process.env.RUYI_HOSTED_TEST_STATE;

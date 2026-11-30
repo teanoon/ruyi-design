@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, rm, cp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { resolveDataRoot } from "../../src/core/sessions/data-root.js";
-import { ReviewSession } from "../../src/core/sessions/index.js";
+import { resolveDataRoot } from "../../packages/mcp/src/core/sessions/data-root.js";
+import { ReviewSession } from "../../packages/mcp/src/core/sessions/index.js";
 
 describe("brand migration data discovery", () => {
   it("discovers each directory and refuses every ambiguous pair without creating a database", async () => {

@@ -24,7 +24,8 @@ if (positionals[0]) {
   }) };
 } else {
   await mkdir(path.join(root, "dist"), { recursive: true });
-  const { stdout } = await exec("npm", ["pack", "--pack-destination", "dist", "--json", "--ignore-scripts"], { cwd: root });
+  await exec("npm", ["run", "build:mcp"], { cwd: root });
+  const { stdout } = await exec("npm", ["pack", "--workspace", "packages/mcp", "--pack-destination", "dist", "--json", "--ignore-scripts"], { cwd: root });
   [pack] = JSON.parse(stdout);
   tarball = path.resolve(root, "dist", pack.filename);
 }
@@ -48,10 +49,10 @@ for (const file of pack.files)
 for (const expected of [
   "LICENSE",
   "THIRD_PARTY_NOTICES.md",
-  "dist/cli/index.js",
+  "dist/packages/mcp/src/cli/index.js",
   "dist/workspace/index.html",
   "dist/bridge/bridge.js",
-  "dist/contracts/shortcuts.js",
+  "dist/packages/shared/src/contracts/shortcuts.js",
   "dist/workspace/ruyi-mark.svg",
   "dist/workspace/ruyi-mark-mono.svg",
   "dist/workspace/ruyi-wordmark.svg",
@@ -93,6 +94,13 @@ try {
     await readFile(path.join(installed, "package.json"), "utf8"),
   );
   assert.equal(pkg.name, "@littlehobby/ruyi-design");
+  const cli = path.join(installed, pkg.bin["ruyi-design"]);
+  for (const name of ["@aws-sdk/client-s3", "alipay-sdk", "nodemailer", "pg", "@ruyi-design/hosted", "@ruyi-design/shared"]) {
+    await assert.rejects(access(path.join(temp, "node_modules", name)), { code: "ENOENT" });
+  }
+  for (const command of ["hosted", "hosted-operator"]) {
+    await assert.rejects(exec(process.execPath, [cli, command]), /Unknown command/);
+  }
   assert.equal(pkg.license, "Apache-2.0");
   for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.md"])
     assert.equal(await readFile(path.join(installed, file), "utf8"), await readFile(path.join(root, file), "utf8"), `${file} must be preserved after installation`);
@@ -105,7 +113,7 @@ try {
   assert((await readFile(path.join(temp, ".agents/skills/ruyi-design-review/SKILL.md"), "utf8")).includes("name: ruyi-design-review"));
   const mcp = new Client({ name: "package-install-test", version: "1" });
   try {
-    await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(installed, "dist/cli/index.js"), "mcp"], cwd: temp, env: process.env, stderr: "pipe" }));
+    await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [cli, "mcp"], cwd: temp, env: process.env, stderr: "pipe" }));
     assert.equal(mcp.getServerVersion().name, "ruyi-design-mcp");
     assert.equal(mcp.getServerVersion().version, pkg.version);
     const tools = (await mcp.listTools()).tools;
@@ -116,12 +124,12 @@ try {
     assert(tools.some(tool => tool.name === "ruyi_design_publish_revision"));
     assert.equal((await mcp.readResource({ uri: "ruyi-design://guides/review" })).contents[0].text, await readFile(path.join(installed, "skills/ruyi-design-review/SKILL.md"), "utf8"));
   } finally { await mcp.close(); }
-  await verifyRuntime({ cli: path.join(installed, "dist/cli/index.js"), packageJson: path.join(installed, "package.json"), guidePath: path.join(installed, "skills/ruyi-design-review/SKILL.md") });
+  await verifyRuntime({ cli, packageJson: path.join(installed, "package.json"), guidePath: path.join(installed, "skills/ruyi-design-review/SKILL.md") });
   if (browserChecks) {
     const doctor = JSON.parse((await exec(binary, ["doctor", "--json"], { cwd: temp })).stdout);
     assert(doctor.workspace && doctor.browser.available);
     const { workflow } = await import("../browser/workflow.mjs");
-    await workflow({ cli: path.join(installed, "dist/cli/index.js"), starter: path.join(installed, "examples/starter/design"), screenshot: false });
+    await workflow({ cli, starter: path.join(installed, "examples/starter/design"), screenshot: false });
   }
   assert.equal(await digest(), before, "Acceptance must not alter the tarball");
   console.log(

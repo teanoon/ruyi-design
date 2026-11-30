@@ -1,6 +1,6 @@
 import {describe, it, expect} from 'vitest';
-import {manifestSchema, combinations} from '../../src/contracts/catalog.js';
-import {validateReferences} from '../../src/core/catalog/index.js';
+import {manifestSchema, combinations} from '../../packages/shared/src/contracts/catalog.js';
+import {validateReferences} from '../../packages/shared/src/core/catalog/index.js';
 import {resolvePageNavigation} from '../../design/components/page-navigation.js';
 
 const entry = {path:'index.html'};

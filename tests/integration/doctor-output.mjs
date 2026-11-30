@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 
 const exec = promisify(execFile);
-const cli = path.resolve("dist/cli/index.js");
+const cli = path.resolve("packages/mcp/dist/packages/mcp/src/cli/index.js");
 const pkg = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
 const project = await mkdtemp(path.join(os.tmpdir(), "doctor-cli-"));
 const env = { ...process.env, RUYI_DESIGN_BROWSER_CHANNEL: "invalid", RUYI_DESIGN_BROWSER_EXECUTABLE: "" };

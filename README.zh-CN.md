@@ -132,6 +132,8 @@ npm run test:browser
 
 `npm run preview:starter` 通过 MCP 打开内置的使用方示例；`npm run preview:design` 打开本产品自身的[设计稿](design/README.md)。两套评审独立保存历史。
 
+运行 `npm run build:mcp` 构建 MCP 和 CLI，运行 `npm run build:website` 构建官网与托管服务。共享源码位于 `packages/shared`。
+
 运行 `npm run pack:local` 可在 `dist/` 生成本地 tarball。npm 发布准备与 GitHub Actions 发布见[发布说明](docs/releasing.md)。
 
 </details>

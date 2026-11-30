@@ -8,6 +8,18 @@ import { setTimeout as delay } from "node:timers/promises";
 
 export const registry = "https://registry.npmjs.org/";
 export const packageName = "@littlehobby/ruyi-design";
+export const mcpWorkspace = "packages/mcp";
+const mcpManifestPath = `${mcpWorkspace}/package.json`;
+const websiteDependencies = ["@aws-sdk/client-s3", "alipay-sdk", "nodemailer", "pg", "@ruyi-design/hosted", "@ruyi-design/shared"];
+
+function validateClientDependencies(pkg) {
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+    for (const [name, version] of Object.entries(pkg[field] ?? {})) {
+      if (websiteDependencies.includes(name) || /^(?:workspace|file|link):/.test(version))
+        throw new Error(`Unexpected dependency in MCP package: ${name}`);
+    }
+  }
+}
 // SHA-256 of the complete official https://www.apache.org/licenses/LICENSE-2.0
 // text, with CRLF normalized and outer whitespace trimmed.
 export function validateLicenseText(text) {
@@ -16,20 +28,24 @@ export function validateLicenseText(text) {
 }
 const coreChecks = ["typecheck", "unit", "release", "install", "dryRun"];
 const browserChecks = ["browser", "conversation", "gateway", "discovery"];
-export function command(file, args, { cwd = process.cwd(), capture = false } = {}) {
-  const result = spawnSync(file, args, { cwd, encoding: "utf8", stdio: capture ? "pipe" : "inherit", timeout: 600000 });
+export function command(file, args, { cwd = process.cwd(), capture = false, env = process.env } = {}) {
+  const result = spawnSync(file, args, { cwd, env, encoding: "utf8", stdio: capture ? "pipe" : "inherit", timeout: 600000 });
   if (result.error || result.status !== 0) throw new Error(`${file} ${args[0]} failed (${result.status ?? result.error?.code})${capture ? `: ${result.stderr?.trim()}` : ""}`);
   return result.stdout?.trim();
 }
-export function validateMetadata(pkg, lock, version = pkg.version, tag = pkg.version.includes("-") ? "next" : "latest") {
-  if (pkg.name !== packageName || lock.name !== pkg.name || lock.version !== pkg.version || lock.packages?.[""]?.name !== pkg.name || lock.packages?.[""]?.version !== pkg.version)
-    throw new Error("Package and lock name/version must agree");
+export function validateMetadata(pkg, lock, version = pkg.version, tag = pkg.version?.includes("-") ? "next" : "latest") {
+  const entry = lock.packages?.[mcpWorkspace];
+  const link = lock.packages?.[`node_modules/${packageName}`];
+  if (pkg.name !== packageName || entry?.name !== pkg.name || entry?.version !== pkg.version ||
+      !lock.packages?.[""]?.workspaces?.includes(mcpWorkspace) || !link?.link || link.resolved !== mcpWorkspace)
+    throw new Error("MCP workspace and lock name/version must agree");
+  validateClientDependencies(pkg);
   if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?$/.test(pkg.version) || version !== pkg.version)
     throw new Error("Expected version must match the package semantic version");
   if (!/^[a-z][a-z0-9._-]*$/.test(tag) || (pkg.version.includes("-") ? tag === "latest" : tag !== "latest"))
     throw new Error("Stable versions require latest; prereleases require a non-latest dist-tag");
-  if (pkg.license !== "Apache-2.0" || lock.packages?.[""]?.license !== "Apache-2.0")
-    throw new Error("Package and lock root license must both be Apache-2.0");
+  if (pkg.license !== "Apache-2.0" || entry.license !== "Apache-2.0")
+    throw new Error("Package and workspace lock license must both be Apache-2.0");
   if (pkg.private || pkg.publishConfig?.registry !== registry || pkg.publishConfig?.access !== "public" || pkg.repository?.url !== "git+https://github.com/teanoon/ruyi-design.git")
     throw new Error("Release metadata must retain public npmjs access and the project repository");
   return tag;
@@ -59,10 +75,11 @@ export async function artifactInfo(tarball, run = command) {
   const sha512 = createHash("sha512").update(bytes).digest();
   const files = run("tar", ["-tzf", tarball], { capture: true }).split("\n").filter(f => !f.endsWith("/"));
   for (const file of files) {
-    if (!file.startsWith("package/") || file.split("/").includes("..") || /\.(tgz|db|sqlite(?:3)?)(?:-|$)/.test(file) || /^package\/(src|tests|openspec|node_modules|\.\w)/.test(file) || /^package\/dist\/release-.*\.json$/.test(file))
+    if (!file.startsWith("package/") || file.split("/").includes("..") || /\.(tgz|db|sqlite(?:3)?)(?:-|$)/.test(file) || /^package\/(src|tests|openspec|node_modules|\.\w)/.test(file) || /^package\/dist\/(?:release-.*\.json$|apps\/|workspace\/(?:portal\.html|assets\/portal-))/.test(file))
       throw new Error(`Unexpected package file: ${file}`);
   }
   const pkg = JSON.parse(run("tar", ["-xOzf", tarball, "package/package.json"], { capture: true }));
+  validateClientDependencies(pkg);
   if (pkg.license !== "Apache-2.0") throw new Error("Artifact license must be Apache-2.0");
   if (!files.includes("package/LICENSE")) throw new Error("Artifact is missing LICENSE");
   validateLicenseText(run("tar", ["-xOzf", tarball, "package/LICENSE"], { capture: true }));
@@ -105,19 +122,19 @@ export async function waitForRemote(manifest, { fetcher = fetch, timeoutMs = 15 
 }
 export async function prepare({ root = process.cwd(), version, tag, run = command, fetcher = fetch, browserChecks: includeBrowserChecks = true } = {}) {
   const commit = cleanCommit(run, root);
-  const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(path.join(root, mcpManifestPath), "utf8"));
   const lock = JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
   tag = validateMetadata(pkg, lock, version, tag);
   await assertUnpublished(pkg.version, fetcher);
   // HTTP integration tests and the release archive use the built runtime.
-  run("npm", ["run", "build"], { cwd: root });
+  run("npm", ["run", "build:mcp"], { cwd: root, env: { ...process.env, RUYI_BUILD_PROFILE: "release" } });
   const checks = Object.fromEntries(browserChecks.map(check => [check, includeBrowserChecks ? false : "skipped"]));
-  for (const [check, script] of [["typecheck", "typecheck"], ["unit", "test"], ["release", "test:release"], ["browser", "test:browser"], ["conversation", "test:conversation"], ["gateway", "test:gateway"], ["discovery", "test:discovery"]]) {
+  for (const [check, script] of [["typecheck", "typecheck:mcp"], ["unit", "test:mcp"], ["release", "test:release"], ["browser", "test:browser"], ["conversation", "test:conversation"], ["gateway", "test:gateway"], ["discovery", "test:discovery"]]) {
     if (!includeBrowserChecks && browserChecks.includes(check)) continue;
     run("npm", ["run", script], { cwd: root }); checks[check] = true;
   }
   await mkdir(path.join(root, "dist"), { recursive: true });
-  run("npm", ["pack", "--pack-destination", "dist", "--ignore-scripts"], { cwd: root });
+  run("npm", ["pack", "--workspace", mcpWorkspace, "--pack-destination", "dist", "--ignore-scripts"], { cwd: root });
   const filename = `littlehobby-ruyi-design-${pkg.version}.tgz`;
   const tarball = path.join(root, "dist", filename);
   const info = await artifactInfo(tarball, run);
@@ -135,7 +152,7 @@ export async function prepare({ root = process.cwd(), version, tag, run = comman
 export async function publish({ root = process.cwd(), manifestPath, confirmLicense, confirmScope, confirmVersion, run = command, fetcher = fetch, env = process.env, verificationOptions = {} } = {}) {
   if (!confirmLicense || !confirmScope || !confirmVersion) throw new Error("Publishing requires --confirm-license --confirm-scope --confirm-version <version>");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(path.join(root, mcpManifestPath), "utf8"));
   const lock = JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
   validateMetadata(pkg, lock, confirmVersion, manifest.tag);
   if (manifest.version !== confirmVersion || manifest.commit !== cleanCommit(run, root)) throw new Error("Manifest version/commit must match the approved checkout");

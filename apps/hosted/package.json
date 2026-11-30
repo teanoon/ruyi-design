@@ -1,0 +1,25 @@
+{
+  "name": "@ruyi-design/hosted",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-workspace.mjs hosted",
+    "start": "node dist/apps/hosted/src/hosted/index.js",
+    "operator": "node dist/apps/hosted/src/cli/index.js hosted-operator"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1167.0",
+    "acorn": "8.15.0",
+    "alipay-sdk": "4.14.0",
+    "fastify": "5.12.8",
+    "nodemailer": "10.6.1",
+    "parse5": "8.1.1",
+    "pg": "8.23.1",
+    "postcss-value-parser": "4.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1"
+  }
+}

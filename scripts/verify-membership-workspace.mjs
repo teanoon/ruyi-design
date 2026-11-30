@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {launchValidationBrowser} from '../dist/core/browser/index.js';
+import {launchValidationBrowser} from '../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 const entry=JSON.parse(await readFile('.ruyi-design/hosted-entry.json','utf8')),url=new URL(entry.reviewUrl),token=new URLSearchParams(url.hash.slice(1)).get('token'),out=path.resolve('artifacts/membership-design-20261115');
 async function context(){const r=await fetch(`${url.origin}/api/sessions/${entry.sessionId}/context`,{headers:{Authorization:`Bearer ${token}`}});assert(r.ok);return r.json()}
 const before=await context(),publication=JSON.parse(await readFile(path.join(out,'publication.json'),'utf8'));assert.equal(before.revision.id,publication.revisionId);const{browser}=await launchValidationBrowser(),errors=[];

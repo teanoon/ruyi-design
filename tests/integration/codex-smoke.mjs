@@ -3,11 +3,11 @@ import { mkdtemp, cp, rm, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import assert from "node:assert/strict";
-import { ReviewServer, startSchema } from "../../dist/server/index.js";
+import { ReviewServer, startSchema } from "../../packages/mcp/dist/packages/mcp/src/server/index.js";
 
 const root = await mkdtemp(path.join(os.tmpdir(), "uxai-codex-"));
 await cp("examples/starter/design", path.join(root, "design"), { recursive: true });
-const cli = path.resolve("dist/cli/index.js");
+const cli = path.resolve("packages/mcp/dist/packages/mcp/src/cli/index.js");
 const reports = [];
 try {
   for (let round = 1; round <= 2; round++) {

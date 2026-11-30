@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { browserUuid } from "../../src/browser/uuid.js";
+import { browserUuid } from "../../packages/shared/src/browser/uuid.js";
 
 afterEach(() => vi.unstubAllGlobals());
 

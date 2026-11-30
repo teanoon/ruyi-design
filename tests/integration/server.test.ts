@@ -11,10 +11,10 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { ReviewServer, startSchema } from "../../src/server/index.js";
-import { setup } from "../../src/skills/index.js";
-import { runtime } from "../../src/core/runtime.js";
-import { previewHtmlCacheParam } from "../../src/contracts/urls.js";
+import { ReviewServer, startSchema } from "../../packages/mcp/src/server/index.js";
+import { setup } from "../../packages/mcp/src/skills/index.js";
+import { runtime } from "../../packages/mcp/src/core/runtime.js";
+import { previewHtmlCacheParam } from "../../packages/shared/src/contracts/urls.js";
 
 describe("HTTP workspace and revisions", () => {
   it.each(["direct", "gateway"])("caches only published preview assets through %s", async (mode) => {

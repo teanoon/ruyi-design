@@ -5,7 +5,7 @@ import readline from 'node:readline';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 const root=path.resolve(import.meta.dirname,'..'),state=path.join(root,'.ruyi-design'),original=JSON.parse(await readFile(path.join(state,'hosted-entry.json'),'utf8'));
-const client=new Client({name:'membership-design-review',version:'1'}),transport=new StdioClientTransport({command:process.execPath,args:[path.join(root,'dist/cli/index.js'),'mcp'],stderr:'inherit',env:process.env});
+const client=new Client({name:'membership-design-review',version:'1'}),transport=new StdioClientTransport({command:process.execPath,args:[path.join(root,'packages/mcp/dist/packages/mcp/src/cli/index.js'),'mcp'],stderr:'inherit',env:process.env});
 async function call(name,args){const r=await client.callTool({name,arguments:args},undefined,{timeout:600000});const d=JSON.parse(r.content[0].text);if(r.isError)throw Error(JSON.stringify(d));return d}
 let timer,lease,batch,info,before;
 try{

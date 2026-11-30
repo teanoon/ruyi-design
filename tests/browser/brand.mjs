@@ -3,7 +3,7 @@ import {mkdtemp, cp, rm, readFile, writeFile, mkdir} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
 const root=await mkdtemp(path.join(os.tmpdir(),'ruyi-brand-'));
 await cp('examples/starter/design',path.join(root,'design'),{recursive:true});
 // A genuinely immutable snapshot authored with the old restoration API.
@@ -85,7 +85,7 @@ try {
  assert.equal(await page.locator('iframe').getAttribute('width'),'390');
  await page.screenshot({path:'test-results/brand/narrow.png',fullPage:true});
  const symbols=await browser.newPage({viewport:{width:720,height:240}});
- const mark=await readFile("src/browser/assets/ruyi-mark.svg","utf8"), mono=await readFile("src/browser/assets/ruyi-mark-mono.svg","utf8");
+ const mark=await readFile("packages/shared/src/browser/assets/ruyi-mark.svg","utf8"), mono=await readFile("packages/shared/src/browser/assets/ruyi-mark-mono.svg","utf8");
  await symbols.setContent(`<body style="margin:32px;font:14px system-ui;color:#263c32;background:#f7f5ef"><p>如意设计 · 符号 / 单色 / 小尺寸</p><div style="display:flex;gap:36px;align-items:center">${[16,24,40,64].map(size=>`<div style="width:${size}px">${mark}<p>${size}px</p></div>`).join("")}<div style="width:40px;color:#000">${mono}<p>Mono</p></div></div></body>`);
  await symbols.screenshot({path:"test-results/brand/marks.png"});await symbols.close();
  assert.deepEqual(errors,[]);

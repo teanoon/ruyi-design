@@ -13,7 +13,7 @@ await writeFile(path.join(design, "manifest.json"), JSON.stringify({ schemaVersi
 const html = '<!doctype html><html><head><title>Settings</title></head><body><h1>设置</h1><div id="actions" style="padding:40px;border:1px solid #ccc"><span data-review-id="remove-me">将被删除的说明</span><button>保存更改</button></div></body></html>';
 await writeFile(path.join(design, "index.html"), html);
 const client = new Client({ name: "deleted-review-test", version: "1" });
-const transport = new StdioClientTransport({ command: process.execPath, args: [path.resolve("dist/cli/index.js"), "mcp"], stderr: "pipe" });
+const transport = new StdioClientTransport({ command: process.execPath, args: [path.resolve("packages/mcp/dist/packages/mcp/src/cli/index.js"), "mcp"], stderr: "pipe" });
 let browser;
 const call = async (name, args) => {
   const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 120000 });

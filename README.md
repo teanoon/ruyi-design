@@ -134,6 +134,8 @@ npm run test:browser
 
 `npm run preview:starter` opens the bundled consumer demo through MCP. `npm run preview:design` opens this product's own [design prototypes](design/README.md). The two reviews keep separate histories.
 
+Run `npm run build:mcp` to build the MCP server and CLI, or `npm run build:website` to build the website and hosted service. Shared source lives in `packages/shared`.
+
 Use `npm run pack:local` to build a local tarball in `dist/`. See [Releasing](docs/releasing.md) for npm package preparation and GitHub Actions publishing.
 
 </details>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,access,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {launchValidationBrowser} from '../dist/core/browser/index.js';
+import {launchValidationBrowser} from '../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 const root=path.resolve(import.meta.dirname,'..'),out=process.env.RUYI_COMPARISON_OUT?path.resolve(process.env.RUYI_COMPARISON_OUT):path.join(root,'artifacts/team-review-parity');
 const d=JSON.parse(await readFile(path.join(out,'comparison.json'),'utf8'));assert.equal(d.pairs.length,52);assert.equal(new Set(d.pairs.map(p=>p.state)).size,26);assert(!d.pairs.some(p=>p.captureError));
 for(const p of d.pairs){for(const side of ['approved','actual']){await access(path.join(out,p[side]));await access(path.join(out,'structure',`${p.state}-${p.device}-${side}.json`));assert.equal(p.snapshots[side].viewport.width,p.size.width);assert.equal(p.snapshots[side].viewport.height,p.size.height);assert.equal(p.snapshots[side].viewport.dpr,1)}assert(p.comparisons.length>=30)}

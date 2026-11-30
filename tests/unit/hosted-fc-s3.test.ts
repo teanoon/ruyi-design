@@ -3,7 +3,7 @@ import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import Fastify from "fastify";
 import { setTimeout } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
-import { fcObjectStore } from "../../src/hosted/fc-s3.js";
+import { fcObjectStore } from "../../apps/hosted/src/hosted/fc-s3.js";
 
 it("keeps OSS credentials scoped to each FC invocation, including concurrent requests", async () => {
   const destroy = vi.fn();

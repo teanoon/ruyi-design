@@ -19,3 +19,17 @@ playwright-report/
 .ruyi-uxai/
 
 .ruyi-design/
+
+# MCP distribution resources copied during the workspace build
+/packages/mcp/LICENSE
+/packages/mcp/THIRD_PARTY_NOTICES.md
+/packages/mcp/README.md
+/packages/mcp/README.zh-CN.md
+/packages/mcp/skills/
+/packages/mcp/examples/
+/packages/mcp/docs/
+/packages/mcp/schemas/
+
+# Local acceptance evidence
+/artifacts/
+/reports/

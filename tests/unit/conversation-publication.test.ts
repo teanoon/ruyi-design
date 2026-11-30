@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { mkdtemp, mkdir, writeFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { ReviewSession } from "../../src/core/sessions/index.js";
-import { HostedConnection } from "../../src/hosted/client.js";
-import type { HostedSnapshot } from "../../src/contracts/hosted.js";
+import { ReviewSession } from "../../packages/mcp/src/core/sessions/index.js";
+import { HostedConnection } from "../../packages/mcp/src/hosted/client.js";
+import type { HostedSnapshot } from "../../packages/shared/src/contracts/hosted.js";
 import { randomUUID } from "node:crypto";
 
 async function fixture(run: (session: ReviewSession, design: string) => Promise<void>) {

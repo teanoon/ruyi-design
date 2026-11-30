@@ -4,16 +4,16 @@ import os from "node:os";
 import path from "node:path";
 import type { PoolClient } from "pg";
 import { expect, it, vi } from "vitest";
-import { ReviewSession } from "../../src/core/sessions/index.js";
-import { snapshot } from "../../src/core/revisions/index.js";
-import { assetHash } from "../../src/hosted/assets.js";
-import { HostedConnection } from "../../src/hosted/client.js";
-import type { HostedDatabase, ShareRow } from "../../src/hosted/database.js";
-import type { DeletionLedger } from "../../src/hosted/deletions.js";
-import { hostedHttp } from "../../src/hosted/http.js";
-import { HostedService } from "../../src/hosted/service.js";
+import { ReviewSession } from "../../packages/mcp/src/core/sessions/index.js";
+import { snapshot } from "../../packages/mcp/src/core/revisions/index.js";
+import { assetHash } from "../../packages/shared/src/hosted/assets.js";
+import { HostedConnection } from "../../packages/mcp/src/hosted/client.js";
+import type { HostedDatabase, ShareRow } from "../../apps/hosted/src/hosted/database.js";
+import type { DeletionLedger } from "../../apps/hosted/src/hosted/deletions.js";
+import { hostedHttp } from "../../apps/hosted/src/hosted/http.js";
+import { HostedService } from "../../apps/hosted/src/hosted/service.js";
 
-vi.mock("../../src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "http://127.0.0.1:58443" }));
+vi.mock("../../packages/mcp/src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "http://127.0.0.1:58443" }));
 
 it("reconciles a divergent original share with local data, retries committed writes and retains later remote-only changes", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "ruyi-reconcile-"));

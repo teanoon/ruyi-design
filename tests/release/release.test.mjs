@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, readFile, rm, copyFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { validateMetadata, registry, packageName, assertUnpublished, cleanCommit, command, artifactInfo, verifyArtifact, publish, publishArguments, verifyRemote, waitForRemote, prepare } from "../../scripts/release.mjs";
+import { validateMetadata, registry, packageName, mcpWorkspace, assertUnpublished, cleanCommit, command, artifactInfo, verifyArtifact, publish, publishArguments, verifyRemote, waitForRemote, prepare } from "../../scripts/release.mjs";
 import { releaseRef } from "../../scripts/release-ref.mjs";
 
-const pkg = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
+const pkg = JSON.parse(await readFile(new URL("../../packages/mcp/package.json", import.meta.url), "utf8"));
 const lock = JSON.parse(await readFile(new URL("../../package-lock.json", import.meta.url), "utf8"));
 const license = await readFile(new URL("../../LICENSE", import.meta.url), "utf8");
 const notices = await readFile(new URL("../../THIRD_PARTY_NOTICES.md", import.meta.url), "utf8");
@@ -22,16 +22,15 @@ test("metadata validates identity, lock, version, tag, registry and license", ()
   assert.equal(validateMetadata(pkg, lock), "latest");
   for (const [p, l, version, tag] of [
     [{ ...pkg, name: "other" }, lock],
-    [pkg, { ...lock, version: "2.0.0" }],
-    [pkg, { ...lock, packages: { "": { ...lock.packages[""], version: "2.0.0" } } }],
+    [pkg, { ...lock, packages: { ...lock.packages, [mcpWorkspace]: { ...lock.packages[mcpWorkspace], version: "2.0.0" } } }],
     [pkg, lock, "2.0.0"], [pkg, lock, pkg.version, "next"], [pkg, lock, pkg.version, "--tag"],
     [{ ...pkg, license: "MIT" }, lock], [{ ...pkg, publishConfig: {} }, lock],
     [{ ...pkg, license: "UNLICENSED" }, lock],
-    [pkg, { ...lock, packages: { ...lock.packages, "": { ...lock.packages[""], license: "UNLICENSED" } } }],
-    [pkg, { ...lock, packages: { ...lock.packages, "": { ...lock.packages[""], license: undefined } } }],
+    [pkg, { ...lock, packages: { ...lock.packages, [mcpWorkspace]: { ...lock.packages[mcpWorkspace], license: "UNLICENSED" } } }],
+    [pkg, { ...lock, packages: { ...lock.packages, [mcpWorkspace]: { ...lock.packages[mcpWorkspace], license: undefined } } }],
   ]) assert.throws(() => validateMetadata(p, l, version, tag));
   const pre = { ...pkg, version: "0.2.0-beta.1" };
-  const preLock = { ...lock, version: pre.version, packages: { "": { ...lock.packages[""], version: pre.version } } };
+  const preLock = { ...lock, version: pre.version, packages: { ...lock.packages, [mcpWorkspace]: { ...lock.packages[mcpWorkspace], version: pre.version } } };
   assert.equal(validateMetadata(pre, preLock), "next");
   assert.throws(() => validateMetadata(pre, preLock, pre.version, "latest"));
 });
@@ -50,7 +49,7 @@ test("dirty or untracked source fails before any acceptance or upload", async ()
 });
 test("release refs exclude PRs, injection, mismatched tags and commits outside main", () => {
   const sha = "a".repeat(40), calls = [];
-  const run = (_c, args) => { calls.push(args); return args[0] === "show" ? JSON.stringify(pkg) : args[0] === "rev-parse" ? sha : ""; };
+  const run = (_c, args) => { calls.push(args); return args[0] === "show" ? JSON.stringify(args[1].endsWith(":package-lock.json") ? lock : pkg) : args[0] === "rev-parse" ? sha : ""; };
   for (const ref of ["main", "refs/heads/main", sha, `v${pkg.version}`]) assert.equal(releaseRef(ref, pkg.version, run), sha);
   assert(calls.some(args => args[0] === "merge-base" && args.at(-1) === "refs/remotes/origin/main"));
   for (const ref of ["refs/pull/1/head", "--help", "$(touch file)", "v99.0.0", "feature"]) assert.throws(() => releaseRef(ref, pkg.version, run));
@@ -62,7 +61,8 @@ async function fixture(runTest) {
   const root = await mkdtemp(path.join(os.tmpdir(), "ruyi-release-fixture-"));
   try {
     await mkdir(path.join(root, "dist")); await mkdir(path.join(root, "package"));
-    await writeFile(path.join(root, "package.json"), JSON.stringify(pkg));
+    await mkdir(path.join(root, mcpWorkspace), { recursive: true });
+    await writeFile(path.join(root, mcpWorkspace, "package.json"), JSON.stringify(pkg));
     await writeFile(path.join(root, "package-lock.json"), JSON.stringify(lock));
     await writeFile(path.join(root, "package/package.json"), JSON.stringify(pkg));
     await writeFile(path.join(root, "package/LICENSE"), license);
@@ -127,11 +127,11 @@ for (const browserChecks of [false, true]) {
     };
     const prepared = await prepare({ root, browserChecks, run, fetcher: response(404) });
     assert.equal(prepared.validationProfile, browserChecks ? "full" : "package");
-    const scripts = ["build", "typecheck", "test", "test:release"];
+    const scripts = ["build:mcp", "typecheck:mcp", "test:mcp", "test:release"];
     if (browserChecks) scripts.push("test:browser", "test:conversation", "test:gateway", "test:discovery");
     assert.deepEqual(calls.slice(0, scripts.length + 1), [
       ...scripts.map(script => ["npm", ["run", script]]),
-      ["npm", ["pack", "--pack-destination", "dist", "--ignore-scripts"]],
+      ["npm", ["pack", "--workspace", mcpWorkspace, "--pack-destination", "dist", "--ignore-scripts"]],
     ]);
     const install = calls.find(([file]) => file === process.execPath)[1];
     assert.equal(install.includes("--skip-browser-checks"), !browserChecks);

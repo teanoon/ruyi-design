@@ -5,23 +5,23 @@ import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
-import { HostedDatabase } from "../../src/hosted/database.js";
-import { hostedHttp } from "../../src/hosted/http.js";
-import { HostedService } from "../../src/hosted/service.js";
-import { HostedAccounts, type AccountMail, type AccountMailMessage } from "../../src/hosted/accounts/service.js";
-import { accountMail } from "../../src/hosted/accounts/mail.js";
-import { HostedProjects } from "../../src/hosted/accounts/projects.js";
-import { assetHash, hostedDigest, validateHostedRevision } from "../../src/hosted/assets.js";
-import type { DeletionLedger } from "../../src/hosted/deletions.js";
-import { HostedBilling, paidPeriodEnd } from "../../src/hosted/billing/service.js";
-import { HostedOperators } from "../../src/hosted/billing/operators.js";
-import { SandboxPaymentProvider, verifyPaymentEvent, type PaymentEvent } from "../../src/hosted/billing/payment.js";
+import { HostedDatabase } from "../../apps/hosted/src/hosted/database.js";
+import { hostedHttp } from "../../apps/hosted/src/hosted/http.js";
+import { HostedService } from "../../apps/hosted/src/hosted/service.js";
+import { HostedAccounts, type AccountMail, type AccountMailMessage } from "../../apps/hosted/src/hosted/accounts/service.js";
+import { accountMail } from "../../apps/hosted/src/hosted/accounts/mail.js";
+import { HostedProjects } from "../../apps/hosted/src/hosted/accounts/projects.js";
+import { assetHash, hostedDigest, validateHostedRevision } from "../../packages/shared/src/hosted/assets.js";
+import type { DeletionLedger } from "../../apps/hosted/src/hosted/deletions.js";
+import { HostedBilling, paidPeriodEnd } from "../../apps/hosted/src/hosted/billing/service.js";
+import { HostedOperators } from "../../apps/hosted/src/hosted/billing/operators.js";
+import { SandboxPaymentProvider, verifyPaymentEvent, type PaymentEvent } from "../../apps/hosted/src/hosted/billing/payment.js";
 import { chromium, type Page } from "playwright";
-import { passwordDigest, tokenDigest } from "../../src/hosted/accounts/credentials.js";
-import { ReviewSession } from "../../src/core/sessions/index.js";
-import { HostedConnection } from "../../src/hosted/client.js";
+import { passwordDigest, tokenDigest } from "../../apps/hosted/src/hosted/accounts/credentials.js";
+import { ReviewSession } from "../../packages/mcp/src/core/sessions/index.js";
+import { HostedConnection } from "../../packages/mcp/src/hosted/client.js";
 
-vi.mock("../../src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "https://workspace.dev.test", HOSTED_ACCOUNT_PATH: "/membership" }));
+vi.mock("../../packages/mcp/src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "https://workspace.dev.test", HOSTED_ACCOUNT_PATH: "/membership" }));
 
 const databaseUrl = process.env.RUYI_ACCOUNT_TEST_DATABASE_URL;
 const origin = new URL("https://workspace-test.dev.test");

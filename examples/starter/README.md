@@ -47,7 +47,7 @@
 在仓库根目录运行：
 
 ```bash
-node dist/cli/index.js doctor --design examples/starter/design
+node packages/mcp/dist/packages/mcp/src/cli/index.js doctor --design examples/starter/design
 node tests/browser/starter.mjs
 ```
 

@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID, randomBytes } from 'node:crypto';
-import { ReviewServer, startSchema } from '../../dist/server/index.js';
-import { launchValidationBrowser } from '../../dist/core/browser/index.js';
+import { ReviewServer, startSchema } from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
+import { launchValidationBrowser } from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 
 // Only this test's newly created share is changed or ended. No port forwarding.
 const baseUrl = process.env.RUYI_HOSTED_TEST_ORIGIN;

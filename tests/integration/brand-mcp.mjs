@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 const pkg=JSON.parse(await readFile('package.json','utf8'));
 const c=new Client({name:'custom-client-key',version:'1'});
 try {
- await c.connect(new StdioClientTransport({command:process.execPath,args:[path.resolve('dist/cli/index.js'),'mcp'],stderr:'pipe'}));
+ await c.connect(new StdioClientTransport({command:process.execPath,args:[path.resolve('packages/mcp/dist/packages/mcp/src/cli/index.js'),'mcp'],stderr:'pipe'}));
  assert.equal(c.getServerVersion().name,'ruyi-design-mcp');
  assert.equal(c.getServerVersion().version,pkg.version);
  const verbs=['start_review','get_review_context','prepare_update','claim_batch','get_feedback_context','update_feedback','publish_revision','set_feedback_location','end_review'];

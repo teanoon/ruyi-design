@@ -10,7 +10,7 @@ const checkpointFile=path.join(state,'website-design-publication.json');
 const prior=await readFile(checkpointFile,'utf8').then(JSON.parse).catch(()=>null);
 const expectedBaseRevision=prior?.key===key?prior.expectedBaseRevision:original.revisionId;
 await writeFile(checkpointFile,JSON.stringify({key,expectedBaseRevision,sessionId:original.sessionId}),{mode:0o600});
-const transport=new StdioClientTransport({command:process.execPath,args:[path.join(root,'dist/cli/index.js'),'mcp'],stderr:'inherit',env:{...process.env,NODE_EXTRA_CA_CERTS:process.env.NODE_EXTRA_CA_CERTS??'/tmp/ruyi-local/gateway-ca.crt'}}),client=new Client({name:'website-account-admin-design-author',version:'1'});
+const transport=new StdioClientTransport({command:process.execPath,args:[path.join(root,'packages/mcp/dist/packages/mcp/src/cli/index.js'),'mcp'],stderr:'inherit',env:{...process.env,NODE_EXTRA_CA_CERTS:process.env.NODE_EXTRA_CA_CERTS??'/tmp/ruyi-local/gateway-ca.crt'}}),client=new Client({name:'website-account-admin-design-author',version:'1'});
 async function call(name,arguments_){const r=await client.callTool({name,arguments:arguments_},undefined,{timeout:600000});const d=JSON.parse(r.content[0].text);if(r.isError)throw Error(d.error?.message??'Design operation failed');return d;}
 try{
  await client.connect(transport);await client.readResource({uri:'ruyi-design://guides/review'});

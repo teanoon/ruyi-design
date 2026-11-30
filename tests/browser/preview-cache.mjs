@@ -5,7 +5,7 @@ import { createServer, request } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { ReviewServer, startSchema } from "../../dist/server/index.js";
+import { ReviewServer, startSchema } from "../../packages/mcp/dist/packages/mcp/src/server/index.js";
 import { exercisePreviewStateSwitches, exerciseStarterPageStates } from "./preview-state-switch.mjs";
 
 const sharedFiles = ["pages.css", "login.js"];

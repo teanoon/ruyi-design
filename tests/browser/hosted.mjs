@@ -8,8 +8,8 @@ import { Pool } from 'pg';
 import { S3Client, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { launchValidationBrowser } from '../../dist/core/browser/index.js';
-import { BRAND } from '../../dist/contracts/brand.js';
+import { launchValidationBrowser } from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
+import { BRAND } from '../../packages/mcp/dist/packages/shared/src/contracts/brand.js';
 
 const baseUrl = process.env.RUYI_HOSTED_TEST_ORIGIN;
 assert(baseUrl === 'https://localhost:8443', 'Set RUYI_HOSTED_TEST_ORIGIN=https://localhost:8443 for the local k8s service');
@@ -36,7 +36,7 @@ async function forward() {
 }
 const errors = [];
 async function connect() {
-  transport = new StdioClientTransport({ command: process.execPath, args: [path.resolve('dist/cli/index.js'), 'mcp'], env: process.env, stderr: 'pipe' });
+  transport = new StdioClientTransport({ command: process.execPath, args: [path.resolve('packages/mcp/dist/packages/mcp/src/cli/index.js'), 'mcp'], env: process.env, stderr: 'pipe' });
   // Protocol failures are reported without credentials or private URLs.
   client = new Client({ name: 'hosted-browser-acceptance', version: '1' });
   await client.connect(transport);

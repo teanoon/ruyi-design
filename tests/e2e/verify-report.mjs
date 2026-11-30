@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {launchValidationBrowser} from '../../dist/core/browser/index.js';
+import {launchValidationBrowser} from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 import {writeReport} from './report.mjs';
 const[directory,url]=process.argv.slice(2);assert(directory&&url,'Usage: node tests/e2e/verify-report.mjs <run-directory> <local-report-url>');assert(['127.0.0.1','localhost'].includes(new URL(url).hostname));
 const result=JSON.parse(await readFile(path.join(directory,'result.json'),'utf8'));const{browser}=await launchValidationBrowser();

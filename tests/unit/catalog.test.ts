@@ -6,10 +6,10 @@ import {
   loadCatalog,
   validateReferences,
   safeFile,
-} from "../../src/core/catalog/index.js";
-import { manifestSchema, combinations } from "../../src/contracts/catalog.js";
-import { snapshot } from "../../src/core/revisions/index.js";
-import { isBridgeMessage } from "../../src/contracts/bridge.js";
+} from "../../packages/shared/src/core/catalog/index.js";
+import { manifestSchema, combinations } from "../../packages/shared/src/contracts/catalog.js";
+import { snapshot } from "../../packages/mcp/src/core/revisions/index.js";
+import { isBridgeMessage } from "../../packages/shared/src/contracts/bridge.js";
 
 describe("prototype catalog", () => {
   it("loads the shared starter, only declares valid device combinations and preserves component reuse", async () => {

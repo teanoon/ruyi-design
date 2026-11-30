@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { ReviewServer, startSchema } from '../../dist/server/index.js';
+import { ReviewServer, startSchema } from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'ruyi-popup-comments-'));
 const design = path.join(root, 'design');

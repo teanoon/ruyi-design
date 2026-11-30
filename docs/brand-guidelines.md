@@ -6,7 +6,7 @@
 
 ## 标志
 
-最终标志采用提交墙方印：七行绿色方格填充圆角方印，叠加白色如意。五档绿度体现持续雕琢的积累感，24px 及以下减弱背景纹理。方印图案来自用户确认版本 `f1a705f1`，透明与紧裁适配随最终工作区版本 `6c0bfd72` 批准。资产位于 `src/browser/assets/`，构建后位于 `dist/workspace/`：
+最终标志采用提交墙方印：七行绿色方格填充圆角方印，叠加白色如意。五档绿度体现持续雕琢的积累感，24px 及以下减弱背景纹理。方印图案来自用户确认版本 `f1a705f1`，透明与紧裁适配随最终工作区版本 `6c0bfd72` 批准。资产位于 `packages/shared/src/browser/assets/`，构建后位于各产品的 `dist/workspace/`：
 
 - `ruyi-mark.svg`：按方印边界紧裁的透明符号（viewBox 为 `5 5 54 54`），兼作 SVG favicon；界面推荐 24–40px。
 - `ruyi-mark-mono.svg`：同一方印和如意镂空轮廓的单色适配，内联时跟随 `currentColor`；用于单色印刷，不是另一套候选标志。
@@ -16,7 +16,7 @@
 
 ## 令牌和使用
 
-`src/browser/styles/brand.css` 按基础 → 语义 → 控件分层。组件消费语义令牌，桥接覆盖层消费 `src/contracts/brand.ts` 中相同的品牌颜色。
+`packages/shared/src/browser/styles/brand.css` 按基础 → 语义 → 控件分层。组件消费语义令牌，桥接覆盖层消费 `packages/shared/src/contracts/brand.ts` 中相同的品牌颜色。
 
 | 用途 | 色值 |
 | --- | --- |

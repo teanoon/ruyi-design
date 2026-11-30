@@ -1,32 +1,18 @@
 {
-  "name": "@littlehobby/ruyi-design",
-  "version": "0.7.0",
-  "description": "如意设计 · Ruyi Design — local interactive prototype preview and review",
+  "name": "ruyi-design-workspace",
+  "private": true,
   "type": "module",
-  "license": "Apache-2.0",
   "engines": {
     "node": ">=24.0.0"
   },
-  "bin": {
-    "ruyi-design": "dist/cli/index.js"
-  },
-  "files": [
-    "dist",
-    "!dist/**/*.tgz",
-    "!dist/release-*.json",
-    "skills",
-    "schemas",
-    "examples/starter",
-    "docs",
-    "!docs/articles/**",
-    "LICENSE",
-    "THIRD_PARTY_NOTICES.md",
-    "README.md",
-    "README.zh-CN.md"
+  "workspaces": [
+    "packages/mcp",
+    "apps/hosted",
+    "packages/shared"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json && node scripts/configure-hosted-service.mjs && vite build && node scripts/build-bridge.mjs && node scripts/export-schema.mjs",
+    "build": "npm run build:mcp && npm run build:website",
     "test": "vitest run",
     "test:browser": "node tests/browser/workflow.mjs",
     "test:package": "node tests/package/install.mjs",
@@ -35,7 +21,6 @@
     "test:gateway": "node tests/browser/gateway.mjs",
     "test:preview-cache": "node tests/browser/preview-cache.mjs",
     "preview:starter": "node scripts/preview-starter.mjs",
-    "prepack": "node scripts/build-profile.mjs release",
     "test:deleted": "node tests/browser/deleted.mjs",
     "test:brand": "node tests/integration/brand-mcp.mjs && node tests/browser/brand.mjs",
     "preview:design": "node scripts/preview-design.mjs",
@@ -44,7 +29,7 @@
     "test:archive": "node tests/browser/archive.mjs",
     "test:conversation": "node tests/browser/conversation.mjs",
     "test:shortcuts": "node tests/browser/shortcuts.mjs",
-    "pack:local": "npm pack --pack-destination dist",
+    "pack:local": "npm run build:mcp && node -e \"require('node:fs').mkdirSync('dist', {recursive:true})\" && npm pack --workspace packages/mcp --pack-destination dist --ignore-scripts",
     "release:prepare": "node scripts/release.mjs prepare",
     "release:publish": "node scripts/release.mjs publish",
     "test:discovery": "node tests/integration/browser-discovery.mjs",
@@ -56,35 +41,16 @@
     "test:hosted": "node scripts/test-hosted.mjs",
     "test:hosted:browser": "node tests/e2e/hosted.mjs",
     "build:local": "node scripts/build-profile.mjs local",
-    "test:e2e": "node tests/e2e/hosted.mjs"
-  },
-  "dependencies": {
-    "@aws-sdk/client-s3": "3.1167.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "acorn": "8.15.0",
-    "alipay-sdk": "4.14.0",
-    "fastify": "5.12.8",
-    "nodemailer": "10.6.1",
-    "parse5": "8.1.1",
-    "pg": "8.23.1",
-    "playwright": "1.65.0",
-    "postcss-value-parser": "4.2.0",
-    "zod": "4.6.7"
+    "test:e2e": "node tests/e2e/hosted.mjs",
+    "build:mcp": "npm run build --workspace packages/mcp",
+    "build:website": "npm run build --workspace apps/hosted",
+    "typecheck:mcp": "tsc --noEmit -p packages/mcp/tsconfig.json",
+    "test:mcp": "vitest run --config packages/mcp/vitest.config.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "@types/nodemailer": "8.0.2",
-    "@types/pg": "8.23.1",
     "typescript": "7.0.2",
     "vite": "8.3.6",
     "vitest": "5.1.0"
-  },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/teanoon/ruyi-design.git"
   }
 }

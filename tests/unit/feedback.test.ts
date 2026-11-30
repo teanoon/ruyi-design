@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { Store } from "../../src/storage/index.js";
-import { Feedback } from "../../src/core/feedback/index.js";
+import { Store } from "../../packages/mcp/src/storage/index.js";
+import { Feedback } from "../../packages/mcp/src/core/feedback/index.js";
 
 async function fixture(
   fn: (s: Store, f: Feedback, dir: string) => Promise<void> | void,
@@ -122,7 +122,7 @@ describe("durable review workflow", () => {
       expect(archived.resolution).toBe("archived");
       expect(archived.results).toEqual(before.results);
       expect(archived.target).toEqual(before.target);
-      expect(store.get<import("../../src/core/feedback/index.js").Batch>("batch", batch.id)!.status).toBe("completed");
+      expect(store.get<import("../../packages/mcp/src/core/feedback/index.js").Batch>("batch", batch.id)!.status).toBe("completed");
       feedback.review(comment.id, "reopen");
       feedback.edit(comment.id, "Reopened, still no change needed");
       expect(feedback.review(comment.id, "archive").resolution).toBe("archived");

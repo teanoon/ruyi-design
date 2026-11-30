@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { launchValidationBrowser } from '../dist/core/browser/index.js';
+import { launchValidationBrowser } from '../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 import { collectStructure, componentMappings } from './review-structure-snapshot.mjs';
 import { samplePages } from '../design/components/ui.js';
 const root = process.cwd(), candidate = process.env.RUYI_COMPARE_BUILD === 'local', out = path.resolve(process.env.RUYI_COMPARISON_OUT ?? 'artifacts/approved-parity-20261113');
@@ -15,14 +15,14 @@ const response = await fetch(`${new URL(entry.reviewUrl).origin}/api/sessions/${
 assert(response.ok);const original = await response.json(); assert.equal(original.revision.id,revision);
 const base = new URL(entry.sharing.managementUrl).origin;
 const image = execFileSync('kubectl',['--context','kind-local','-n','ruyi-local','get','deploy/ruyi-api','-o','jsonpath={.spec.template.spec.containers[0].image}'],{encoding:'utf8'}).trim();
-const html = candidate ? await readFile('dist/workspace/index.html', 'utf8') : await (await fetch(base+'/')).text();
+const html = candidate ? await readFile('apps/hosted/dist/workspace/index.html', 'utf8') : await (await fetch(base+'/')).text();
 const bundlePaths = [...html.matchAll(/(?:src|href)="(\/assets\/[^" ]+\.(?:js|css))"/g)].map(m=>m[1]);
-const bundles=[];for(const url of bundlePaths){const local=await readFile(path.join(root,'dist/workspace',url));const body=candidate?local:Buffer.from(await(await fetch(base+url)).arrayBuffer());assert(body.equals(local),'Local fixture must use identical deployed bundles');bundles.push({path:url,sha256:createHash('sha256').update(body).digest('hex')});}
+const bundles=[];for(const url of bundlePaths){const local=await readFile(path.join(root,'apps/hosted/dist/workspace',url));const body=candidate?local:Buffer.from(await(await fetch(base+url)).arrayBuffer());assert(body.equals(local),'Local fixture must use identical deployed bundles');bundles.push({path:url,sha256:createHash('sha256').update(body).digest('hex')});}
 const manifest = JSON.parse(await readFile('design/manifest.json','utf8'));
 const scenes = manifest.pages.find(p=>p.id==='team-review').states;
 const sizes={desktop:{width:1280,height:900},mobile:{width:390,height:844}};
 const maps=[...componentMappings,['archive-pagination','归档分页','.archive-pagination','#archive-pagination']];
-const bridge=await readFile('dist/bridge/bridge.js','utf8');
+const bridge=await readFile('apps/hosted/dist/bridge/bridge.js','utf8');
 const immutable=path.join(root,'.ruyi-design/revisions',revision);
 const frameCss=(await readFile(path.join(immutable,'tokens/tokens.css'),'utf8'))+'\n'+(await readFile(path.join(immutable,'components/team-review/styles.css'),'utf8')).replace(/@import[^;]+;/g,'');
 const landscape='data:image/svg+xml;base64,'+(await readFile(path.join(immutable,'assets/landscape.svg'))).toString('base64');
@@ -64,7 +64,7 @@ function fixture(scene,device,sample){
  return {id,context,frame,prior,current};
 }
 async function setup(page,f,scene){
- if(candidate)await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin===base&&u.pathname==='/'&&route.request().isNavigationRequest())return route.fulfill({contentType:'text/html',body:html});if(u.origin===base&&/^\/assets\/[^/]+\.(js|css)$/.test(u.pathname))return route.fulfill({path:path.join(root,'dist/workspace',u.pathname),contentType:u.pathname.endsWith('.css')?'text/css':'text/javascript'});return route.fallback();});
+ if(candidate)await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin===base&&u.pathname==='/'&&route.request().isNavigationRequest())return route.fulfill({contentType:'text/html',body:html});if(u.origin===base&&/^\/assets\/[^/]+\.(js|css)$/.test(u.pathname))return route.fulfill({path:path.join(root,'apps/hosted/dist/workspace',u.pathname),contentType:u.pathname.endsWith('.css')?'text/css':'text/javascript'});return route.fallback();});
  const local=localStates.has(scene);
  await page.addInitScript(({scene,sync})=>{const native=window.fetch.bind(window);window.fetch=(input,init)=>{if(String(input).includes('/events?')){if(scene==='ended')return Promise.resolve(new Response(JSON.stringify({error:{code:'share_closed'}}),{status:410}));return Promise.resolve(new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: '+JSON.stringify({events:[],nextCursor:1,activity:'idle',localSync:sync})+'\n\n'))}}),{headers:{'Content-Type':'text/event-stream'}}))}return native(input,init)}},{scene,sync:f.context.hosted?.localSync});
  await page.route('**/r/**/pages/sample.html**',r=>r.fulfill({contentType:'text/html',body:f.frame}));

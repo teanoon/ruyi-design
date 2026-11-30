@@ -8,7 +8,7 @@ const root = await mkdtemp(path.join(os.tmpdir(), "uxai-codex-interrupt-"));
 await cp("examples/starter/design", path.join(root, "design"), {
   recursive: true,
 });
-const cli = path.resolve("dist/cli/index.js");
+const cli = path.resolve("packages/mcp/dist/packages/mcp/src/cli/index.js");
 const reports = [];
 function findInfo(o) {
   if (!o) return;

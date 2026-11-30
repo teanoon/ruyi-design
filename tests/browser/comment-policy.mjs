@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import path from 'node:path';import os from 'node:os';
 import {chromium} from 'playwright';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
 const root=await mkdtemp(path.join(os.tmpdir(),'ruyi-comment-actions-')),design=path.join(root,'design');
 await mkdir(design);
 const ids=['new','reopened','released','queued','processing','clarification','review','resolved','archived','legacy','race'];

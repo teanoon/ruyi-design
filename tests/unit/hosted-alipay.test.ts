@@ -1,6 +1,6 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { AlipayPaymentProvider } from "../../src/hosted/billing/alipay.js";
+import { AlipayPaymentProvider } from "../../apps/hosted/src/hosted/billing/alipay.js";
 
 const keys = () => generateKeyPairSync("rsa", {
   modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" },

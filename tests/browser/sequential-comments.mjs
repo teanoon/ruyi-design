@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';import {launchValidationBrowser} from '../../dist/core/browser/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';import {launchValidationBrowser} from '../../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
 const root=await mkdtemp(path.join(os.tmpdir(),'ruyi-sequential-')),design=path.join(root,'design');await mkdir(design);await mkdir('test-results/sequential-comments',{recursive:true});
 await writeFile(path.join(design,'manifest.json'),JSON.stringify({schemaVersion:1,id:'sequential',name:'连续评论回归',devices:[{id:'desktop',name:'桌面',width:1000,height:700}],pages:[{id:'home',name:'首页',states:[{id:'default',name:'默认',entries:{desktop:{path:'index.html'}}}]}]}));
 const ids=['race-a','race-b','local-a','local-b','remote-a','remote-b','archive-a','archive-b','review-a','review-b'];await writeFile(path.join(design,'index.html'),'<html><head><style>button{width:160px;height:60px;margin:20px;display:block}</style></head><body>'+ids.map(id=>`<button id="${id}">${id}</button>`).join('')+'</body></html>');

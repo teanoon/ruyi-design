@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,cp,rm} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';
 import {chromium} from 'playwright';
-import {ReviewServer,startSchema} from '../../dist/server/index.js';
+import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
 const root=await mkdtemp(path.join(os.tmpdir(),'ruyi-archive-'));
 await cp('examples/starter/design',path.join(root,'design'),{recursive:true});
 const server=await ReviewServer.start(startSchema.parse({projectRoot:root,designRoot:path.join(root,'design')}));

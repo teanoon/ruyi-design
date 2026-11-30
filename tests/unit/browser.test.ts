@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Browser } from "playwright";
-import { browserCandidates, diagnoseBrowser, launchValidationBrowser } from "../../src/core/browser/index.js";
+import { browserCandidates, diagnoseBrowser, launchValidationBrowser } from "../../packages/mcp/src/core/browser/index.js";
 
 function fakeBrowser(evaluate = async () => 2) {
   const context = { newPage: vi.fn(async () => ({ evaluate })), close: vi.fn(async () => {}) };

@@ -1,10 +1,11 @@
 *
 !package.json
 !package-lock.json
-!dist/
-!dist/**
+!apps/
+!apps/hosted/
+!apps/hosted/package.json
+!apps/hosted/dist/
+!apps/hosted/dist/**
 !deploy/
 !deploy/hosted/
 !deploy/hosted/Dockerfile
-dist/**/*.tgz
-dist/release-*.json

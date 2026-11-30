@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { launchValidationBrowser } from '../dist/core/browser/index.js';
-import { routedUrl } from '../dist/contracts/urls.js';
+import { launchValidationBrowser } from '../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
+import { routedUrl } from '../packages/mcp/dist/packages/shared/src/contracts/urls.js';
 const root=path.resolve(import.meta.dirname,'..');
 const entry=JSON.parse(await readFile(path.join(root,'.ruyi-design/hosted-entry.json'),'utf8'));
 const ownerUrl=new URL(entry.sharing.managementUrl);const token=new URLSearchParams(ownerUrl.hash.slice(1)).get('token');

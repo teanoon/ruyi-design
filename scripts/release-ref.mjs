@@ -1,4 +1,4 @@
-import { command } from "./release.mjs";
+import { command, mcpWorkspace, validateMetadata } from "./release.mjs";
 import { fileURLToPath } from "node:url";
 import { appendFile } from "node:fs/promises";
 
@@ -12,8 +12,16 @@ export function releaseRef(ref, version, run = command) {
   if (!target) throw new Error("Ref must be main, a full commit SHA or the matching version tag");
   const sha = run("git", ["rev-parse", "--verify", `${target}^{commit}`], { capture: true });
   run("git", ["merge-base", "--is-ancestor", sha, "refs/remotes/origin/main"], { capture: true });
-  const pkg = JSON.parse(run("git", ["show", `${sha}:package.json`], { capture: true }));
+  let rawManifest;
+  try {
+    rawManifest = run("git", ["show", `${sha}:${mcpWorkspace}/package.json`], { capture: true });
+  } catch (error) {
+    throw new Error("Target commit lacks the MCP workspace manifest and cannot use independent MCP release", { cause: error });
+  }
+  const pkg = JSON.parse(rawManifest);
   if (pkg.version !== version) throw new Error("Requested version does not match target commit");
+  const lock = JSON.parse(run("git", ["show", `${sha}:package-lock.json`], { capture: true }));
+  validateMetadata(pkg, lock, version);
   return sha;
 }
 export function releaseTarget(env, run = command) {

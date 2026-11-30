@@ -3,9 +3,9 @@ import { chmod, lstat, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs
 import { randomBytes, randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { HostedKeyStore } from "../../src/hosted/account-key.js";
+import { HostedKeyStore } from "../../packages/mcp/src/hosted/account-key.js";
 
-vi.mock("../../src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "https://ruyi.dev.test", HOSTED_ACCOUNT_PATH: "/membership" }));
+vi.mock("../../packages/mcp/src/contracts/hosted-service-origin.js", () => ({ HOSTED_SERVICE_ORIGIN: "https://ruyi.dev.test", HOSTED_ACCOUNT_PATH: "/membership" }));
 afterEach(() => vi.unstubAllGlobals());
 
 describe("protected hosted plugin credentials", () => {

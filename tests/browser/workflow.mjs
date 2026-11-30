@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 export async function workflow({
-  cli = path.resolve("dist/cli/index.js"),
+  cli = path.resolve("packages/mcp/dist/packages/mcp/src/cli/index.js"),
   starter = path.resolve("examples/starter/design"),
   screenshot = true,
 } = {}) {

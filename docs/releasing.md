@@ -2,19 +2,19 @@
 
 This process publishes `@littlehobby/ruyi-design` to npmjs. Design publication through `ruyi_design_publish_revision` is a separate local preview operation.
 
-The MCP server, CLI, and npm package use the version in `package.json` and `package-lock.json`. Their Git tags have the form `vVERSION`. The hosted website uses `config/website.json` and `web-vVERSION` tags. Only changes that affect the package require a package version bump. Website tags are outside the npm publish trigger. See [website deployment](../deploy/fc/README.md).
+The MCP server, CLI, and npm package use the version in `packages/mcp/package.json` and its workspace entry in the root `package-lock.json`. Their Git tags have the form `vVERSION`. The hosted website uses `config/website.json` and `web-vVERSION` tags. Only changes that affect the package require a package version bump. Website tags are outside the npm publish trigger. See [website deployment](../deploy/fc/README.md).
 
-Use Node 24+, npm 11.5.1+ (the workflow pins npm 11.17.0 for upload), Git and `tar`. Install dependencies with `npm ci --ignore-scripts`. The GitHub package-release workflow does not install, discover or launch a browser. Optional local browser regressions require an installed Playwright Chromium. Consumer runtime browser selection is described in [Getting started](getting-started.md).
+Use Node 24+, npm 11.5.1+ (the workflow pins npm 11.17.0 for upload), Git and `tar`. Install dependencies for npm release with `npm ci --workspace packages/mcp --include-workspace-root --ignore-scripts`. The GitHub package-release workflow does not install, discover or launch a browser. Optional local browser regressions require an installed Playwright Chromium. Consumer runtime browser selection is described in [Getting started](getting-started.md).
 
 ## Prepare a committed version
 
-Choose the version deliberately; the scripts never increment it. Use `npm version <version> --no-git-tag-version` to update package.json and package-lock.json together, review and commit the changes. The working tree must be completely clean, including untracked files. Stable versions use `latest`; prereleases default to `next` and may use another non-latest tag. Existing npm versions cannot be overwritten.
+Choose the version deliberately; the scripts never increment it. Use `npm version <version> --workspace packages/mcp --no-git-tag-version` to update the workspace manifest and root lockfile together, review and commit the changes. The working tree must be completely clean, including untracked files. Stable versions use `latest`; prereleases default to `next` and may use another non-latest tag. Existing npm versions cannot be overwritten.
 
 ```bash
 npm run release:prepare -- --version 0.1.0 --tag latest
 ```
 
-Preparation checks the exact Git commit, package/lock identity, repository, public registry/access and `Apache-2.0` license in both package and lock metadata. A read-only npmjs lookup rejects duplicate versions and fails on network/permission errors; only HTTP 404 means the package is absent. Preparation builds the runtime before running typecheck, unit and HTTP integration tests, release tests and any selected browser regressions. It packages that build with lifecycle scripts disabled. The archive must contain the complete Apache-2.0 LICENSE and THIRD_PARTY_NOTICES.md, with matching license metadata. Preparation installs the archive in a temporary project without dev dependencies, exercises CLI/skill/MCP behavior and the browser workflow when selected, then runs:
+Preparation checks the exact Git commit, package/lock identity, repository, public registry/access and `Apache-2.0` license in both package and lock metadata. A read-only npmjs lookup rejects duplicate versions and fails on network/permission errors; only HTTP 404 means the package is absent. Preparation builds the MCP workspace and its shared inputs before running typecheck, unit and HTTP integration tests, release tests and any selected browser regressions. It packages that build with lifecycle scripts disabled. The archive must contain the complete Apache-2.0 LICENSE and THIRD_PARTY_NOTICES.md, with matching license metadata. Preparation installs the archive in a temporary project without dev dependencies, exercises CLI/skill/MCP behavior and the browser workflow when selected, then runs:
 
 ```bash
 npm publish /absolute/path/to/dist/littlehobby-ruyi-design-0.1.0.tgz --dry-run --ignore-scripts --access public --registry=https://registry.npmjs.org/ --tag latest
@@ -63,12 +63,12 @@ Configure these external prerequisites as maintainer actions:
 
 ### Publish by pushing a version tag
 
-First commit the package.json and package-lock.json version change and push it to main. Once this workflow change is on main, tag the intended main commit and push that specific tag:
+First commit the MCP workspace manifest and root lockfile version change and push it to main. Once this workflow change is on main, tag the intended main commit and push that specific tag:
 
 ```bash
 git switch main
 git pull --ff-only origin main
-# Confirm package.json and package-lock.json both contain 0.3.0.
+# Confirm the MCP workspace manifest and lock entry both contain 0.3.0.
 git tag -a v0.3.0 -m "Release 0.3.0"
 git push origin v0.3.0
 ```
@@ -77,7 +77,7 @@ Pushing `v0.3.0` selects version `0.3.0` and npm dist-tag `latest`. Prerelease t
 
 Pushing a release tag is the maintainer's explicit authorization to distribute that version under the current Apache-2.0 license, with the maintainer responsible for package scope permission. This does not grant account permissions. Before pushing the tag, verify npm trust and the GitHub environment allow the intended deployment. The workflow keeps any configured environment approval; fully automatic publication requires no mandatory reviewer gate. No per-release npm browser confirmation or NPM_TOKEN is used.
 
-The trusted main checkout resolves release inputs before target code is executed, then passes the resolved commit, version and dist-tag to preparation and publication. Ordinary pushes to main remain non-publishing. Do not move or reuse release tags; use a new version if another release is needed.
+The trusted main checkout resolves release inputs before target code is executed, then passes the resolved commit, version and dist-tag to preparation and publication. The selected commit must contain the MCP workspace manifest and matching lock entry. Existing tags from before the workspace split stay at their original commits. After the split lands on main, use a manual dispatch targeting a compatible commit if that version’s existing tag points to the earlier layout. Do not move or reuse release tags; use a new version if another release is needed.
 
 ### Manual fallback
 

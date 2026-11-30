@@ -6,7 +6,7 @@ import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 const root=path.resolve(import.meta.dirname,'..');
 const ca=process.env.NODE_EXTRA_CA_CERTS??'/tmp/ruyi-local/gateway-ca.crt';await access(ca);
 const client=new Client({name:'product-design-local-workspace',version:'1'});
-await client.connect(new StdioClientTransport({command:process.execPath,args:[path.join(root,'dist/cli/index.js'),'mcp'],stderr:'inherit',env:{...process.env,NODE_EXTRA_CA_CERTS:ca}}));
+await client.connect(new StdioClientTransport({command:process.execPath,args:[path.join(root,'packages/mcp/dist/packages/mcp/src/cli/index.js'),'mcp'],stderr:'inherit',env:{...process.env,NODE_EXTRA_CA_CERTS:ca}}));
 const response=await client.callTool({name:'ruyi_design_start_review',arguments:{projectRoot:root,designRoot:path.join(root,'design'),dataRoot:path.join(root,'.ruyi-design'),host:'127.0.0.1',port:4181,previewPort:4182}},undefined,{timeout:120000});
 if(response.isError)throw Error('Cannot restore the product design workspace');
 const info=JSON.parse(response.content[0].text);await writeFile(path.join(root,'.ruyi-design/hosted-entry.json'),JSON.stringify(info,null,2),{mode:0o600});

@@ -6,15 +6,25 @@
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
     "rootDir": ".",
     "noEmit": true
   },
   "include": [
-    "src/**/*.ts",
+    "apps/**/*.ts",
+    "packages/**/*.ts",
     "tests/**/*.ts",
-    "vite.config.ts",
     "vitest.config.ts"
+  ],
+  "exclude": [
+    "**/dist/**",
+    "**/node_modules/**"
   ]
 }

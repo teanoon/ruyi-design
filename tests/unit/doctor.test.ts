@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { collectDoctor, doctorExitCode, renderDoctor } from "../../src/cli/doctor.js";
-import type { BrowserDiagnostics } from "../../src/core/browser/index.js";
-import { packageVersion } from "../../src/core/runtime.js";
+import { collectDoctor, doctorExitCode, renderDoctor } from "../../packages/mcp/src/cli/doctor.js";
+import type { BrowserDiagnostics } from "../../packages/mcp/src/core/browser/index.js";
+import { packageVersion } from "../../packages/mcp/src/core/runtime.js";
 
 const edge: BrowserDiagnostics = {
   available: true, source: "system", channel: "msedge", version: "157.0.4341.42",

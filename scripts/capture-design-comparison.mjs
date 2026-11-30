@@ -5,10 +5,10 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { ReviewServer, startSchema } from '../dist/server/index.js';
-import { launchValidationBrowser } from '../dist/core/browser/index.js';
-import { routedUrl } from '../dist/contracts/urls.js';
-import { hostedServiceOrigin } from '../dist/contracts/hosted-service.js';
+import { ReviewServer, startSchema } from '../packages/mcp/dist/packages/mcp/src/server/index.js';
+import { launchValidationBrowser } from '../packages/mcp/dist/packages/mcp/src/core/browser/index.js';
+import { routedUrl } from '../packages/mcp/dist/packages/shared/src/contracts/urls.js';
+import { hostedServiceOrigin } from '../packages/mcp/dist/packages/mcp/src/contracts/hosted-service.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = process.env.RUYI_COMPARISON_OUT ? path.resolve(process.env.RUYI_COMPARISON_OUT) : path.join(root, 'reports/design-implementation-review'); await mkdir(path.join(out, 'images'), { recursive: true });

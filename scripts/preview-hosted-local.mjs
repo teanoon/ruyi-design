@@ -7,7 +7,7 @@ const { values } = parseArgs({ options: { 'rebind-origin': { type: 'boolean' } }
 const root = path.resolve(import.meta.dirname, '..');
 const state = '/tmp/ruyi-local';
 const project = path.join(state, 'acceptance');
-const { hostedServiceOrigin } = await import('../dist/contracts/hosted-service.js');
+const { hostedServiceOrigin } = await import('../packages/mcp/dist/packages/mcp/src/contracts/hosted-service.js');
 const hostedBaseUrl = hostedServiceOrigin();
 await mkdir(project, { recursive: true, mode: 0o700 });
 // Preserve edits and feedback when this preview process is restarted.
@@ -15,7 +15,7 @@ await cp(path.join(root, 'examples/starter/design'), path.join(project, 'design'
 // An explicit endpoint migration verifies the existing remote identity before
 // changing the local association. No share or feedback is recreated.
 if (values['rebind-origin']) {
-  const { ReviewSession } = await import('../dist/core/sessions/index.js');
+  const { ReviewSession } = await import('../packages/mcp/dist/packages/mcp/src/core/sessions/index.js');
   const session = await ReviewSession.open(project, path.join(project, 'design'));
   try {
     session.hosted?.close();
@@ -28,7 +28,7 @@ if (values['rebind-origin']) {
   } finally { session.close(); }
 }
 const client = new Client({ name: 'ruyi-local-user-acceptance', version: '1' });
-const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(root, 'dist/cli/index.js'), 'mcp'], stderr: 'inherit',
+const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(root, 'packages/mcp/dist/packages/mcp/src/cli/index.js'), 'mcp'], stderr: 'inherit',
   env: { ...process.env, NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS ?? path.join(state, 'gateway-ca.crt') } });
 await client.connect(transport);
 const result = await client.callTool({ name: 'ruyi_design_start_review', arguments: { projectRoot: project, designRoot: path.join(project, 'design'), host: '127.0.0.1', port: 4173, previewPort: 4174, share: true } }, undefined, { timeout: 120000 });

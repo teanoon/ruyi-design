@@ -1,12 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { command } from "../../scripts/release.mjs";
+import { command, mcpWorkspace, packageName } from "../../scripts/release.mjs";
 import { releaseTarget } from "../../scripts/release-ref.mjs";
+
+const manifest = JSON.parse(await readFile(new URL("../../packages/mcp/package.json", import.meta.url), "utf8"));
 
 async function repository(version, check) {
   const root = await mkdtemp(path.join(os.tmpdir(), "ruyi-release-target-"));
@@ -17,11 +19,20 @@ async function repository(version, check) {
     git("config", "user.name", "Release test");
     git("config", "user.email", "release-test@example.invalid");
     await writeFile(path.join(root, "package.json"), JSON.stringify({ version }));
-    git("add", "package.json"); git("commit", "-m", "fixture");
+    git("add", "package.json"); git("commit", "-m", "historical mixed project");
+    const historical = git("rev-parse", "HEAD");
+    await mkdir(path.join(root, mcpWorkspace), { recursive: true });
+    await writeFile(path.join(root, mcpWorkspace, "package.json"), JSON.stringify({ ...manifest, version }));
+    await writeFile(path.join(root, "package-lock.json"), JSON.stringify({ packages: {
+      "": { workspaces: [mcpWorkspace] },
+      [mcpWorkspace]: { name: packageName, version, license: manifest.license },
+      [`node_modules/${packageName}`]: { resolved: mcpWorkspace, link: true },
+    } }));
+    git("add", mcpWorkspace, "package-lock.json"); git("commit", "-m", "workspace fixture");
     const sha = git("rev-parse", "HEAD");
     git("update-ref", "refs/remotes/origin/main", sha);
     const event = { GITHUB_REPOSITORY: "teanoon/ruyi-design", GITHUB_EVENT_NAME: "push", GITHUB_REF: `refs/tags/v${version}`, GITHUB_SHA: sha, RELEASE_DELETED: "false" };
-    await check({ root, run, git, sha, event });
+    await check({ root, run, git, sha, historical, event });
   } finally { await rm(root, { recursive: true, force: true }); }
 }
 
@@ -73,4 +84,10 @@ test("tag release rejects version mismatch, moved tags and commits outside main"
   assert.throws(() => releaseTarget({ ...event, GITHUB_SHA: git("rev-parse", "HEAD") }, run), /merge-base/);
   git("update-ref", "refs/remotes/origin/main", git("rev-parse", "HEAD"));
   assert.throws(() => releaseTarget(event, run), /triggering event commit/);
+}));
+
+
+test("trusted historical tag fails before target code can run", () => repository("0.3.0", async ({ git, run, historical, event }) => {
+  git("tag", "v0.3.0", historical);
+  assert.throws(() => releaseTarget({ ...event, GITHUB_SHA: historical }, run), /lacks the MCP workspace manifest/);
 }));

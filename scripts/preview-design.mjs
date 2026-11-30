@@ -5,7 +5,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const client = new Client({ name: "ruyi-design-product-preview", version: "0.1.0" });
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [path.join(root, "dist/cli/index.js"), "mcp"],
+  args: [path.join(root, "packages/mcp/dist/packages/mcp/src/cli/index.js"), "mcp"],
   stderr: "inherit",
 });
 await client.connect(transport);

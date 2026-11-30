@@ -1,0 +1,48 @@
+{
+  "name": "@littlehobby/ruyi-design",
+  "version": "0.7.0",
+  "description": "如意设计 · Ruyi Design — local interactive prototype preview and review",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "bin": {
+    "ruyi-design": "dist/packages/mcp/src/cli/index.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teanoon/ruyi-design.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "acorn": "8.15.0",
+    "fastify": "5.12.8",
+    "parse5": "8.1.1",
+    "playwright": "1.65.0",
+    "postcss-value-parser": "4.2.0",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-workspace.mjs mcp",
+    "prepack": "node ../../scripts/build-profile.mjs release"
+  },
+  "files": [
+    "dist/packages/mcp/src",
+    "dist/packages/shared/src",
+    "dist/workspace",
+    "dist/bridge",
+    "skills",
+    "schemas",
+    "examples/starter",
+    "docs",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "README.zh-CN.md"
+  ]
+}
