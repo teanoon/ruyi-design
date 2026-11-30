@@ -2,22 +2,26 @@ import {pages,keys} from './data.js';
 import {pricing,membership,orders} from './views-membership.js';
 import {assignReviewIds,consoleShell,dialog,field,submit,button,esc} from './ui.js';
 import {home,guide,auth} from './views-public.js';
+import {setHomepageMemberState} from './views-home.js';
 import {projectList,projectDetail,keySettings,accountSettings,reauthDialog,demoKey} from './views-console.js';
 import {forbidden,overview,accountAdmin,planAdmin,subscriptions,commercialOrders,audits} from './views-admin.js';
 const params=new URLSearchParams(location.search);
 const retired={'console-claim':'console-membership','plugin-connection':'site-guide','admin-projects':'admin-overview','admin-keys':'admin-overview','admin-quotas':'admin-plans','admin-jobs':'admin-overview'};
 const initial=params.get('screen')??'site-home';
 const model={page:retired[initial]??initial,scene:params.get('state')??'default',search:'',extraProjects:[],menu:false,reauthed:false,reauth:false,pending:null,roleGranted:false};
+let memberSignedIn=model.page==='site-home'&&model.scene==='signed-in';
 const app=document.getElementById('portal-app');let toastTimer;
 const router={'site-home':home,'site-pricing':pricing,'site-guide':guide,'console-projects':projectList,'console-project':projectDetail,'console-membership':membership,'console-orders':orders,'console-keys':keySettings,'console-account':accountSettings,'admin-overview':overview,'admin-accounts':accountAdmin,'admin-plans':planAdmin,'admin-subscriptions':subscriptions,'admin-orders':commercialOrders,'admin-audit':audits};
 function toast(message){const n=document.getElementById('portal-announcement');n.hidden=false;n.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{n.hidden=true},4000)}
-function go(page,scene='default'){if(!pages.some(p=>p[0]===page))return;if(page!==model.page||page!=='admin-audit')model.search='';model.page=page;model.scene=scene;model.menu=false;model.reauth=false;model.customDialog='';const url=new URL(location.href);url.searchParams.set('screen',page);url.searchParams.set('state',scene);history.replaceState(null,'',url);render();window.scrollTo({top:0,behavior:'instant'})}
+function go(page,scene='default'){if(!pages.some(p=>p[0]===page))return;if(page==='site-home'&&memberSignedIn)scene='signed-in';if(page!==model.page||page!=='admin-audit')model.search='';model.page=page;model.scene=scene;model.menu=false;model.reauth=false;model.customDialog='';const url=new URL(location.href);url.searchParams.set('screen',page);url.searchParams.set('state',scene);history.replaceState(null,'',url);render();window.scrollTo({top:0,behavior:'instant'})}
 function scene(value){go(model.page,value)}
+
 function render(){
  document.title=(pages.find(p=>p[0]===model.page)?.[1]??'如意设计')+' · 如意设计';
  let content=model.page.startsWith('account-')?auth(model):(router[model.page]??home)(model);
  if(model.page.startsWith('console-')||model.page.startsWith('admin-')||model.page==='plugin-connection')content=model.scene==='forbidden'?forbidden():consoleShell(model,content);
  app.innerHTML=content;
+ if(model.page==='site-home')setHomepageMemberState(app,model.scene==='signed-in');
  assignReviewIds(app);
  if(model.reauth){app.querySelectorAll('dialog,.modal-scrim').forEach(n=>n.remove());app.insertAdjacentHTML('beforeend',reauthDialog())}
  if(model.customDialog){app.querySelectorAll('dialog,.modal-scrim').forEach(n=>n.remove());app.insertAdjacentHTML('beforeend',model.customDialog)}
@@ -64,7 +68,7 @@ app.addEventListener('click',async e=>{
  if(action==='billing-annual'||action==='billing-monthly'){model.annual=action==='billing-annual';render();return}
  if(action.startsWith('revoke-key:')){model.revokedKey=keys.find(key=>key[0]===action.slice(11));scene('revoke');return}
  if(action==='copy-key'||action==='copy-install'||action==='copy-invite'){const text=action==='copy-key'?demoKey:action==='copy-install'?'npx @littlehobby/ruyi-design mcp':'https://ruyi.example.test/review/field-notes';try{await navigator.clipboard.writeText(text);toast('已复制'+(action==='copy-key'?' Key':'内容'))}catch{toast('当前浏览器无法直接复制，请手动选择内容。')}return}
- if(action==='logout'){go('account-login');toast('已退出。已有在线分享不会因此结束。');return}
+ if(action==='logout'){if(model.page.startsWith('console-'))memberSignedIn=false;go('account-login');toast('已退出。已有在线分享不会因此结束。');return}
  if(action==='rename-project'){model.customDialog=dialog('重命名项目','不会改变分享链接、评论或项目身份。',field('rename-project-name','项目名称',{value:'山野拾光 · 品牌官网'}),submit('保存名称'),{form:'rename-project'});render();return}
  if(action==='open-review'){const url=new URL(location.href);url.pathname=url.pathname.replace(/portal\.html$/,'team-review.html');url.searchParams.delete('screen');url.searchParams.set('state','owner');location.assign(url.href);return}
  if(action==='view-history'){toast('已选择历史版本。评审中通过同一画布查看只读版本。');return}
@@ -83,7 +87,7 @@ app.addEventListener('submit',e=>{
  complete(name,data);
 });
 function complete(name,data){
- if(name==='login'){if((data.password??'').length<8){scene('error');return}go('console-projects');return}
+ if(name==='login'){if((data.password??'').length<8){scene('error');return}memberSignedIn=true;go('console-projects');return}
  if(name==='register'){if((data.password??'').length<12){toast('请使用至少 12 位密码。');return}go('account-register','verify-sent');return}
  if(name==='forgot-password'){go('account-recovery','sent');return}
  if(name==='reset-password'){if(data.password!==data['password-confirm']||data.password.length<12){toast('两次密码需一致，且至少 12 位。');return}go('account-recovery','success');return}

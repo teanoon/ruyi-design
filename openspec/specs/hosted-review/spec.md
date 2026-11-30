@@ -82,6 +82,20 @@
 - **WHEN** 新网站页面进入产品审核
 - **THEN** 从本项目设计工作区提供桌面/手机页面与完整关键状态，批准后才作为实现基准，不以独立HTML报告替代设计稿
 
+### Requirement: Member session on the official homepage
+
+官网首页 SHALL 根据会员会话显示适用的操作入口，并在桌面和手机均可使用。
+
+#### Scenario: Return to the homepage while signed in
+
+- **WHEN** 会员持有有效会话并访问官网首页
+- **THEN** 页眉右侧仅显示「开始使用」，首屏主按钮显示「进入工作区」，二者均进入会员工作区
+
+#### Scenario: Open the homepage without a valid member session
+
+- **WHEN** 首页没有可确认的有效会员会话，包括退出、会话失效或请求失败
+- **THEN** 首页仍可访问，页眉显示「登录」和「开始使用」，开始使用与首屏主按钮进入注册
+
 ### Requirement: Canonical website and share routes
 本地同源网站 SHALL 在 `/` 提供官网，在 `/membership` 提供会员工作区，在 `/operation` 提供独立运营后台，并在 `/share` 打开托管邀请。会员登录后 SHALL 进入 `/membership`，未认证的运营访问 SHALL 进入 `/operation/login`。路由变更 MUST 保留已有账号、订单、分享、评论和权限；原型 MUST 继续使用每分享独立来源。
 

@@ -28,7 +28,7 @@
       "states": [
         {
           "id": "default",
-          "name": "首页",
+          "name": "未登录",
           "entries": {
             "desktop": {
               "path": "pages/portal.html",
@@ -42,6 +42,26 @@
               "query": {
                 "screen": "site-home",
                 "state": "default"
+              }
+            }
+          }
+        },
+        {
+          "id": "signed-in",
+          "name": "已登录",
+          "entries": {
+            "desktop": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-home",
+                "state": "signed-in"
+              }
+            },
+            "mobile": {
+              "path": "pages/portal.html",
+              "query": {
+                "screen": "site-home",
+                "state": "signed-in"
               }
             }
           }

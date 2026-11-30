@@ -1174,6 +1174,17 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
       const sessionCookies = await page.context().cookies([base.href + "/api/account/session"]);
       expect(sessionCookies).toEqual([expect.objectContaining({ name: expect.stringMatching(/^__Secure-ruyi-session-/), path: "/membership/", httpOnly: true })]);
       expect(await page.context().cookies([base.origin + "/"])).toEqual([]);
+      const header = page.locator(".site-header");
+      await page.goto(base.origin);
+      await page.getByRole("link", { name: "进入工作区" }).waitFor();
+      expect(await header.getByRole("link", { name: "登录", exact: true }).count()).toBe(0);
+      const start = header.getByRole("link", { name: "开始使用" });
+      expect(await start.getAttribute("href")).toBe("/membership");
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      await start.click();
+      await page.waitForURL(base.href);
+      await page.setViewportSize({ width: 1280, height: 900 });
       const oldPlan = await prefixed.inject({
         method: "GET", url: "/membership/console/membership?cycle=year", headers: { host: base.host },
       });
@@ -1196,6 +1207,23 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
       await page.goto(base.origin + "/operation");
       await page.waitForURL(base.origin + "/operation/login");
       await page.getByRole("heading", { name: "登录运营工作区" }).waitFor();
+      await page.goto(base.href);
+      await page.getByRole("button", { name: "退出登录", exact: true }).click();
+      await page.waitForURL(base.origin + "/account/login");
+      await page.context().addCookies(sessionCookies);
+      const invalidSession = page.waitForResponse(response => response.url() === base.href + "/api/account/session");
+      await page.goto(base.origin);
+      expect((await invalidSession).status()).toBe(401);
+      await header.getByRole("link", { name: "登录", exact: true }).waitFor();
+      expect(await start.getAttribute("href")).toBe("/account/register");
+
+      const sessionUrl = base.href + "/api/account/session";
+      await page.route(sessionUrl, route => route.fulfill({ status: 503, json: { error: { code: "unavailable" } } }));
+      const unavailable = page.waitForResponse(response => response.url() === sessionUrl);
+      await page.reload();
+      expect((await unavailable).status()).toBe(503);
+      await page.getByRole("heading", { name: /想法落在纸上/ }).waitFor();
+      expect(await start.getAttribute("href")).toBe("/account/register");
     } finally { await browser.close(); }
   });
 
