@@ -1,0 +1,166 @@
+edition: 3.0.0
+name: ruyi-hosted-hong-kong
+access: ruyi_serverless_devs_key
+
+vars:
+  container: &container
+    region: cn-hongkong
+    runtime: custom-container
+    cpu: 1
+    memorySize: 1024
+    diskSize: 512
+    instanceConcurrency: 8
+    handler: index.handler
+    disableInjectCredentials: All
+    customContainerConfig:
+      image: ${env('RUYI_FC_IMAGE')}
+      port: 8443
+    vpcConfig:
+      vpcId: ${env('RUYI_FC_VPC_ID')}
+      vSwitchIds:
+        - ${env('RUYI_FC_VSWITCH_ID')}
+      securityGroupId: ${env('RUYI_FC_SECURITY_GROUP_ID')}
+  runtime: &runtime
+    RUYI_HOSTED_RUNTIME: fc
+    RUYI_HOSTED_DB_CA_FILE: /etc/ruyi/rds-ca.pem
+    DATABASE_URL: ${env('RUYI_FC_RUNTIME_DATABASE_URL')}
+    RUYI_HOSTED_DB_POOL_SIZE: "4"
+    RUYI_HOSTED_WORKSPACE_ORIGIN: https://ruyi-design.com/membership
+    RUYI_HOSTED_SITE_ROUTES: sections
+    RUYI_HOSTED_PREVIEW_DOMAIN: ruyi-design.com
+    RUYI_HOSTED_SIGNING_KEY: ${env('RUYI_HOSTED_SIGNING_KEY')}
+    RUYI_HOSTED_S3_ENDPOINT: https://s3.oss-cn-hongkong-internal.aliyuncs.com
+    RUYI_HOSTED_S3_REGION: cn-hongkong
+    RUYI_HOSTED_S3_ADDRESSING: virtual
+    RUYI_HOSTED_S3_BUCKET: ${env('RUYI_HOSTED_S3_BUCKET', 'ruyi-design-production')}
+    RUYI_HOSTED_S3_AUTH: fc-role
+    RUYI_HOSTED_FREE_PROJECTS: ${env('RUYI_HOSTED_FREE_PROJECTS', '2')}
+    RUYI_HOSTED_FREE_BYTES: ${env('RUYI_HOSTED_FREE_BYTES', '268435456')}
+    PAYMENT_ALIPAY_APP_ID: ${env('PAYMENT_ALIPAY_APP_ID')}
+    PAYMENT_ALIPAY_SELLER_ID: ${env('PAYMENT_ALIPAY_SELLER_ID')}
+    PAYMENT_ALIPAY_APP_PRIVATE_KEY: ${env('PAYMENT_ALIPAY_APP_PRIVATE_KEY')}
+    PAYMENT_ALIPAY_APP_PUBLIC_KEY: ${env('PAYMENT_ALIPAY_APP_PUBLIC_KEY')}
+    PAYMENT_ALIPAY_PUBLIC_KEY: ${env('PAYMENT_ALIPAY_PUBLIC_KEY')}
+    RUYI_HOSTED_ALIPAY_SALES: ${env('RUYI_HOSTED_ALIPAY_SALES', '0')}
+  smtp: &smtp
+    Backend__SmtpHost: ${env('Backend__SmtpHost')}
+    Backend__SmtpPort: ${env('Backend__SmtpPort')}
+    Backend__SmtpUser: ${env('Backend__SmtpUser')}
+    Backend__SmtpPassword: ${env('Backend__SmtpPassword')}
+    Backend__SmtpFrom: ${env('Backend__SmtpFrom')}
+
+resources:
+  web:
+    component: fc3
+    props:
+      <<: *container
+      functionName: ruyi-hosted-web
+      role: ${env('RUYI_FC_OSS_ROLE')}
+      disableInjectCredentials: Env
+      timeout: 300
+      internetAccess: true
+      concurrencyConfig:
+        reservedConcurrency: 12
+      environmentVariables:
+        <<: [*runtime, *smtp]
+        RUYI_HOSTED_ROLE: api
+        RUYI_HOSTED_DB_POOL_SIZE: "2"
+        RUYI_HOSTED_ALIPAY_TEST_ACCOUNT_ID: ${env('RUYI_HOSTED_ALIPAY_TEST_ACCOUNT_ID', '')}
+      triggers:
+        - triggerName: web
+          triggerType: http
+          qualifier: production
+          triggerConfig:
+            authType: anonymous
+            disableURLInternet: true
+            methods: [GET, HEAD, OPTIONS, POST, PUT, PATCH, DELETE]
+
+  maintenance:
+    component: fc3
+    props:
+      <<: *container
+      functionName: ruyi-hosted-maintenance
+      role: ${env('RUYI_FC_OSS_ROLE')}
+      disableInjectCredentials: Env
+      timeout: 300
+      internetAccess: true
+      instanceConcurrency: 1
+      concurrencyConfig:
+        reservedConcurrency: 2
+      environmentVariables:
+        <<: [*runtime, *smtp]
+        RUYI_HOSTED_ROLE: worker
+      triggers:
+        - triggerName: mail
+          triggerType: timer
+          triggerConfig:
+            cronExpression: "@every 1m"
+            enable: true
+            payload: mail
+        - triggerName: sweep
+          triggerType: timer
+          triggerConfig:
+            cronExpression: "@every 1m"
+            enable: true
+            payload: sweep
+        - triggerName: backup
+          triggerType: timer
+          triggerConfig:
+            cronExpression: "CRON_TZ=Asia/Hong_Kong 0 0 3 * * *"
+            enable: true
+            payload: backup
+        - triggerName: payments
+          triggerType: timer
+          triggerConfig:
+            cronExpression: "@every 2m"
+            enable: true
+            payload: payments
+
+  migration:
+    component: fc3
+    props:
+      <<: *container
+      functionName: ruyi-hosted-migration
+      timeout: 90
+      internetAccess: false
+      instanceConcurrency: 1
+      concurrencyConfig:
+        reservedConcurrency: 1
+      environmentVariables:
+        RUYI_HOSTED_RUNTIME: fc
+        RUYI_HOSTED_FC_MIGRATION: "1"
+        RUYI_HOSTED_DB_CA_FILE: /etc/ruyi/rds-ca.pem
+        RUYI_HOSTED_DB_POOL_SIZE: "1"
+        DATABASE_URL: ${env('RUYI_FC_ADMIN_DATABASE_URL')}
+        RUYI_FC_RUNTIME_DB_USER: ${env('DB_RUNTIME_USER')}
+
+  certificates:
+    component: fc3
+    props:
+      region: cn-hongkong
+      functionName: ruyi-hosted-certificates
+      runtime: nodejs20
+      code: ./certificates
+      handler: index.handler
+      timeout: 600
+      cpu: 0.5
+      memorySize: 512
+      diskSize: 512
+      instanceConcurrency: 1
+      internetAccess: true
+      role: ${env('RUYI_FC_CERTIFICATE_ROLE')}
+      disableInjectCredentials: Env
+      concurrencyConfig:
+        reservedConcurrency: 1
+      environmentVariables:
+        <<: *smtp
+        RUYI_ACME_ACCOUNT_KEY_BASE64: ${env('RUYI_ACME_ACCOUNT_KEY_BASE64')}
+        RUYI_ACME_CONTACT_EMAIL: ${env('RUYI_ACME_CONTACT_EMAIL', '')}
+        RUYI_ACME_ALERT_TO: ${env('RUYI_ACME_ALERT_TO', '')}
+      triggers:
+        - triggerName: renew
+          triggerType: timer
+          triggerConfig:
+            cronExpression: "0 0 1,13 * * *"
+            enable: true
+            payload: renew

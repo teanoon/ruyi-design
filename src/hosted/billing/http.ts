@@ -1,12 +1,13 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { workspaceCookie } from "../cookies.js";
-import { ensure } from "../../core/errors.js";
+import { ensure, ReviewError } from "../../core/errors.js";
 import { accountCookie } from "../accounts/http.js";
 import { csrfToken, matchesCsrf } from "../accounts/credentials.js";
 import type { HostedAccounts } from "../accounts/service.js";
 import type { HostedBilling } from "./service.js";
 import { SandboxPaymentProvider } from "./payment.js";
+import { AlipayPaymentProvider } from "./alipay.js";
 import type { HostedOperators } from "./operators.js";
 
 const amount = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
@@ -16,6 +17,7 @@ const idPath = z.object({ id: z.uuid() });
 const planId = z.string().regex(/^[a-z0-9-]{1,50}$/);
 const search = z.object({ q: z.string().trim().max(100).default("") });
 const secret = /^[A-Za-z0-9_-]{43}$/;
+const mobile = (req: FastifyRequest) => /Android|iPhone|iPod|Mobile/i.test(req.headers["user-agent"] ?? "");
 
 export function registerBillingHttp(app: FastifyInstance, origin: URL, accounts: HostedAccounts, billing: HostedBilling, operators: HostedOperators) {
   const operatorCookie = workspaceCookie(origin, "operator");
@@ -48,6 +50,18 @@ export function registerBillingHttp(app: FastifyInstance, origin: URL, accounts:
     reply.header("Set-Cookie", operatorCookie.header(value, "Strict", maxAge));
 
   app.get("/api/billing/plans", () => billing.plans());
+  app.get("/api/billing/purchase-options", async (req, reply) => {
+    reply.header("Cache-Control", "private, no-store");
+    const token = billing.checkoutAccountId && accountCookie(req, origin);
+    if (!token) return billing.purchaseOptions;
+    try {
+      const { account } = await accounts.session(token);
+      return billing.purchaseOptionsFor(account.verified ? account.id : undefined);
+    } catch (error) {
+      if (!(error instanceof ReviewError) || error.code !== "account_session_invalid") throw error;
+      return billing.purchaseOptions;
+    }
+  });
   app.get("/api/billing/orders", async req => billing.orders((await account(req)).id));
   app.get("/api/billing/membership", async req => billing.membership((await account(req)).id));
   app.post("/api/billing/checkout", async req => {
@@ -56,7 +70,7 @@ export function registerBillingHttp(app: FastifyInstance, origin: URL, accounts:
     const input = z.strictObject({
       planId, version: z.number().int().positive(), cycle, operationId: z.uuid(), consent: z.literal(true), amount, currency,
     }).parse(req.body);
-    return billing.checkout(user.id, input);
+    return billing.checkout(user.id, input, mobile(req));
   });
   app.put("/api/billing/renewal", async req => {
     const input = z.strictObject({ enable: z.boolean(), consent: z.strictObject({ amount, currency, cycle }).optional() }).parse(req.body);
@@ -69,13 +83,24 @@ export function registerBillingHttp(app: FastifyInstance, origin: URL, accounts:
   app.post("/api/billing/orders/:id/checkout", async req => {
     const user = await account(req, true);
     ensure(user.verified, "email_unverified", "请先验证邮箱。", 403);
-    return billing.resumeCheckout(user.id, idPath.parse(req.params).id);
+    return billing.resumeCheckout(user.id, idPath.parse(req.params).id, mobile(req));
   });
 
   if (billing.provider instanceof SandboxPaymentProvider) app.post("/api/billing/sandbox/:id", async req =>
     billing.sandboxPay((await account(req, true)).id, idPath.parse(req.params).id));
 
-  app.post("/api/billing/events", { bodyLimit: 32 * 1024 }, async req => {
+  const provider = billing.provider;
+  if (provider instanceof AlipayPaymentProvider) {
+    app.register(async scope => {
+      scope.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
+      scope.post("/api/billing/alipay/notify", { bodyLimit: 32 * 1024 }, async (req, reply) => {
+        ensure(Buffer.isBuffer(req.body), "invalid_payment_event", "支付宝通知必须使用表单正文。", 415);
+        const event = await provider.notification(req.body, orderId => billing.chargeFor(orderId));
+        if (event) await billing.applyEvent(event);
+        return reply.type("text/plain").send("success");
+      });
+    });
+  } else app.post("/api/billing/events", { bodyLimit: 32 * 1024 }, async req => {
     const signature = req.headers["x-ruyi-payment-signature"];
     ensure(Buffer.isBuffer(req.body), "invalid_payment_event", "支付通知必须使用原始请求正文。", 415);
     return billing.applyEvent(billing.provider.verify(req.body, typeof signature === "string" ? signature : undefined));

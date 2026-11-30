@@ -3,7 +3,10 @@ import { hostedId, type HostedState } from "../contracts/hosted.js";
 import { ensure } from "../core/errors.js";
 import { migrateBilling } from "./billing/schema.js";
 import { migrateProjects } from "./accounts/project-schema.js";
-import { migrateAccounts } from "./accounts/schema.js";
+import { migrateAccounts, migrateVerificationCodes } from "./accounts/schema.js";
+
+const hostedSchemaVersion = 1;
+const hostedExtensionsVersion = 8;
 
 export type ShareRow = {
   id: string; status: "active" | "closing" | "deleted";
@@ -11,13 +14,45 @@ export type ShareRow = {
 };
 export class HostedDatabase {
   constructor(readonly pool: Pool) {}
+  async requireCurrentSchema() {
+    const { rows: [row] } = await this.pool.query<{ hosted: number; extensions: number }>(`
+      SELECT (SELECT version FROM ruyi_hosted_schema WHERE id=1) AS hosted,
+             (SELECT version FROM ruyi_hosted_extensions WHERE id=1) AS extensions
+    `);
+    ensure(row.hosted === hostedSchemaVersion && row.extensions === hostedExtensionsVersion,
+      "incompatible_database", "Hosted database schema requires a compatible migration");
+  }
+
+  async grantRuntimeAccess(role: string) {
+    await this.transaction(async db => {
+      const { rows: [target] } = await db.query<{ allowed: boolean; schema_grant: string; database_grant: string }>(`
+        SELECT to_regrole(format('%I', $1::text)) IS NOT NULL AND $1<>current_user AND current_database()='ruyi_production' AS allowed,
+               format('GRANT USAGE ON SCHEMA %I TO %I', current_schema(), $1::text) AS schema_grant,
+               format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), $1::text) AS database_grant
+      `, [role]);
+      ensure(target.allowed, "invalid_config", "A distinct production runtime role is required");
+      await db.query(target.database_grant);
+      await db.query(target.schema_grant);
+      const { rows } = await db.query<{ command: string }>(`
+        SELECT format('GRANT %s ON TABLE %I.%I TO %I',
+          CASE WHEN tablename IN ('ruyi_hosted_schema', 'ruyi_hosted_extensions') THEN 'SELECT' ELSE 'SELECT, INSERT, UPDATE, DELETE' END,
+          schemaname, tablename, $1::text) AS command
+        FROM pg_tables WHERE schemaname=current_schema() AND tablename LIKE 'ruyi\\_%'
+      `, [role]);
+      for (const { command } of rows) await db.query(command);
+      const { rows: [access] } = await db.query<{ can_create: boolean }>(
+        "SELECT has_schema_privilege($1, current_schema(), 'CREATE') AS can_create", [role]);
+      ensure(!access.can_create, "invalid_config", "The runtime role must not have schema creation privileges");
+    });
+  }
+
   async migrate() {
     await this.transaction(async db => {
       await db.query("SELECT pg_advisory_xact_lock(174004321)");
       await db.query("CREATE TABLE IF NOT EXISTS ruyi_hosted_schema (id integer PRIMARY KEY CHECK(id=1), version integer NOT NULL)");
       const result = await db.query<{ version: number }>("SELECT version FROM ruyi_hosted_schema WHERE id=1");
       const version = result.rows[0]?.version ?? 0;
-      ensure(version === 0 || version === 1, "future_database", "Unsupported hosted database version");
+      ensure(version === 0 || version === hostedSchemaVersion, "future_database", "Unsupported hosted database version");
       if (version === 0) {
         await db.query(`CREATE TABLE IF NOT EXISTS ruyi_shares (
           id uuid PRIMARY KEY, status text NOT NULL CHECK(status IN ('active','closing','deleted')),
@@ -42,7 +77,7 @@ export class HostedDatabase {
       )`);
       const extension = await db.query<{ version: number }>("SELECT version FROM ruyi_hosted_extensions WHERE id=1");
       const accountVersion = extension.rows[0]?.version ?? 0;
-      ensure([0, 1, 2, 3, 4, 5, 6].includes(accountVersion), "future_database", "Unsupported hosted account database version");
+      ensure(accountVersion >= 0 && accountVersion <= hostedExtensionsVersion, "future_database", "Unsupported hosted account database version");
       if (accountVersion < 1) await migrateAccounts(db);
       if (accountVersion < 2) await migrateProjects(db);
       if (accountVersion < 3) await migrateBilling(db);
@@ -51,7 +86,14 @@ export class HostedDatabase {
       if (accountVersion < 6) {
         await db.query("ALTER TABLE ruyi_accounts ADD COLUMN password_changed_at timestamptz");
         await db.query("ALTER TABLE ruyi_commercial_audit ADD COLUMN result text");
-        await db.query("INSERT INTO ruyi_hosted_extensions VALUES (1, 6) ON CONFLICT (id) DO UPDATE SET version=EXCLUDED.version");
+      }
+      if (accountVersion < 7) await migrateVerificationCodes(db);
+      if (accountVersion < 8) {
+        await db.query("ALTER TABLE ruyi_orders ADD COLUMN payment_checked_at timestamptz");
+        await db.query("ALTER TABLE ruyi_refunds ADD COLUMN payment_checked_at timestamptz");
+      }
+      if (accountVersion !== hostedExtensionsVersion) {
+        await db.query("INSERT INTO ruyi_hosted_extensions VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET version=EXCLUDED.version", [hostedExtensionsVersion]);
       }
     });
   }

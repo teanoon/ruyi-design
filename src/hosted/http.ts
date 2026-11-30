@@ -12,7 +12,8 @@ import { assetHash } from "./assets.js";
 import { cursorSchema, hostedId } from "../contracts/hosted.js";
 import { BRAND } from "../contracts/brand.js";
 import { internalSitePath, legacyPageTarget } from "../contracts/site-routes.js";
-import { HOSTED_PREVIEW_QUERY } from "../contracts/urls.js";
+import { HOSTED_PREVIEW_QUERY, routedUrl } from "../contracts/urls.js";
+import { combinations } from "../contracts/catalog.js";
 import { ensure } from "../core/errors.js";
 import { accountCookie, registerAccountRoutes } from "./accounts/http.js";
 import { matchesCsrf } from "./accounts/credentials.js";
@@ -28,10 +29,11 @@ import type { HostedOperators } from "./billing/operators.js";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const mime: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff": "font/woff", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm" };
 type Ticket = { shareId: string; actorId: string; credentialHash: string; revisionId: string; until: number; accountSession?: string };
-export type HostedHttpOptions = { workspaceOrigin: string; siteRoutes?: "prefixed" | "sections"; previewDomain: string; previewPrefix?: string; signingKey: string; tls?: { cert: string; key: string }; cleanupEnabled?: boolean; accounts?: HostedAccounts; trustedProxies?: string[]; billing?: HostedBilling; operators?: HostedOperators };
+export type HostedHttpOptions = { workspaceOrigin: string; siteRoutes?: "prefixed" | "sections"; previewDomain: string; previewPrefix?: string; signingKey: string; tls?: { cert: string; key: string }; cleanupEnabled?: boolean; accounts?: HostedAccounts; trustedProxies?: string[]; billing?: HostedBilling; operators?: HostedOperators; hostOnlySessions?: boolean };
 export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
   ensure(options.signingKey.length >= 32, "invalid_config", "Preview signing key must contain at least 32 characters");
   const origin = new URL(options.workspaceOrigin);
+  const accountOrigin = options.hostOnlySessions ? new URL(origin.origin) : origin;
   const prefix = origin.pathname.replace(/\/$/, "");
   ensure((!prefix || /^(\/[a-z0-9][a-z0-9-]*)+$/.test(prefix)) && !origin.search && !origin.hash,
     "invalid_config", "Invalid hosted workspace base path");
@@ -51,7 +53,7 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
   const rate = new Map<string, { count: number; until: number }>();
   const bearer = (req: { headers: Record<string, any> }) => String(req.headers.authorization ?? "").replace(/^Bearer /, "");
   const accessCredential = (req: FastifyRequest): HostedCredential => {
-    const value = bearer(req), session = options.accounts && accountCookie(req, origin);
+    const value = bearer(req), session = options.accounts && accountCookie(req, accountOrigin);
     if (!session) return value;
     if (req.method !== "GET" && req.method !== "HEAD") {
       const csrf = req.headers["x-ruyi-csrf"];
@@ -88,6 +90,7 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
     return ticket;
   };
   const previewHost = (id: string) => `${previewPrefix}${id}.${options.previewDomain}`;
+  const previewAuthority = (id: string) => `${previewHost(id)}${origin.port ? `:${origin.port}` : ""}`;
   const previewOrigin = (id: string) => `${origin.protocol}//${previewHost(id)}${origin.port ? `:${origin.port}` : ""}`;
   const command = (req: any, shareId: string, action: string, fields: object) => service.command(accessCredential(req), { ...fields, protocolVersion: 1, shareId, operationId: req.headers["idempotency-key"] ?? randomUUID(), action });
   app.setErrorHandler((error: any, _req, reply) => {
@@ -98,7 +101,10 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
     reply.header("Cache-Control", "no-store").header("Referrer-Policy", "no-referrer").header("X-Content-Type-Options", "nosniff");
     const isWorkspace = req.headers.host === origin.host;
     if (req.url.startsWith("/health")) return;
-    const preview = req.hostname.startsWith(previewPrefix) && req.hostname.endsWith(`.${options.previewDomain}`);
+    const authority = req.headers.host ?? "";
+    const suffix = `.${options.previewDomain}${origin.port ? `:${origin.port}` : ""}`;
+    const preview = authority.startsWith(previewPrefix) && authority.endsWith(suffix)
+      && hostedId.safeParse(authority.slice(previewPrefix.length, -suffix.length)).success;
     ensure(isWorkspace || preview, "invalid_host", "Host not allowed", 403);
     if (isWorkspace) {
       ensure(!req.headers.origin || req.headers.origin === origin.origin, "invalid_origin", "Origin not allowed", 403);
@@ -124,13 +130,13 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
   app.get("/health/live", () => ({ status: "ok" }));
   app.get("/health/ready", async () => { await service.db.pool.query("SELECT 1"); await service.assets.health?.(); return { status: "ok" }; });
-  if (options.accounts) registerAccountRoutes(app, options.accounts, origin, service.projects, (token, id, discard) => service.deleteProject(token, id, discard));
+  if (options.accounts) registerAccountRoutes(app, options.accounts, accountOrigin, service.projects, (token, id, discard) => service.deleteProject(token, id, discard));
   if (options.accounts && service.projects) {
     const freeQuota = service.projects.freeQuota();
     app.get("/api/billing/free-quota", () => freeQuota);
   }
   if (!options.accounts) app.get("/api/account/session", async (_req, reply) => reply.status(204).send());
-  if (options.accounts && options.billing && options.operators) registerBillingHttp(app, origin, options.accounts, options.billing, options.operators);
+  if (options.accounts && options.billing && options.operators) registerBillingHttp(app, accountOrigin, options.accounts, options.billing, options.operators);
   app.post("/api/shares", req => {
     ensure(!options.accounts || service.projects, "hosting_disabled", "托管项目配置未完成。", 503);
     return service.create(req.body, bearer(req));
@@ -235,7 +241,7 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
     if (req.headers.host !== origin.host) {
       const ticket = verify(url.searchParams.get(HOSTED_PREVIEW_QUERY) ?? "");
       await service.assertOpen(ticket.shareId);
-      ensure(req.hostname === previewHost(ticket.shareId), "forbidden", "Preview belongs to another share", 403);
+      ensure(req.headers.host === previewAuthority(ticket.shareId), "forbidden", "Preview belongs to another share", 403);
       const row = await service.db.read(ticket.shareId);
       ensure(row.status === "active" && row.state, "share_closed", "分享已结束。", 410);
       const allowed = ticket.accountSession ? await service.accountPreviewAllowed(row, openSession(ticket.accountSession), ticket.actorId)
@@ -249,6 +255,15 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
       const file = decodeURIComponent(matched?.[2] ?? url.pathname.slice(1));
       const revision = row.state.revisions.find(r => r.id === revisionId && r.status === "published");
       ensure(revision, "revision_expired", "历史版本已过期。", 410);
+      if (sections && url.pathname === "/") {
+        const entry = combinations(revision.manifest)[0]?.entry;
+        ensure(entry, "not_found", "Preview has no published entry", 404);
+        const destination = routedUrl(url.href, `r/${revision.id}/${entry.path}`);
+        for (const [key, value] of Object.entries(entry.query ?? {})) destination.searchParams.set(key, value);
+        destination.searchParams.set(HOSTED_PREVIEW_QUERY, url.searchParams.get(HOSTED_PREVIEW_QUERY)!);
+        destination.hash = entry.hash ?? "";
+        return reply.redirect(destination.pathname + destination.search + destination.hash, 302);
+      }
       const asset = revision.files.find(f => f.path === file);
       ensure(asset, "not_found", "Resource not found", 404);
       const bytes = await service.assets.get(`${ticket.shareId}/${revision.id}/${asset.sha256}`);

@@ -8,7 +8,7 @@ import { Pool } from "pg";
 import { HostedDatabase } from "../../src/hosted/database.js";
 import { hostedHttp } from "../../src/hosted/http.js";
 import { HostedService } from "../../src/hosted/service.js";
-import { HostedAccounts, type AccountMailMessage } from "../../src/hosted/accounts/service.js";
+import { HostedAccounts, type AccountMail, type AccountMailMessage } from "../../src/hosted/accounts/service.js";
 import { accountMail } from "../../src/hosted/accounts/mail.js";
 import { HostedProjects } from "../../src/hosted/accounts/projects.js";
 import { assetHash, hostedDigest, validateHostedRevision } from "../../src/hosted/assets.js";
@@ -17,7 +17,7 @@ import { HostedBilling, paidPeriodEnd } from "../../src/hosted/billing/service.j
 import { HostedOperators } from "../../src/hosted/billing/operators.js";
 import { SandboxPaymentProvider, verifyPaymentEvent, type PaymentEvent } from "../../src/hosted/billing/payment.js";
 import { chromium, type Page } from "playwright";
-import { tokenDigest } from "../../src/hosted/accounts/credentials.js";
+import { passwordDigest, tokenDigest } from "../../src/hosted/accounts/credentials.js";
 import { ReviewSession } from "../../src/core/sessions/index.js";
 import { HostedConnection } from "../../src/hosted/client.js";
 
@@ -49,6 +49,8 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
   const schema = "accounts_test_" + randomUUID().replaceAll("-", "");
   let admin: Pool, first: Pool, second: Pool;
   let api: ReturnType<typeof hostedHttp>, other: ReturnType<typeof hostedHttp>, prefixed: ReturnType<typeof hostedHttp>;
+  let restricted: ReturnType<typeof hostedHttp>;
+  const checkoutAccountId = randomUUID();
   const mail: AccountMailMessage[] = [];
   let service: HostedService, billing: HostedBilling, operators: HostedOperators;
   const renewalCalls: string[] = [], refundCalls: string[] = [];
@@ -56,6 +58,65 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
   const callbackKey = "test-callback-key-".repeat(4);
   let insertedShare: string;
   let inbox: string;
+
+  it("replaces verification codes and counts concurrent attempts across instances", async () => {
+    const codes: string[] = [];
+    const options = {
+      origin, verificationCodeKey: "verification-code-test-key".repeat(2), queueMail: true,
+      mail: { send: async (message: Parameters<AccountMail["send"]>[0]) => {
+        if ("code" in message) codes.push(message.code);
+      } },
+    };
+    const accounts = new HostedAccounts(new HostedDatabase(first), options);
+    const peer = new HostedAccounts(new HostedDatabase(second), options);
+    const email = "verification-code@example.test";
+    const address = "192.0.2.15";
+    await accounts.register({ email, name: "Verification code", password }, address);
+    expect(codes).toHaveLength(0);
+    await Promise.all([accounts.deliverQueuedMail(), peer.deliverQueuedMail()]);
+    expect(codes[0]).toMatch(/^\d{6}$/);
+    await peer.requestMail(email, "verify", address);
+    await accounts.deliverQueuedMail();
+    expect(codes[1]).not.toBe(codes[0]);
+    const wrong = await Promise.allSettled(Array.from({ length: 5 }, () => peer.verifyCode(email, codes[0], address)));
+    expect(wrong.every(result => result.status === "rejected")).toBe(true);
+    await expect(accounts.verifyCode(email, codes[1], address)).rejects.toMatchObject({ code: "invalid_mail_code" });
+    await peer.requestMail(email, "verify", address);
+    await peer.deliverQueuedMail();
+    await first.query(`UPDATE ruyi_account_verification_codes SET expires_at=now()-interval '1 second'
+      WHERE account_id=(SELECT id FROM ruyi_accounts WHERE email=$1)`, [email]);
+    await expect(accounts.verifyCode(email, codes[2], address)).rejects.toMatchObject({ code: "invalid_mail_code" });
+    await peer.requestMail(email, "verify", address);
+    await accounts.deliverQueuedMail();
+    const attempts = await Promise.allSettled([peer.verifyCode(email, codes[3], address), accounts.verifyCode(email, codes[3], address)]);
+    expect(attempts.filter(result => result.status === "fulfilled")).toHaveLength(1);
+    const { session } = await accounts.login(email, password, address);
+    expect(session.account.verified).toBe(true);
+
+    const verificationPortal = hostedHttp(service, {
+      workspaceOrigin: origin.href, previewDomain: "preview.example.test", signingKey: "code-portal-key-".repeat(4), accounts,
+    });
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+      await openPortal(page, verificationPortal);
+      await page.goto(`${origin.origin}/account/register`);
+      const browserEmail = "verification-browser@example.test";
+      await page.getByLabel("怎么称呼你", { exact: true }).fill("Code browser fixture");
+      await page.getByLabel("邮箱", { exact: true }).fill(browserEmail);
+      await page.getByLabel("密码", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "创建账号" }).click();
+      await page.getByRole("heading", { name: "输入邮箱验证码" }).waitFor();
+      expect(await page.getByLabel("邮箱", { exact: true }).inputValue()).toBe(browserEmail);
+      await peer.deliverQueuedMail();
+      await page.getByLabel("验证码", { exact: true }).fill(codes.at(-1)!);
+      await page.getByRole("button", { name: "验证邮箱", exact: true }).click();
+      await page.getByRole("heading", { name: "邮箱验证完成" }).waitFor();
+    } finally {
+      await browser.close();
+      await verificationPortal.close();
+    }
+  });
 
   beforeAll(async () => {
     inbox = await mkdtemp(join(tmpdir(), "ruyi-account-mail-"));
@@ -104,16 +165,16 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
       async records() { return [...tombstones.values()]; },
       async archivedRequests() { return []; },
     } as unknown as DeletionLedger;
-    const start = (db: HostedDatabase, base = origin) => {
+    const start = (db: HostedDatabase, base = origin, allowedAccount?: string) => {
       const sections = base !== origin;
       const accounts = new HostedAccounts(db, { origin: base, accountLinkBase: sections ? new URL(base.origin) : undefined,
-        mail: { send: async message => { mail.push(message); await mailbox!.send(message); } } });
+        mail: { send: async message => { if ("url" in message) mail.push(message); await mailbox!.send(message); } } });
       const payment = new HostedBilling(db, base === origin ? {
         checkout: async charge => ({ checkoutUrl: "https://payment.example.test/" + charge.orderId }),
         renew: async charge => { renewalCalls.push(charge.orderId); },
         refund: async refund => { refundCalls.push(refund.refundId); },
         verify: (body, signature) => verifyPaymentEvent(body, signature, callbackKey),
-      } : new SandboxPaymentProvider(base));
+      } : new SandboxPaymentProvider(base), allowedAccount);
       const staff = new HostedOperators(db);
       billing ??= payment;
       operators ??= staff;
@@ -126,10 +187,11 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
     api = start(d1);
     other = start(d2);
     prefixed = start(d1, new URL("https://workspace.dev.test/membership"));
+    restricted = start(d1, origin, checkoutAccountId);
   });
 
   afterAll(async () => {
-    await Promise.all([api?.close(), other?.close(), prefixed?.close()]);
+    await Promise.all([api?.close(), other?.close(), prefixed?.close(), restricted?.close()]);
     await Promise.all([first?.end(), second?.end()]);
     if (admin) {
       await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
@@ -168,7 +230,7 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
     await db.migrate();
     expect((await db.read(insertedShare)).state).toMatchObject({ revisions: [], cursor: 2, batches: [], discussions: [], requests: [], messages: [], members: [], audit: [], operations: {} });
     expect((await second.query("SELECT version FROM ruyi_hosted_schema")).rows).toEqual([{ version: 1 }]);
-    expect((await second.query("SELECT version FROM ruyi_hosted_extensions")).rows).toEqual([{ version: 6 }]);
+    expect((await second.query("SELECT version FROM ruyi_hosted_extensions")).rows).toEqual([{ version: 8 }]);
   });
 
   it("normalizes email, persists only credential digests, and verifies once", async () => {
@@ -610,6 +672,17 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
       expect(JSON.stringify(session.store.all("hosted"))).not.toContain(initial.key);
       expect(sent.some(route => route.includes("/uploads/"))).toBe(true);
       expect(sent.some(route => route.includes("/assets/"))).toBe(true);
+      const shareContext = await prefixed.inject({ method: "GET", url: `/membership/api/sessions/${association.shareId}/context`,
+        headers: { host: new URL(gateway).host, authorization: `Bearer ${association.invitationCredential}` } });
+      expect(shareContext.statusCode).toBe(200);
+      const rootPreview = new URL(shareContext.json().previewBase);
+      const entryRedirect = await prefixed.inject({ method: "GET", url: rootPreview.pathname + rootPreview.search, headers: { host: rootPreview.host } });
+      expect(entryRedirect.statusCode).toBe(302);
+      const entryPath = entryRedirect.headers.location!;
+      expect(entryPath).toMatch(/^\/r\/[a-f0-9-]+\/index\.html\?/);
+      const entryPage = await prefixed.inject({ method: "GET", url: entryPath, headers: { host: rootPreview.host } });
+      expect(entryPage.statusCode).toBe(200);
+      expect(entryPage.body).toContain("Plugin fixture");
       const browser = await chromium.launch();
       try {
         const page = await browser.newPage();
@@ -1225,5 +1298,108 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
       await denied;
     } finally { transition.release(); }
     expect((await service.context(share.shareId, memberKey)).state.activeRevision).toBe(current.id);
+  });
+
+  it("settles manual purchases without a mandate and allows a new paid period after expiration", async () => {
+    const accountId = randomUUID();
+    await first.query("INSERT INTO ruyi_accounts(id,email,display_name,password_digest,verified_at) VALUES($1,$2,'Manual','fixture',now())",
+      [accountId, "manual-renewal@example.test"]);
+    await first.query(`INSERT INTO ruyi_plans(id,version,name,currency,monthly_minor,annual_minor,project_limit,byte_limit,current)
+      VALUES('manual-fixture',1,'Manual fixture','CNY',1000,12000,3,10000,true)`);
+    const renewal = vi.fn(async () => {});
+    const manual = new HostedBilling(new HostedDatabase(first), {
+      manualRenewal: true, checkout: async () => ({ checkoutUrl: "https://payment.example.test/" }),
+      renew: renewal, refund: async () => {}, verify: (body, signature) => verifyPaymentEvent(body, signature, callbackKey),
+    });
+    const buy = () => manual.checkout(accountId, { planId: "manual-fixture", version: 1, cycle: "month", consent: true,
+      operationId: randomUUID(), amount: 1000, currency: "CNY" });
+    const initial = await buy();
+    const event = { type: "paid" as const, eventId: randomUUID(), orderId: initial.orderId, reference: "manual-1", amount: 1000, currency: "CNY" };
+    await manual.applyEvent(event);
+    await manual.applyEvent(event);
+    await manual.applyEvent({ eventId: randomUUID(), type: "payment_failed", orderId: initial.orderId, amount: 1000, currency: "CNY" });
+    expect(await manual.membership(accountId)).toMatchObject({ id: initial.orderId, auto_renew: false });
+    await expect(manual.renewal(accountId, true)).rejects.toMatchObject({ code: "manual_renewal" });
+    await expect(buy()).rejects.toMatchObject({ code: "subscription_active" });
+    await first.query("UPDATE ruyi_paid_periods SET starts_at=now()-interval '2 days', ends_at=now()-interval '1 day' WHERE order_id=$1", [initial.orderId]);
+    await manual.renewDue();
+    expect(renewal).not.toHaveBeenCalled();
+    const next = await buy();
+    expect(next.orderId).not.toBe(initial.orderId);
+    await manual.applyEvent({ ...event, eventId: randomUUID(), orderId: next.orderId, reference: "manual-2" });
+    expect(await manual.membership(accountId)).toMatchObject({ id: next.orderId, auto_renew: false });
+    expect((await manual.orders(accountId)).map(row => row.status)).toEqual(["paid", "paid"]);
+  });
+
+  it("restricts website checkout and payment resumption to the configured verified account", async () => {
+    const email = "checkout-acceptance@example.test";
+    const ordinaryEmail = "checkout-ordinary@example.test";
+    await first.query(
+      `INSERT INTO ruyi_accounts(id,email,display_name,password_digest,verified_at)
+        VALUES($1,$2,'Checkout acceptance',$3,now()), ($4,$5,'Ordinary member',$3,now())`,
+      [checkoutAccountId, email, await passwordDigest(password), randomUUID(), ordinaryEmail]);
+    await first.query(`INSERT INTO ruyi_plans(id,version,name,currency,monthly_minor,annual_minor,project_limit,byte_limit,current)
+      VALUES('acceptance',1,'Acceptance','CNY',500,5000,20,10000,true)`);
+    const tester = await login(email, password, restricted);
+    const ordinary = await login(ordinaryEmail, password, restricted);
+    const headers = (auth?: typeof tester) => ({host: origin.host, origin: origin.origin,
+      ...(auth && {cookie: auth.cookie, "x-ruyi-csrf": auth.csrf})});
+    const options = (auth?: typeof tester) => restricted.inject({method: "GET", url: "/api/billing/purchase-options", headers: headers(auth)});
+    expect((await options()).json().salesEnabled).toBe(false);
+    const privateOptions = await options(tester);
+    expect(privateOptions.json().salesEnabled).toBe(true);
+    expect(privateOptions.headers["cache-control"]).toBe("private, no-store");
+    expect((await options(ordinary)).json().salesEnabled).toBe(false);
+    const payload = {planId: "acceptance", version: 1, cycle: "month", amount: 500, currency: "CNY",
+      consent: true, operationId: randomUUID()};
+    const checkout = (auth: typeof tester) => restricted.inject({method: "POST", url: "/api/billing/checkout", headers: headers(auth), payload});
+    expect((await checkout(ordinary)).statusCode).toBe(503);
+    const created = await checkout(tester);
+    expect(created.statusCode).toBe(200);
+    const resume = (auth: typeof tester) => restricted.inject({method: "POST",
+      url: "/api/billing/orders/" + created.json().orderId + "/checkout", headers: headers(auth)});
+    expect((await resume(ordinary)).statusCode).toBe(503);
+    expect((await resume(tester)).json()).toEqual(created.json());
+  });
+
+  it("retries interrupted payment and refund reconciliation without applying either twice", async () => {
+    const accountId = randomUUID();
+    await first.query("INSERT INTO ruyi_accounts(id,email,display_name,password_digest,verified_at) VALUES($1,$2,'Reconciliation','fixture',now())",
+      [accountId, "reconciliation@example.test"]);
+    await first.query(`INSERT INTO ruyi_plans(id,version,name,currency,monthly_minor,annual_minor,project_limit,byte_limit,current)
+      VALUES('reconciliation',1,'Reconciliation','CNY',500,5000,20,10000,true)`);
+    const reference = "test-alipay-reference";
+    const queryCharge = vi.fn(async (charge: {orderId: string; amount: number; currency: string}) => ({
+      ...charge, type: "paid" as const, reference, eventId: "reconciled-charge",
+    })).mockRejectedValueOnce(new Error("simulated payment query interruption"));
+    const queryRefund = vi.fn(async (refund: {orderId: string; amount: number; currency: string; refundId: string}) => ({
+      ...refund, type: "refunded" as const, reference, eventId: "reconciled-refund",
+    })).mockRejectedValueOnce(new Error("simulated refund query interruption"));
+    const reconciler = new HostedBilling(new HostedDatabase(first), {
+      manualRenewal: true, checkout: async () => ({checkoutUrl: "https://payment.example.test/"}),
+      renew: async () => {}, refund: async () => {},
+      verify: (body, signature) => verifyPaymentEvent(body, signature, callbackKey),
+      queryCharge: async charge => charge.orderId === targetOrderId ? queryCharge(charge) : undefined,
+      queryRefund: async refund => refund.orderId === targetOrderId ? queryRefund(refund) : undefined,
+    });
+    const {orderId: targetOrderId} = await reconciler.checkout(accountId, {
+      planId: "reconciliation", version: 1, cycle: "month", amount: 500, currency: "CNY", consent: true, operationId: randomUUID(),
+    });
+    await reconciler.reconcilePayments();
+    expect(await reconciler.limits(accountId, first)).toBeUndefined();
+    await reconciler.reconcilePayments();
+    await reconciler.reconcilePayments();
+    expect(await reconciler.limits(accountId, first)).toEqual({projects: 20, bytes: 10000});
+    expect(queryCharge).toHaveBeenCalledTimes(2);
+    const refund = await reconciler.requestRefund(accountId, targetOrderId, "Reconciliation test");
+    await first.query("UPDATE ruyi_refunds SET status='processing' WHERE id=$1", [refund.id]);
+    await reconciler.reconcilePayments();
+    expect(await reconciler.limits(accountId, first)).toBeDefined();
+    await reconciler.reconcilePayments();
+    await reconciler.reconcilePayments();
+    expect(queryRefund).toHaveBeenCalledTimes(2);
+    expect(await reconciler.limits(accountId, first)).toBeUndefined();
+    expect((await reconciler.orders(accountId))[0].refund_status).toBe("refunded");
+    expect((await first.query("SELECT count(*)::int AS count FROM ruyi_paid_periods WHERE order_id=$1", [targetOrderId])).rows[0].count).toBe(1);
   });
 });

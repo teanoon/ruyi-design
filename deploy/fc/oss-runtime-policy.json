@@ -1,0 +1,28 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "oss:ListObjects",
+      "Resource": "acs:oss:*:1337467032892247:ruyi-design-production",
+      "Condition": {
+        "StringLike": {
+          "oss:Prefix": ["assets/*", "backups/*", "deletions/*"]
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["oss:GetObject", "oss:PutObject", "oss:DeleteObject"],
+      "Resource": [
+        "acs:oss:*:1337467032892247:ruyi-design-production/assets/*",
+        "acs:oss:*:1337467032892247:ruyi-design-production/backups/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["oss:GetObject", "oss:PutObject"],
+      "Resource": "acs:oss:*:1337467032892247:ruyi-design-production/deletions/*"
+    }
+  ]
+}

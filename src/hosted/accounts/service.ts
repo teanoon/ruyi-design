@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { routedUrl } from "../../contracts/urls.js";
 import { ensure } from "../../core/errors.js";
@@ -22,10 +22,11 @@ type SessionRow = AccountRow & {
 };
 
 type MailPurpose = "verify" | "reset";
-type CredentialPurpose = "register" | "login" | MailPurpose | "reauthenticate";
+type CredentialPurpose = "register" | "login" | MailPurpose | "verification-code" | "reauthenticate";
 type Reader = Pick<Pool | PoolClient, "query">;
 export type AccountMailMessage = { recipient: string; purpose: MailPurpose; url: URL };
-export type AccountMail = { send(message: AccountMailMessage): Promise<void> };
+type VerificationMailMessage = { recipient: string; purpose: "verify"; code: string };
+export type AccountMail = { send(message: AccountMailMessage | VerificationMailMessage): Promise<void> };
 export type AccountSession = {
   account: { id: string; email: string; name: string; verified: boolean; passwordChangedAt: Date | null };
   id: string;
@@ -56,6 +57,7 @@ const limits: Record<CredentialPurpose, { email: number; address: number }> = {
   register: { email: 5, address: 30 },
   login: { email: 10, address: 60 },
   verify: { email: 5, address: 30 },
+  "verification-code": { email: 20, address: 60 },
   reset: { email: 5, address: 30 },
   reauthenticate: { email: 10, address: 60 },
 };
@@ -65,12 +67,27 @@ const publicAccount = (account: AccountRow) => ({
 });
 
 export class HostedAccounts {
+  private readonly mailQueueKey?: Buffer;
+
   constructor(readonly db: HostedDatabase, private readonly options: {
     origin: URL; accountLinkBase?: URL;
     mail: AccountMail;
+    verificationCodeKey?: string;
+    queueMail?: boolean;
     onMailFailure?: () => void;
   }) {
     ensure(options.origin.protocol === "https:", "invalid_config", "Account sessions require an HTTPS workspace origin");
+    if (options.queueMail) {
+      ensure(options.verificationCodeKey, "invalid_config", "Queued mail requires an account verification key");
+      this.mailQueueKey = createHmac("sha256", options.verificationCodeKey).update("account-mail-queue").digest();
+    }
+  }
+
+  get verificationMode() { return this.options.verificationCodeKey ? "code" : "link"; }
+
+  private codeDigest(account: AccountRow, code: string) {
+    return createHmac("sha256", this.options.verificationCodeKey!)
+      .update(JSON.stringify(["email-verification", account.id, account.email, code])).digest("hex");
   }
 
   private async limit(kind: CredentialPurpose, email: string, address: string) {
@@ -97,12 +114,30 @@ export class HostedAccounts {
       WHERE window_start < extract(epoch FROM now()) - $1
     `, [rateWindowSeconds * 2]);
     await this.db.pool.query("DELETE FROM ruyi_account_mail_tokens WHERE expires_at < now()");
+    await this.db.pool.query("DELETE FROM ruyi_account_verification_codes WHERE expires_at < now()");
+    await this.db.pool.query("DELETE FROM ruyi_account_mail_queue WHERE expires_at < now()");
     await this.db.pool.query("DELETE FROM ruyi_account_sessions WHERE expires_at < now()");
     await this.db.pool.query("DELETE FROM ruyi_upload_grants WHERE expires_at < now()");
     await this.db.pool.query("DELETE FROM ruyi_operator_sessions WHERE expires_at < now()");
   }
 
-  private async issueMail(db: PoolClient, account: AccountRow, purpose: MailPurpose) {
+  private async issueMail(db: PoolClient, account: AccountRow, purpose: MailPurpose): Promise<AccountMailMessage | VerificationMailMessage> {
+    if (purpose === "verify" && this.verificationMode === "code") {
+      const { rows: [previous] } = await db.query<{ code_digest: string }>(
+        "SELECT code_digest FROM ruyi_account_verification_codes WHERE account_id=$1", [account.id]);
+      let code: string;
+      let digest: string;
+      do {
+        code = randomInt(1_000_000).toString().padStart(6, "0");
+        digest = this.codeDigest(account, code);
+      } while (digest === previous?.code_digest);
+      await db.query(`
+        INSERT INTO ruyi_account_verification_codes(account_id, code_digest, expires_at)
+        VALUES($1, $2, now() + interval '10 minutes') ON CONFLICT (account_id) DO UPDATE
+        SET code_digest=EXCLUDED.code_digest, expires_at=EXCLUDED.expires_at, attempts=0
+      `, [account.id, digest]);
+      return { recipient: account.email, purpose, code };
+    }
     const token = newToken();
     const lifetimeSeconds = purpose === "verify" ? 60 * 60 : 30 * 60;
     await db.query(`
@@ -116,10 +151,62 @@ export class HostedAccounts {
     return { recipient: account.email, purpose, url };
   }
 
-  private async send(message?: AccountMailMessage) {
+  private async send(message?: AccountMailMessage | VerificationMailMessage) {
     if (!message) return;
     try { await this.options.mail.send(message); }
     catch { this.options.onMailFailure?.(); }
+  }
+
+  private async prepareMail(db: PoolClient, account: AccountRow, purpose: MailPurpose) {
+    const message = await this.issueMail(db, account, purpose);
+    if (!this.mailQueueKey) return message;
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", this.mailQueueKey, iv);
+    cipher.setAAD(Buffer.from(`${account.id}:${purpose}`));
+    const value = "code" in message ? message.code : message.url.href;
+    const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+    const payload = Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
+    await db.query(`
+      INSERT INTO ruyi_account_mail_queue(account_id, purpose, payload, expires_at)
+      VALUES ($1, $2, $3, now() + $4 * interval '1 minute')
+      ON CONFLICT (account_id, purpose) DO UPDATE
+      SET payload=EXCLUDED.payload, expires_at=EXCLUDED.expires_at, next_attempt_at=now()
+    `, [account.id, purpose, payload, purpose === "verify" ? 10 : 30]);
+  }
+
+  async deliverQueuedMail(limit = 10) {
+    const key = this.mailQueueKey;
+    if (!key) return;
+    for (let index = 0; index < limit; index++) {
+      const found = await this.db.transaction(async db => {
+        const { rows: [item] } = await db.query<{ account_id: string; purpose: MailPurpose; payload: string; email: string }>(`
+          SELECT q.account_id, q.purpose, q.payload, a.email FROM ruyi_account_mail_queue q JOIN ruyi_accounts a ON a.id=q.account_id
+          WHERE q.expires_at>now() AND q.next_attempt_at<=now() AND a.disabled_at IS NULL
+            AND (q.purpose='reset' OR a.verified_at IS NULL)
+          ORDER BY q.next_attempt_at, q.account_id, q.purpose LIMIT 1 FOR UPDATE OF q SKIP LOCKED
+        `);
+        if (!item) return false;
+        try {
+          const payload = Buffer.from(item.payload, "base64url");
+          const decipher = createDecipheriv("aes-256-gcm", key, payload.subarray(0, 12));
+          decipher.setAAD(Buffer.from(`${item.account_id}:${item.purpose}`));
+          decipher.setAuthTag(payload.subarray(12, 28));
+          const value = Buffer.concat([decipher.update(payload.subarray(28)), decipher.final()]).toString("utf8");
+          const recipient = item.email;
+          await this.options.mail.send(item.purpose === "verify"
+            ? { recipient, purpose: "verify", code: value }
+            : { recipient, purpose: "reset", url: new URL(value) });
+        } catch {
+          this.options.onMailFailure?.();
+          await db.query("UPDATE ruyi_account_mail_queue SET next_attempt_at=now()+interval '1 minute' WHERE account_id=$1 AND purpose=$2",
+            [item.account_id, item.purpose]);
+          return true;
+        }
+        await db.query("DELETE FROM ruyi_account_mail_queue WHERE account_id=$1 AND purpose=$2", [item.account_id, item.purpose]);
+        return true;
+      });
+      if (!found) break;
+    }
   }
 
   async register(input: { email: string; name: string; password: string }, address: string) {
@@ -132,7 +219,7 @@ export class HostedAccounts {
         VALUES($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING RETURNING *
       `, [randomUUID(), email, input.name, digest]);
       ensure(result.rowCount, "email_registered", "此邮箱已注册。", 409);
-      return this.issueMail(db, result.rows[0], "verify");
+      return this.prepareMail(db, result.rows[0], "verify");
     });
     await this.send(message);
   }
@@ -145,10 +232,31 @@ export class HostedAccounts {
         SELECT * FROM ruyi_accounts WHERE email=$1 AND disabled_at IS NULL FOR UPDATE
       `, [email]);
       if (!account || purpose === "verify" && account.verified_at) return;
-      return this.issueMail(db, account, purpose);
+      return this.prepareMail(db, account, purpose);
     });
     // Keep the reset response independent of recipient and relay latency.
     void this.send(message);
+  }
+
+  async verifyCode(emailInput: string, code: string, address: string) {
+    const email = emailAddress(emailInput);
+    ensure(this.verificationMode === "code", "invalid_mail_code", "验证码无效或已过期。", 400);
+    await this.limit("verification-code", email, address);
+    const verified = await this.db.transaction(async db => {
+      const { rows: [account] } = await db.query<AccountRow>(`
+        SELECT * FROM ruyi_accounts WHERE email=$1 AND disabled_at IS NULL AND verified_at IS NULL FOR UPDATE
+      `, [email]);
+      if (!account) return false;
+      const { rows: [challenge] } = await db.query<{ code_digest: string }>(`
+        UPDATE ruyi_account_verification_codes SET attempts=attempts+1
+        WHERE account_id=$1 AND attempts<5 AND expires_at>now() RETURNING code_digest
+      `, [account.id]);
+      if (!challenge || !timingSafeEqual(Buffer.from(challenge.code_digest, "hex"), Buffer.from(this.codeDigest(account, code), "hex"))) return false;
+      await db.query("UPDATE ruyi_accounts SET verified_at=now() WHERE id=$1", [account.id]);
+      await db.query("DELETE FROM ruyi_account_verification_codes WHERE account_id=$1", [account.id]);
+      return true;
+    });
+    ensure(verified, "invalid_mail_code", "验证码无效或已过期。", 400);
   }
 
   async login(emailInput: string, password: string, address: string, userAgent?: string) {
@@ -232,6 +340,7 @@ export class HostedAccounts {
   }
 
   async consumeMail(token: string, purpose: "verify" | "reset", nextPassword?: string) {
+    ensure(purpose !== "verify" || this.verificationMode === "link", "invalid_mail_token", "此链接无效或已过期。", 400);
     const digest = tokenDigest(token);
     const pending = await this.db.pool.query<{ account_id: string }>(`
       SELECT account_id FROM ruyi_account_mail_tokens

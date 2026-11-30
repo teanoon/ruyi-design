@@ -49,3 +49,22 @@ export async function migrateAccounts(db: PoolClient) {
     CREATE INDEX ruyi_account_keys_account_idx ON ruyi_account_keys(account_id);
   `);
 }
+
+export async function migrateVerificationCodes(db: PoolClient) {
+  await db.query(`
+    CREATE TABLE ruyi_account_verification_codes (
+      account_id uuid PRIMARY KEY REFERENCES ruyi_accounts(id) ON DELETE CASCADE,
+      code_digest text NOT NULL,
+      expires_at timestamptz NOT NULL,
+      attempts integer NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5)
+    );
+    CREATE TABLE ruyi_account_mail_queue (
+      account_id uuid NOT NULL REFERENCES ruyi_accounts(id) ON DELETE CASCADE,
+      purpose text NOT NULL CHECK (purpose IN ('verify', 'reset')),
+      payload text NOT NULL,
+      expires_at timestamptz NOT NULL,
+      next_attempt_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (account_id, purpose)
+    );
+  `);
+}
