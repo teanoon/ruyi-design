@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -28,6 +29,8 @@ function required(name) {
 function run() {
   const [command, target, ...options] = process.argv.slice(2);
   if (command === "plan" && !target) {
+    const { version } = JSON.parse(readFileSync(new URL("../../config/website.json", import.meta.url), "utf8"));
+    console.log(`Website source version: ${version}`);
     console.log(`Hong Kong ruyi-hosted: private migration → maintenance (${maintenanceImage}) → web candidate (${webImage}). Domains and certificate renewal use a separate deployment.`);
     return;
   }

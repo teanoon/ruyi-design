@@ -57,7 +57,8 @@ test("branch pushes, deleted tags, PR events, other repos and malformed tags nev
   for (const change of [
     { GITHUB_REF: "refs/heads/main" }, { RELEASE_DELETED: "true" },
     { GITHUB_EVENT_NAME: "pull_request" }, { GITHUB_REPOSITORY: "other/fork" },
-    { GITHUB_REF: "refs/tags/vnightly" }, { GITHUB_REF: "refs/tags/v0.3.0\nversion=9.0.0" },
+    { GITHUB_REF: "refs/tags/web-v0.3.0" }, { GITHUB_REF: "refs/tags/vnightly" },
+    { GITHUB_REF: "refs/tags/v0.3.0\nversion=9.0.0" },
     { GITHUB_SHA: "" }, { GITHUB_SHA: "--help" },
   ]) assert.throws(() => releaseTarget({ ...event, ...change }, run));
 }));

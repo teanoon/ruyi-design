@@ -938,7 +938,7 @@ describe.skipIf(!databaseUrl)("hosted accounts against isolated PostgreSQL", () 
       return {
         language: document.documentElement.lang,
         title: document.title,
-        meta: Array.from(document.head.querySelectorAll('meta, link[rel="icon"]'), tree),
+        meta: Array.from(document.head.querySelectorAll('meta:not([name="ruyi-website-version"]), link[rel="icon"]'), tree),
         body: [...document.body.children].filter(element => element.localName !== "script").map(tree),
       };
     });

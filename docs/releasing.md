@@ -2,6 +2,8 @@
 
 This process publishes `@littlehobby/ruyi-design` to npmjs. Design publication through `ruyi_design_publish_revision` is a separate local preview operation.
 
+The MCP server, CLI, and npm package use the version in `package.json` and `package-lock.json`. Their Git tags have the form `vVERSION`. The hosted website uses `config/website.json` and `web-vVERSION` tags. Only changes that affect the package require a package version bump. Website tags are outside the npm publish trigger. See [website deployment](../deploy/fc/README.md).
+
 Use Node 24+, npm 11.5.1+ (the workflow pins npm 11.17.0 for upload), Git and `tar`. Install dependencies with `npm ci --ignore-scripts`. The GitHub package-release workflow does not install, discover or launch a browser. Optional local browser regressions require an installed Playwright Chromium. Consumer runtime browser selection is described in [Getting started](getting-started.md).
 
 ## Prepare a committed version

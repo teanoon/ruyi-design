@@ -33,6 +33,8 @@ Web 和维护使用 `ruyi-deploy`，可用 `RUYI_FC_OSS_ROLE` 指定其他角色
 
 ## 应用入口
 
+官网版本记录在 `config/website.json`，对应的 Git 附注标签为 `web-v<版本>`。只改官网时更新这个文件。正式构建会把版本写入公开页面的 `ruyi-website-version` 元标签，可在部署后检查实际页面。部署计划报告当前源码版本，FC 函数版本号和镜像摘要用于定位部署与回退。MCP 和 npm 包另用 `package.json` 及 `v<版本>` 标签，官网标签不会触发 npm 发布。
+
 `node deploy/fc/run.mjs plan` 输出离线部署顺序。安装 Serverless Devs 后通过 `deploy migration --skip-push` 和 `deploy maintenance --skip-push` 选择对应资源。只通过签名调用迁移函数，事件内容为 `{"action":"migrate"}`。迁移完成后通过应用连接验证 schema，并单独收回不再需要的管理访问。香港 FC 拒绝 30 秒间隔，已将邮件队列调整为每分钟处理。临时函数收到了符合维护事件格式的真实定时调用。
 
 首次使用 `deploy web --function --skip-push` 只部署 Web 函数。使用 `version web publish` 发布不可变版本，再用 `alias web publish --alias-name <alias> --version-id <version>` 管理候选与生产别名。建立 `production` 别名后运行 `deploy web --skip-push`，HTTP 触发器和自定义域名均指向该别名。临时函数验证了绑定别名的 HTTP 触发器，禁用默认公网 URL 后从公网调用返回 403。切换前核对实际镜像、网络、环境配置、DNS、TLS、SMTP、支付宝及端到端验收，回退保留数据库和 OSS 内容。 [Serverless Devs 部署选项](https://docs.serverless-devs.com/user-guide/aliyun/fc3/deploy/) [FC HTTP 触发器](https://help.aliyun.com/zh/functioncompute/configure-an-http-trigger-for-a-function-and-invoke-the-function-by-using-http-requests)
