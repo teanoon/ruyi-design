@@ -1,0 +1,15 @@
+# Raster images and compressed SVGs are stored as binary blobs.
+*.[aA][vV][iI][fF] binary
+*.[bB][mM][pP] binary
+*.[gG][iI][fF] binary
+*.[iI][cC][oO] binary
+*.[jJ][pP][eE][gG] binary
+*.[jJ][pP][gG] binary
+*.[pP][nN][gG] binary
+*.[sS][vV][gG][zZ] binary
+*.[tT][iI][fF] binary
+*.[tT][iI][fF][fF] binary
+*.[wW][eE][bB][pP] binary
+
+# SVG source remains diffable and uses LF line endings.
+*.[sS][vV][gG] text eol=lf diff
