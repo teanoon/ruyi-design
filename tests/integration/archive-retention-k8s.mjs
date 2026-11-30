@@ -1,9 +1,9 @@
 // Run inside the ruyi-local API pod, with this file on stdin to node --input-type=module.
-// Every test record and object uses an isolated schema and three disposable buckets.
+// Every test record and object uses an isolated schema and disposable buckets.
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { Pool } from 'pg';
-import { S3Client, CreateBucketCommand, ListObjectsV2Command, DeleteObjectsCommand, DeleteBucketCommand } from '@aws-sdk/client-s3';
+import { S3Client, CreateBucketCommand, PutObjectCommand, ListObjectsV2Command, DeleteObjectsCommand, DeleteBucketCommand } from '@aws-sdk/client-s3';
 import { HostedDatabase } from './dist/hosted/database.js';
 import { HostedService } from './dist/hosted/service.js';
 import { S3Assets } from './dist/hosted/s3.js';
@@ -11,7 +11,9 @@ import { DeletionLedger } from './dist/hosted/deletions.js';
 import { HostedBackups } from './dist/hosted/backup.js';
 import { assetHash, hostedDigest, validateHostedRevision } from './dist/hosted/assets.js';
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12), schema = `archive_test_${suffix}`;
-const resource = `ruyi-archive-test-${suffix}`, buckets = [resource, `${resource}-deletions`, `${resource}-backups`];
+const resource = `ruyi-archive-test-${suffix}`;
+const singleBucket = process.env.RUYI_TEST_SINGLE_OSS_BUCKET === '1';
+const buckets = singleBucket ? [resource] : [resource, `${resource}-deletions`, `${resource}-backups`];
 const admin = new Pool({ connectionString: process.env.DATABASE_URL });
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, options: `-c search_path=${schema}` });
 const client = new S3Client({ endpoint: process.env.RUYI_HOSTED_S3_ENDPOINT, region: 'us-east-1', forcePathStyle: true, credentials: { accessKeyId: process.env.RUYI_HOSTED_S3_KEY, secretAccessKey: process.env.RUYI_HOSTED_S3_SECRET } });
@@ -20,9 +22,12 @@ try {
   await admin.query(`CREATE SCHEMA ${schema}`); initialized = true;
   for (const Bucket of buckets) await client.send(new CreateBucketCommand({ Bucket }));
   const db = new HostedDatabase(pool); await db.migrate();
-  const ledger = new DeletionLedger(client, buckets[1]), assets = new S3Assets(client, resource);
+  const ledger = new DeletionLedger(client, singleBucket ? resource : buckets[1], singleBucket ? 'deletions/' : '');
+  const assets = new S3Assets(client, resource, singleBucket ? 'assets/' : '');
+  await assets.health();
   const service = new HostedService(db, assets, ledger, 2);
-  const backups = new HostedBackups(db, client, resource, buckets[2], ledger);
+  const backups = new HostedBackups(db, client, resource, singleBucket ? resource : buckets[2], ledger, undefined,
+    { resources: assets.prefix, backups: singleBucket ? 'backups/' : '' });
   const owner = randomBytes(32).toString('hex'), invitation = randomBytes(32).toString('hex');
   const { shareId } = await service.create({ protocolVersion: 1, operationId: randomUUID(), name: 'archive test', ownerCredential: owner, invitationCredential: invitation });
   const command = (action, fields = {}, operationId = randomUUID()) => service.command(owner, { protocolVersion: 1, shareId, operationId, action, ...fields });
@@ -66,7 +71,20 @@ try {
   await service.cleanup();
   assert((await context()).state.requests.some(r => r.id === archived.id), 'original expiry must not delete a later acceptance');
   await assert.rejects(service.resource(shareId, invitation, original, 'index.html'), /expired/);
-  const backup = await backups.create();
+  const scheduledAt = new Date().toISOString();
+  const send = client.send.bind(client);
+  client.send = (command, ...options) => {
+    if (command instanceof PutObjectCommand && command.input.Key?.endsWith('/state.json')) {
+      throw new Error('simulated interruption before backup manifest');
+    }
+    return send(command, ...options);
+  };
+  try { await assert.rejects(backups.create(scheduledAt), /simulated interruption/); }
+  finally { client.send = send; }
+  const backup = await backups.create(scheduledAt);
+  assert.deepEqual(await backups.create(scheduledAt), backup);
+  const snapshots = await client.send(new ListObjectsV2Command({ Bucket: backups.bucket, Prefix: backups.prefixes.backups, Delimiter: '/' }));
+  assert.equal(snapshots.CommonPrefixes?.length, 1, 'retry must finish the same backup');
   await publish();
   const cursorBefore = (await context()).cursor;
   // Crash after a durable deletion marker but before SQL commit; retry must replay it.
@@ -92,7 +110,11 @@ try {
   assert(!JSON.stringify((await db.read(shareId)).state).includes('EXCLUSIVE_ARCHIVE'));
   assert(restored.state.requests.some(r => r.id === newer.id));
   assert(restored.state.requests.some(r => r.id === reopened.id));
-  console.log(JSON.stringify({ passed: true, originalVersion: original, acceptedVersion, newerVersion, mixedDiscussionProtected: true, legacyProtected: true, crashReplayed: true, cleanupEvent: true, replayCannotResurrect: true, backupCannotResurrect: true, schema }));
+  await backups.prune(Date.now() + backups.ttl);
+  assert.deepEqual(await ledger.archivedRequests(shareId), [archived.id]);
+  assert((await client.send(new ListObjectsV2Command({ Bucket: resource, Prefix: `${assets.prefix}${shareId}/` }))).KeyCount > 0);
+  assert.equal((await client.send(new ListObjectsV2Command({ Bucket: backups.bucket, Prefix: backups.prefixes.backups || undefined }))).KeyCount, 0);
+  console.log(JSON.stringify({ passed: true, singleBucket, originalVersion: original, acceptedVersion, newerVersion, mixedDiscussionProtected: true, legacyProtected: true, crashReplayed: true, cleanupEvent: true, replayCannotResurrect: true, backupCannotResurrect: true, schema }));
 } finally {
   await pool.end();
   if (initialized) await admin.query(`DROP SCHEMA ${schema} CASCADE`);

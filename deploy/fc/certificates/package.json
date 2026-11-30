@@ -1,0 +1,13 @@
+{
+  "name": "ruyi-fc-certificates",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test certificate.test.mjs"
+  },
+  "dependencies": {
+    "acme-client": "5.4.0",
+    "nodemailer": "10.6.1"
+  }
+}

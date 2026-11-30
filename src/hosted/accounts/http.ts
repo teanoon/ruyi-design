@@ -47,7 +47,7 @@ export function registerAccountRoutes(app: FastifyInstance, accounts: HostedAcco
     scope.post("/register", async (req, reply) => {
       const input = z.strictObject({ email, name, password: newPassword }).parse(req.body);
       await accounts.register(input, req.ip);
-      return reply.status(202).send({ accepted: true });
+      return reply.status(202).send({ accepted: true, ...(accounts.verificationMode === "code" && { verification: "code" }) });
     });
     scope.post("/login", async (req, reply) => {
       const input = z.strictObject({ email, password, remember: z.boolean().optional() }).parse(req.body);
@@ -62,9 +62,15 @@ export function registerAccountRoutes(app: FastifyInstance, accounts: HostedAcco
         return reply.status(202).send({ accepted: true });
       });
     }
+    scope.get("/verification-mode", () => ({ mode: accounts.verificationMode }));
     scope.post("/verify", async (req, reply) => {
-      const input = tokenBody.parse(req.body);
-      await accounts.consumeMail(input.token, "verify");
+      if (accounts.verificationMode === "code") {
+        const input = z.strictObject({ email, code: z.string().trim().regex(/^\d{6}$/) }).parse(req.body);
+        await accounts.verifyCode(input.email, input.code, req.ip);
+      } else {
+        const input = tokenBody.parse(req.body);
+        await accounts.consumeMail(input.token, "verify");
+      }
       return reply.status(204).send();
     });
     scope.post("/reset", async (req, reply) => {

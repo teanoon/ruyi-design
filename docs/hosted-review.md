@@ -127,7 +127,7 @@ node tests/browser/hosted-layout.mjs
 该测试仅创建和清理自身的临时分享，验证真实多用户权限、发布/独立验收、普通回复/再次修改、草稿、成员人数和手机操作，不关闭用户的分享。
 
 
-托管地址由维护者在 `config/hosted-service.json` 配置并在构建时固化，运行时不能通过评论页面、MCP 参数或环境变量替换。`npm run build:local` 使用本地开发地址 `https://ruyi.dev.test:34000`。有账号 Key 的项目经同域 `/membership` 连接会员服务，原评审沿用其根路径 API。默认 `npm run build` 和打包前构建使用正式配置。正式域名暂未确定，正式构建的分享功能保持未配置，本地评审照常可用。`prepack` 强制正式构建，不将本地开发地址带入发布包。
+托管地址只由维护者在 `config/hosted-service.json` 配置，构建时固化。`npm run build:local` 使用本地开发地址 `https://ruyi.dev.test:34000`，默认构建和打包使用正式地址 `https://ruyi-design.com`。有会员 Key 的项目经相应域名下的 `/membership` 连接会员服务，旧评审使用根路径的 API。本地评审可直接使用，无需会员 Key。
 
 实际工作区的版本栏和历史列表使用已发布的真实元数据；候选和失败版本不列入已发布历史。原版本只读查看保留当前评论草稿，返回最新不改变验收状态。新版本提示显示个人待验收数量。
 

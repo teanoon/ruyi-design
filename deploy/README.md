@@ -62,9 +62,9 @@ Chart 可关闭 `postgres.enabled`、`objects.enabled` 并指定 `objects.endpoi
 
 正式环境设置 `accounts.mail.relay` 并在独立 Secret 添加 `mailRelayToken`。启用支付时设置 `accounts.payment.relay`、`accounts.payment.checkoutOrigin`，在 Secret 加入 `paymentRelayToken` 与 `paymentCallbackKey`。受信反向代理地址由 `accounts.trustedProxies` 指定。
 
-未来 FC 部署将维护单独适配层，复用现有运行环境变量、PostgreSQL/S3 与共享协议；需要验证 FC 对 HTTP/SSE 长连接的支持，并将清理与备份改为相应定时任务。当前 worker 的常驻循环、Kubernetes Secret/PVC、Helm 不直接作为 FC 部署方案。本轮未实现或部署 FC。
+香港 FC 使用独立部署入口，复用托管镜像、PostgreSQL 和共享协议。生产预检、私网连接、定时维护、证书续期和支付宝配置见 [香港 FC 部署](fc/README.md)。
 
-本地构建的托管地址固定来自 `config/hosted-service.json` 的 `localOrigin`。插件用户只选择是否分享，不能填写服务地址。正式打包始终选择 `officialOrigin`；尚未配置正式域名时禁用分享，不使用开发网关替代正式服务。
+本地构建的托管地址来自 `config/hosted-service.json` 的 `localOrigin`。正式打包使用 `https://ruyi-design.com`，会员服务路径为 `/membership`。插件用户只需选择是否分享。
 
 ## 本项目设计稿的本地工作区
 

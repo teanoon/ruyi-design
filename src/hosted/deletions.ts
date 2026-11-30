@@ -1,12 +1,18 @@
-import { S3Client, HeadObjectCommand, GetObjectCommand, PutObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { HeadObjectCommand, GetObjectCommand, PutObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { createHash } from "node:crypto";
 import { hostedId, digestSchema } from "../contracts/hosted.js";
+import type { ObjectStoreClient } from "./fc-s3.js";
 
 export type DeletionRecord = { shareId: string; creationKey: string; closedAt: number };
-/** This bucket is excluded from review backups/restores and stores no user content. */
+/** This namespace is excluded from review backups and stores no user content. */
 export class DeletionLedger {
-  constructor(readonly client: S3Client, readonly bucket: string) {}
+  constructor(readonly client: ObjectStoreClient, readonly bucket: string, readonly prefix = "") {}
   private async exists(key: string) {
+    key = this.prefix + key;
+    if (this.prefix) {
+      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: key, MaxKeys: 1 }));
+      return page.Contents?.[0]?.Key === key;
+    }
     try { await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key })); return true; }
     catch (error: any) { if (error.$metadata?.httpStatusCode === 404) return false; throw error; }
   }
@@ -16,20 +22,20 @@ export class DeletionLedger {
     hostedId.parse(record.shareId); digestSchema.parse(record.creationKey);
     const body = JSON.stringify(record);
     // Either marker fails closed. A retry completes a partially recorded deletion.
-    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: `shares/${record.shareId}.json`, Body: body }));
-    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: `creations/${record.creationKey}.json`, Body: body }));
+    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: `${this.prefix}shares/${record.shareId}.json`, Body: body }));
+    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: `${this.prefix}creations/${record.creationKey}.json`, Body: body }));
   }
   async recordArchives(shareId: string, requestIds: string[]) {
     hostedId.parse(shareId); requestIds.forEach(id => hostedId.parse(id));
     const sorted = [...new Set(requestIds)].sort();
     const key = createHash('sha256').update(JSON.stringify(sorted)).digest('hex');
-    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: `archives/${shareId}/${key}.json`, Body: JSON.stringify({ shareId, requestIds: sorted }) }));
+    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: `${this.prefix}archives/${shareId}/${key}.json`, Body: JSON.stringify({ shareId, requestIds: sorted }) }));
   }
   async archivedRequests(shareId: string) {
     hostedId.parse(shareId);
     const ids = new Set<string>(); let token: string | undefined;
     do {
-      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: `archives/${shareId}/`, ContinuationToken: token }));
+      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: `${this.prefix}archives/${shareId}/`, ContinuationToken: token }));
       for (const item of page.Contents ?? []) {
         const object = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: item.Key }));
         const record = JSON.parse(await object.Body!.transformToString());
@@ -43,7 +49,7 @@ export class DeletionLedger {
   async records() {
     const records: DeletionRecord[] = []; let token: string | undefined;
     do {
-      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: "shares/", ContinuationToken: token }));
+      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: `${this.prefix}shares/`, ContinuationToken: token }));
       for (const item of page.Contents ?? []) {
         const object = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: item.Key }));
         const record = JSON.parse(await object.Body!.transformToString()) as DeletionRecord;

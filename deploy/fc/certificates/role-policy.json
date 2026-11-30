@@ -1,0 +1,23 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["alidns:AddDomainRecord", "alidns:DeleteDomainRecord"],
+      "Resource": ["acs:alidns:*:*:domain/ruyi-design.com"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["yundun-cert:ListUserCertificateOrder", "yundun-cert:GetUserCertificateDetail", "yundun-cert:UploadUserCertificate"],
+      "Resource": ["*"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["fc:GetCustomDomain", "fc:UpdateCustomDomain"],
+      "Resource": [
+        "acs:fc:cn-hongkong:*:custom-domains/ruyi-design.com",
+        "acs:fc:cn-hongkong:*:custom-domains/*.ruyi-design.com"
+      ]
+    }
+  ]
+}

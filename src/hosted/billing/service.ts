@@ -35,8 +35,17 @@ export function paidPeriodEnd(start: Date, cycle: Cycle) {
 }
 
 export class HostedBilling {
-  constructor(readonly db: HostedDatabase, readonly provider: PaymentProvider) {
+  constructor(readonly db: HostedDatabase, readonly provider: PaymentProvider, readonly checkoutAccountId?: string) {
     if (provider instanceof SandboxPaymentProvider) provider.complete = event => this.applyEvent(event);
+  }
+
+  get purchaseOptions() {
+    return this.purchaseOptionsFor();
+  }
+
+  purchaseOptionsFor(accountId?: string) {
+    return { manualRenewal: this.provider.manualRenewal === true,
+      salesEnabled: this.provider.salesEnabled !== false && (!this.checkoutAccountId || accountId === this.checkoutAccountId) };
   }
 
   async sandboxPay(accountId: string, id: string) {
@@ -83,7 +92,8 @@ export class HostedBilling {
     return order;
   }
 
-  async checkout(accountId: string, input: { planId: string; version: number; cycle: Cycle; operationId: string; consent: true; amount: number; currency: string }) {
+  async checkout(accountId: string, input: { planId: string; version: number; cycle: Cycle; operationId: string; consent: true; amount: number; currency: string }, mobile?: boolean) {
+    ensure(this.purchaseOptionsFor(accountId).salesEnabled, "sales_unavailable", "购买暂未开放。", 503);
     const order = await this.account(accountId, async db => {
       const same = await db.query<Order>("SELECT * FROM ruyi_orders WHERE account_id=$1 AND operation_id=$2", [accountId, input.operationId]);
       const matches = (order: Order) => order.plan_id === input.planId && order.plan_version === input.version &&
@@ -112,7 +122,7 @@ export class HostedBilling {
       `, [randomUUID(), accountId, input.operationId, plan.id, plan.version, input.cycle, input.currency, input.amount]);
       return result.rows[0];
     });
-    return { orderId: order.id, ...await this.provider.checkout({ ...charge(order), cycle: order.cycle }) };
+    return { orderId: order.id, ...await this.provider.checkout({ ...charge(order), cycle: order.cycle, mobile }) };
   }
 
   async orders(accountId: string) {
@@ -128,7 +138,8 @@ export class HostedBilling {
     return result.rows;
   }
 
-  async resumeCheckout(accountId: string, id: string) {
+  async resumeCheckout(accountId: string, id: string, mobile?: boolean) {
+    ensure(this.purchaseOptionsFor(accountId).salesEnabled, "sales_unavailable", "购买暂未开放。", 503);
     const order = await this.account(accountId, async db => {
       const current = await this.order(id, db);
       ensure(current.account_id === accountId, "order_not_found", "订单不存在。", 404);
@@ -142,7 +153,12 @@ export class HostedBilling {
       }
       return current;
     });
-    return { orderId: order.id, ...await this.provider.checkout({ ...charge(order), cycle: order.cycle }) };
+    const paid = await this.provider.queryCharge?.(charge(order));
+    if (paid) {
+      await this.applyEvent(paid);
+      ensure(false, "order_paid", "此订单已付款，请刷新订单状态。", 409);
+    }
+    return { orderId: order.id, ...await this.provider.checkout({ ...charge(order), cycle: order.cycle, mobile }) };
   }
 
   async membership(accountId: string) {
@@ -159,6 +175,7 @@ export class HostedBilling {
   }
 
   async renewal(accountId: string, enable: boolean, consent?: { amount: number; currency: string; cycle: Cycle }) {
+    ensure(!this.purchaseOptions.manualRenewal, "manual_renewal", "此会员使用手动续费。", 409);
     return this.account(accountId, async db => {
       const result = await db.query<Subscription & Order>(`
         SELECT s.*, o.cycle,o.currency,o.amount_minor,p.ends_at
@@ -179,6 +196,7 @@ export class HostedBilling {
   }
 
   async renewDue() {
+    if (this.purchaseOptions.manualRenewal) return;
     const due = await this.db.pool.query<{ account_id: string }>(`
       SELECT s.account_id FROM ruyi_subscriptions s JOIN ruyi_paid_periods p ON p.order_id=s.order_id
       WHERE s.auto_renew AND p.revoked_at IS NULL AND p.ends_at<=now() LIMIT 50
@@ -216,6 +234,38 @@ export class HostedBilling {
     }
   }
 
+  async chargeFor(orderId: string) { return charge(await this.order(orderId)); }
+
+  async reconcilePayments() {
+    if (this.provider.queryCharge) {
+      const { rows } = await this.db.pool.query<Order>(`
+        SELECT * FROM ruyi_orders WHERE status IN ('pending','failed') AND renewal_of IS NULL
+        ORDER BY payment_checked_at ASC NULLS FIRST, created_at LIMIT 20
+      `);
+      for (const order of rows) {
+        await this.db.pool.query("UPDATE ruyi_orders SET payment_checked_at=now() WHERE id=$1", [order.id]);
+        try {
+          const event = await this.provider.queryCharge(charge(order));
+          if (event) await this.applyEvent(event);
+        } catch { console.error("Payment reconciliation failed"); }
+      }
+    }
+    if (this.provider.queryRefund) {
+      const { rows } = await this.db.pool.query<Order & { refund_id: string }>(`
+        SELECT o.*, r.id AS refund_id FROM ruyi_refunds r JOIN ruyi_orders o ON o.id=r.order_id
+        WHERE r.status='processing' AND o.provider_reference IS NOT NULL
+        ORDER BY r.payment_checked_at ASC NULLS FIRST, r.requested_at LIMIT 20
+      `);
+      for (const order of rows) {
+        await this.db.pool.query("UPDATE ruyi_refunds SET payment_checked_at=now() WHERE id=$1", [order.refund_id]);
+        try {
+          const event = await this.provider.queryRefund({ ...charge(order), reference: order.provider_reference!, refundId: order.refund_id });
+          if (event) await this.applyEvent(event);
+        } catch { console.error("Refund reconciliation failed"); }
+      }
+    }
+  }
+
   async applyEvent(event: PaymentEvent) {
     const previous = await this.order(event.orderId);
     return this.account(previous.account_id, async db => {
@@ -246,15 +296,16 @@ export class HostedBilling {
       return;
     }
     const { rows: [subscription] } = await db.query<Subscription>("SELECT * FROM ruyi_subscriptions WHERE account_id=$1", [order.account_id]);
-    const mandate = event.mandate ?? (order.renewal_of ? subscription?.mandate : undefined);
-    ensure(mandate, "payment_mandate_missing", "缺少已确认的续费授权。", 409);
+    const manual = this.purchaseOptions.manualRenewal;
+    const mandate = manual ? "" : event.mandate ?? (order.renewal_of ? subscription?.mandate : undefined);
+    ensure(manual || mandate, "payment_mandate_missing", "缺少已确认的续费授权。", 409);
     const { rows: [{ now }] } = await db.query<{ now: Date }>("SELECT now()");
     const prior = order.renewal_of && (await db.query<{ ends_at: Date }>("SELECT ends_at FROM ruyi_paid_periods WHERE order_id=$1", [order.renewal_of])).rows[0];
     const start = prior && prior.ends_at > now ? prior.ends_at : now;
     await db.query("UPDATE ruyi_orders SET status='paid',provider_reference=$2,paid_at=now() WHERE id=$1", [order.id, event.reference]);
     await db.query("INSERT INTO ruyi_paid_periods(order_id,account_id,starts_at,ends_at) VALUES($1,$2,$3,$4)",
       [order.id, order.account_id, start, paidPeriodEnd(start, order.cycle)]);
-    const auto = order.renewal_of ? subscription?.auto_renew ?? false : true;
+    const auto = !manual && (order.renewal_of ? subscription?.auto_renew ?? false : true);
     await db.query(`
       INSERT INTO ruyi_subscriptions(account_id,order_id,mandate,auto_renew) VALUES($1,$2,$3,$4)
       ON CONFLICT(account_id) DO UPDATE SET order_id=EXCLUDED.order_id,mandate=EXCLUDED.mandate,auto_renew=EXCLUDED.auto_renew
@@ -295,7 +346,8 @@ export class HostedBilling {
     });
     if (refund.status === "processing") {
       ensure(order.provider_reference, "payment_reference_missing", "订单缺少原始支付记录。", 409);
-      await this.provider.refund({ ...charge(order), reference: order.provider_reference, refundId: refund.id });
+      const result = await this.provider.refund({ ...charge(order), reference: order.provider_reference, refundId: refund.id });
+      if (result) await this.applyEvent(result);
     }
     return refund;
   }

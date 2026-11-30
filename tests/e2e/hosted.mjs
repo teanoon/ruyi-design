@@ -134,10 +134,17 @@ scenario('真实归档数据与 20/20/7 分页','通过真实 API 补齐47个元
 scenario('历史查看与远程版本淘汰','真实历史保留原画布和草稿；发布至超出当前保留窗口，过期提示明确，相关归档自动清理并同步本地，进行中需求保留。',['a','owner'],async()=>{
  const a=page('a');await a.getByRole('button',{name:'版本历史',exact:true}).click();await a.locator('.history-row').last().click();await a.locator('#history-banner').waitFor();await a.frameLocator('iframe').getByRole('button',{name:'保存方案',exact:true}).waitFor();await a.locator('#return-latest').click();await a.locator('#history-banner').waitFor({state:'hidden'});
  const s=await snapshot(),keep=s.state.requests.find(r=>r.authorId===actorB.id);await okCommand('reopen',{requestId:keep.id});
- // The deployed retention window is 10. Changes are local test fixture edits, validated by MCP each time.
- for(let version=4;version<=13;version++){await writePrototype(version);const c=await localContext();await call('ruyi_design_publish_revision',{source:'conversation',request:`E2E 历史窗口验证第${version}版`,idempotencyKey:`history-${version}`,expectedBaseRevision:c.revision.id});console.log(`history ${version}/13 published`);}
+ // Give the preceding bulk archive actions and each publication group a separate gateway rate-limit window.
+ await sleep(61000);
+ for(let version=4;version<=13;version++){
+  if(version===9)await sleep(61000);
+  await writePrototype(version);
+  const c=await localContext();
+  await call('ruyi_design_publish_revision',{source:'conversation',request:`E2E 历史窗口验证第${version}版`,idempotencyKey:`history-${version}`,expectedBaseRevision:c.revision.id});
+  console.log(`history ${version}/13 published`);
+ }
  await until(async()=>{const s=await snapshot();return s.state.revisions.find(r=>r.id===initialRevision)?.status==='expired'&&s.state.requests.length===1;},'历史淘汰并清理归档',45000);assert.equal((await snapshot()).state.requests[0].id,keep.id);await until(async()=>(await localContext()).comments.length===1,'归档删除同步到本地');await a.locator('#active-tab').click();await a.getByRole('button',{name:'版本历史',exact:true}).click();await a.locator('.history-row').last().click();await a.locator('.expired-dialog').waitFor();await evidenceShot('a','expired');await a.locator('.expired-dialog .dialog-close').click();
-},'真实 MCP 连续发布并等待真实 worker 清理，不修改保留配置或等待时间');
+},'真实 MCP 分批发布并等待真实 worker 清理，保留配置与限流均采用本地 Helm 的实际设置');
 scenario('手机完整交互与无横向溢出','独立手机上下文加入并评论，讨论抽屉、导航和取名可用；不只缩小桌面截图。',['mobile'],async()=>{
  const p=await newRole('mobile','手机成员',{width:390,height:844});await p.goto(info.sharing.reviewUrl);await p.locator('#feedback-open').click();const mobile=await join(p,'手机审核');await p.locator('#feedback-close').click();await select(p,'other');await save(p,'手机真实评论');if(!await p.locator('.feedback').isVisible())await p.locator('#feedback-open').click();await card(p,'手机真实评论').waitFor();await evidenceShot('mobile','comment');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.locator('#feedback-close').click();await p.locator('#navigation-open').click();assert(await p.locator('.navigation').isVisible());await p.locator('#navigation-close').click();assert(await p.locator('.navigation').isHidden());assert.equal((await api(`/api/shares/${share}/snapshot`,mobile.credential)).status,200);
 });

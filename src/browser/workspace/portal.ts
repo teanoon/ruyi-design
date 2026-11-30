@@ -16,6 +16,8 @@ function readMailToken() {
   return received;
 }
 let token = readMailToken();
+const verificationEmailKey = "ruyi.registration-email";
+let verificationByCode = false;
 let verification: "waiting" | "checking" | "verified" | "expired" | "failed" = "waiting";
 let verificationAttempt = 0;
 window.addEventListener("hashchange", () => {
@@ -43,6 +45,7 @@ let pendingReauthentication: { form: HTMLFormElement; submit: HTMLButtonElement 
 let planPublicationNotice = "";
 const checkoutOperations = new Map<string, string>();
 type Plan = { id: string; version: number; name: string; currency: string; monthly: number; annual: number; projects: number; bytes: number };
+type PurchaseOptions = { manualRenewal: boolean; salesEnabled: boolean };
 type Order = { id: string; plan_id: string; plan_version: number; plan_name?: string; currency: string; amount_minor: string; cycle: "month" | "year"; status: string; created_at: string; starts_at?: string; ends_at?: string; refund_status?: string; reason?: string; rejection?: string; can_refund?: boolean; renewal_of?: string; project_limit?: number; byte_limit?: string };
 type Membership = Order & { plan_name: string; auto_renew: boolean; ends_at: string; next_order_id?: string };
 
@@ -97,7 +100,7 @@ async function api<T>(route: string, method = "GET", body?: unknown): Promise<T>
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const result = response.status === 204 ? undefined : await response.json();
-  if (!response.ok) throw Object.assign(new Error(result?.error?.message ?? "暂时无法完成请求。"), { code: result?.error?.code });
+  if (!response.ok) throw Object.assign(new Error(result?.error?.message ?? "暂时无法完成请求。"), { code: result?.error?.code, status: response.status });
   return result;
 }
 
@@ -169,29 +172,32 @@ function publicPage() {
 
 async function pricingPage() {
   const annual = new URLSearchParams(location.search).get("cycle") === "year";
-  const quota = await api<{ projects: number; bytes: number }>("/api/billing/free-quota");
-  const plans = await api<Plan[]>("/api/billing/plans");
+  const [quota, plans, purchase] = await Promise.all([
+    api<{ projects: number; bytes: number }>("/api/billing/free-quota"), api<Plan[]>("/api/billing/plans"),
+    api<PurchaseOptions>("/api/billing/purchase-options"),
+  ]);
   const freeCard = pricingCard("免费版", "轻松开始", "把第一个想法，分享给大家。", "0", "无需付款 · 持续可用", quota, annual, link("免费开始", "/account/register", "secondary full"));
   const paidCards = plans.map((plan, index) => {
     const featured = index === 0;
     const savings = plan.monthly * 12 - plan.annual;
-    const note = annual && savings > 0 ? `按年支付并自动续费 · 相比月付省 ${htmlMoney(savings, plan.currency)}`
-      : `按${annual ? "年" : "月"}支付 · 自动续费`;
+    const note = purchase.manualRenewal ? `按${annual ? "年" : "月"}支付 · 手动续费`
+      : annual && savings > 0 ? `按年支付并自动续费 · 相比月付省 ${htmlMoney(savings, plan.currency)}`
+        : `按${annual ? "年" : "月"}支付 · 自动续费`;
     return pricingCard(plan.name, featured ? "为持续创作而设" : "更多创作空间",
       featured ? "给持续创作，留出更多空间。" : "让多个项目，都能从容推进。",
       htmlMoney(annual ? plan.annual : plan.monthly, plan.currency), note, plan, annual,
-      link("选择" + plan.name, "/account/login", featured ? "primary full" : "secondary full"), featured);
+      purchase.salesEnabled ? link("选择" + plan.name, "/account/login", featured ? "primary full" : "secondary full") : "", featured);
   });
   return `${header()}<main id="main-content" class="pricing-page">
     <div class="pricing-heading"><p class="eyebrow">从一个好想法，到更多可能</p>
       <h1>让创作，多一点空间。</h1><p class="muted">免费开始。需要更多项目时，选择适合你的会员。</p>
       <nav class="billing-switch" aria-label="订阅周期">
         <a href="${workspacePath("/pricing")}" class="${annual ? "" : "active"}" ${annual ? "" : 'aria-current="page"'}>按月</a>
-        <a href="${workspacePath("/pricing?cycle=year")}" class="${annual ? "active" : ""}" ${annual ? 'aria-current="page"' : ""}>按年 · 更划算</a>
+        <a href="${workspacePath("/pricing?cycle=year")}" class="${annual ? "active" : ""}" ${annual ? 'aria-current="page"' : ""}>${purchase.manualRenewal ? "按年" : "按年 · 更划算"}</a>
       </nav>
     </div>
     <div class="plan-grid">${freeCard}${paidCards.join("")}</div>
-    <div class="membership-footnotes"><p>所有套餐均支持匿名评审。项目名额包含已结束但尚未删除的项目。</p><p>付费订阅经确认后按所选周期自动续费，可随时关闭。到期超额时保留已有项目，只限制新增分配。</p></div>
+    <div class="membership-footnotes"><p>所有套餐均支持匿名评审。项目名额包含已结束但尚未删除的项目。</p><p>${purchase.manualRenewal ? "付费会员到期后，可主动购买新的会员周期。" : "付费订阅经确认后按所选周期自动续费，可随时关闭。"}到期超额时保留已有项目，只限制新增分配。</p></div>
     <section class="panel padded pricing-faq"><h2>更多项目，不增加评审门槛。</h2>
       <p>你订阅会员，获得更多项目与容量；评审者打开链接后，可使用已登录的账号或取名参与。</p>
       <a href="${workspacePath("/guide")}" class="text-link">查看首次分享步骤 ${icon("arrow")}</a>
@@ -270,8 +276,11 @@ async function submitAuth(form: HTMLFormElement) {
       await api("/login", "POST", { email: values.email, password: values.password, remember: values.remember === "on" });
       location.href = workspacePath("/console/projects");
     } else if (action === "register") {
-      await api("/register", "POST", values);
-      displayAuth("verify-sent", values);
+      const reply = await api<{ verification?: "code" }>("/register", "POST", values);
+      if (reply.verification === "code") {
+        try { sessionStorage.setItem(verificationEmailKey, String(values.email)); } catch { /* The email can be entered again. */ }
+        location.href = workspacePath("/account/verify");
+      } else displayAuth("verify-sent", values);
     } else if (action === "forgot-password") {
       await api("/password-reset-email", "POST", values);
       displayAuth("sent");
@@ -313,6 +322,16 @@ function verificationPage() {
   if (verification === "verified") return renderAuth(`<div class="status-symbol">${icon("check")}</div>
     <h1>邮箱验证完成</h1><p class="muted">你的如意工作区准备好了。登录后可创建 API Key，从本地上传第一份设计。</p>
     ${link("登录后进入我的项目", "/account/login", "primary full")}`, chrome);
+  if (verificationByCode) {
+    let address = "";
+    try { address = sessionStorage.getItem(verificationEmailKey) ?? ""; } catch { /* The email can be entered again. */ }
+    return renderAuth(`<div class="status-symbol">${icon("mail")}</div>
+      <h1>输入邮箱验证码</h1><p class="muted">请输入注册邮件中的 6 位验证码。</p>
+      ${form("verify-code", field("email", "邮箱", "email", 'required maxlength="254" autocomplete="email"', address)
+        + field("code", "验证码", "text", 'required inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"'),
+        "验证邮箱", `<div class="heading-actions">${button("验证邮箱")}<button class="button secondary" type="submit" name="resend" value="1" formnovalidate>重新发送</button></div>`)}
+      <p class="auth-switch"><a class="text-link" href="${workspacePath("/account/login")}">返回登录</a></p>`, chrome);
+  }
   const expired = verification === "expired";
   return renderAuth(`<div class="status-symbol">${icon("mail")}</div>
     <h1>${expired ? "验证链接已过期" : "请验证你的邮箱"}</h1>
@@ -546,7 +565,7 @@ const paidLabel = (row: Order) => row.refund_status ? refundStatus[row.refund_st
 const facts = (rows: [string, string][]) => `<dl class="detail-list">${rows.map(([label, value]) =>
   `<dt>${escape(label)}</dt><dd>${value}</dd>`).join("")}</dl>`;
 
-async function membershipPlans(annual: boolean, freeQuota: { projects: number; bytes: number }) {
+async function membershipPlans(annual: boolean, freeQuota: { projects: number; bytes: number }, purchase: PurchaseOptions) {
   const plans = await api<Plan[]>("/api/billing/plans");
   const cycle = annual ? "year" : "month";
   const interval = annual ? "年" : "月";
@@ -555,27 +574,29 @@ async function membershipPlans(annual: boolean, freeQuota: { projects: number; b
     const savings = plan.monthly * 12 - plan.annual;
     return pricingCard(plan.name, index ? "更多创作空间" : "为持续创作而设",
       index ? "让多个项目，都能从容推进。" : "给持续创作，留出更多空间。", amount,
-      annual && savings > 0 ? `按年支付并自动续费 · 相比月付省 ${htmlMoney(savings, plan.currency)}` : `按${interval}支付 · 自动续费`,
-      plan, annual, dialogTrigger("checkout-" + plan.id, "选择" + plan.name, index ? "secondary full" : "primary full"), index === 0);
+      purchase.manualRenewal ? `按${interval}支付 · 手动续费`
+        : annual && savings > 0 ? `按年支付并自动续费 · 相比月付省 ${htmlMoney(savings, plan.currency)}` : `按${interval}支付 · 自动续费`,
+      plan, annual, purchase.salesEnabled ? dialogTrigger("checkout-" + plan.id, "选择" + plan.name, index ? "secondary full" : "primary full") : "", index === 0);
   });
-  const checkoutDialogs = plans.map(plan => {
+  const checkoutDialogs = purchase.salesEnabled ? plans.map(plan => {
     const amount = htmlMoney(annual ? plan.annual : plan.monthly, plan.currency);
     return dialogMarkup("checkout-" + plan.id, "确认你的会员订阅", facts([
       ["套餐", escape(plan.name)], ["项目 / 容量", `${plan.projects} 个项目 / ${size(plan.bytes)}`],
       ["订阅周期", annual ? "1 年" : "1 个月"], ["本次应付", `<strong>${amount}</strong>`],
-      ["生效规则", "首次付款核验成功后生效"], ["续费扣款", `到期自动续费，每${interval} ${amount}，可随时关闭`],
+      ["生效规则", "首次付款核验成功后生效"], [purchase.manualRenewal ? "续费方式" : "续费扣款", purchase.manualRenewal ? "到期后手动续费" : `到期自动续费，每${interval} ${amount}，可随时关闭`],
     ]) + confirmationForm("checkout:" + plan.id, hidden("version", plan.version) + hidden("currency", plan.currency)
       + hidden("monthly", plan.monthly) + hidden("annual", plan.annual) + hidden("cycle", cycle)
-      + checkbox("consent-" + plan.id, "我同意按此金额和周期自动续费。"), "确认订单并付款"), "首次付款前，确认套餐和自动续费方式。");
-  });
+      + checkbox("consent-" + plan.id, purchase.manualRenewal ? "我确认本次购买的金额和使用期限。" : "我同意按此金额和周期自动续费。"),
+      "确认订单并付款"), purchase.manualRenewal ? "请确认套餐和本次付款。" : "首次付款前，确认套餐和自动续费方式。");
+  }) : [];
   const free = pricingCard("免费版", "轻松开始", "把第一个想法，分享给大家。", "¥0", "无需付款 · 持续可用",
     freeQuota, annual, link("当前免费权益", "/console/projects", "secondary full"));
   return `<div class="section-heading membership-plan-heading"><div><p class="eyebrow">给接下来的创作</p><h2>选择你的会员</h2></div>
     <nav class="billing-switch" aria-label="订阅周期"><a href="${workspacePath("/console/membership")}" ${annual ? "" : 'class="active" aria-current="page"'}>按月</a>
     <a href="${workspacePath("/console/membership?cycle=year")}" ${annual ? 'class="active" aria-current="page"' : ""}>按年</a></nav></div>
     <div class="plan-grid">${free}${cards.join("")}</div>
-    ${plans.length ? "" : notice("暂无可订阅的套餐", "免费权益仍可使用。")}
-    <div class="membership-footnotes"><p>付费订阅到期时按所选周期自动续费。可在此关闭自动续费，当前权益保留到期末。</p>
+    ${plans.length && purchase.salesEnabled ? "" : notice("暂无可购买的套餐", "免费权益仍可使用。")}
+    <div class="membership-footnotes"><p>${purchase.manualRenewal ? "如需继续使用付费权益，请在到期后打开会员页面重新购买。" : "付费订阅到期时按所选周期自动续费。可在此关闭自动续费，当前权益保留到期末。"}</p>
     <p>到期或降低套餐不删除已有内容；超额时只限制新增分配，查看、评审、同步和清理继续可用。</p></div>
     ${checkoutDialogs.join("")}`;
 }
@@ -612,10 +633,11 @@ function paymentState(order: Order) {
 }
 
 async function membershipPage() {
-  const [membership, projects, orders] = await Promise.all([
+  const [membership, projects, orders, purchase] = await Promise.all([
     api<Membership | null>("/api/billing/membership"),
     api<{ usage: { projects: number; usedBytes: number; reservedBytes: number }; limits: { projects: number; bytes: number } }>("/projects"),
     api<Order[]>("/api/billing/orders"),
+    api<PurchaseOptions>("/api/billing/purchase-options"),
   ]);
   const active = membership && Date.parse(membership.ends_at) > Date.now();
   const annual = new URLSearchParams(location.search).get("cycle") === "year";
@@ -625,15 +647,15 @@ async function membershipPage() {
   const overLimit = projects.usage.projects > projects.limits.projects ||
     projects.usage.usedBytes + projects.usage.reservedBytes > projects.limits.bytes;
   return consolePage("我的会员", `<section class="membership-summary panel" data-review-id="portal-member-summary"><div>
-    <p class="eyebrow">当前权益</p><h2>${escape(membershipName)} ${pill(active ? membership.auto_renew ? "生效中" : "到期不续费" : "免费", "success")}</h2>
-    <p class="muted">${active ? `有效至 ${dateLabel(membership.ends_at)} · ${membership.auto_renew ? "自动续费已开启" : "已关闭自动续费"}` : "免费权益持续可用，按需升级。"}</p>
-    ${active ? `<div class="heading-actions">${dialogTrigger("renewal", membership.auto_renew ? "关闭自动续费" : "开启自动续费",
-      membership.auto_renew ? "secondary" : "primary")}</div>` : pill("评审者无需购买会员")}</div>
+    <p class="eyebrow">当前权益</p><h2>${escape(membershipName)} ${pill(active ? membership.auto_renew || purchase.manualRenewal ? "生效中" : "到期不续费" : "免费", "success")}</h2>
+    <p class="muted">${active ? `有效至 ${dateLabel(membership.ends_at)} · ${purchase.manualRenewal ? "到期手动续费" : membership.auto_renew ? "自动续费已开启" : "已关闭自动续费"}` : "免费权益持续可用，按需升级。"}</p>
+    ${active && !purchase.manualRenewal ? `<div class="heading-actions">${dialogTrigger("renewal", membership.auto_renew ? "关闭自动续费" : "开启自动续费",
+      membership.auto_renew ? "secondary" : "primary")}</div>` : active ? "" : pill("评审者无需购买会员")}</div>
     <div class="membership-allowance">${stat("项目名额", `${projects.usage.projects} / ${projects.limits.projects}`, "包含已结束但未删除的项目")}
       ${stat("托管空间", `${size(projects.usage.usedBytes)} / ${size(projects.limits.bytes)}`, "包含保留历史与评审数据")}</div></section>
     ${overLimit ? alert("当前权益已超额", "已有项目保留，评审与同步继续。调整用量或升级后可继续新增。", "warning") : ""}
     ${unpaid ? paymentState(unpaid) : ""}
-    ${active ? renewalDialog(membership) : unpaid ? "" : await membershipPlans(annual, projects.limits)}`, link("查看订单", "/console/orders"));
+    ${active ? purchase.manualRenewal ? "" : renewalDialog(membership) : unpaid ? "" : await membershipPlans(annual, projects.limits, purchase)}`, link("查看订单", "/console/orders"));
 }
 
 async function ordersPage() {
@@ -915,7 +937,22 @@ app.addEventListener("submit", async event => {
   submit.disabled = true;
   target.dataset.submitting = "true";
   try {
-    if (action === "verification-email") {
+    if (action === "verify-code") {
+      if (values.resend) {
+        const address = target.elements.namedItem("email") as HTMLInputElement;
+        if (!address.reportValidity()) return;
+        await api("/verification-email", "POST", { email: address.value });
+        status.textContent = "如果邮箱符合条件，新的验证码将发送到你的收件箱。";
+        const code = target.elements.namedItem("code") as HTMLInputElement;
+        code.value = "";
+        code.focus();
+      } else {
+        await api("/verify", "POST", { email: values.email, code: values.code });
+        try { sessionStorage.removeItem(verificationEmailKey); } catch { /* Storage may be disabled. */ }
+        verification = "verified";
+        displayAuth("success");
+      }
+    } else if (action === "verification-email") {
       await api("/verification-email", "POST", values);
       status.textContent = "如果邮箱符合条件，邮件会发送到你的收件箱。";
     } else if (action === "profile") {
@@ -1062,6 +1099,10 @@ async function start() {
     const id = path.split("/").at(-1)!;
     app.innerHTML = auth("本地测试付款", "此入口不产生真实扣款。", form("sandbox-pay:" + escape(id), "", "确认模拟付款"));
     return;
+  }
+  if (path === "/account/verify" && !token) {
+    try { verificationByCode = (await api<{ mode: "code" | "link" }>("/verification-mode")).mode === "code"; }
+    catch (error) { if (!(error instanceof Error && "status" in error && error.status === 404)) throw error; }
   }
   app.innerHTML = path.startsWith("/operations/") ? await operationsPage()
     : path === "/pricing" ? await pricingPage()

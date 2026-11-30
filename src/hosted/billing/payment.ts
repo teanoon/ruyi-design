@@ -13,12 +13,16 @@ const events = z.discriminatedUnion("type", [
   z.strictObject({ ...eventBase, type: z.enum(["refunded", "refund_failed"]), refundId: z.uuid(), reference: z.string().min(1).max(256) }),
 ]);
 export type PaymentEvent = z.infer<typeof events>;
-type Charge = { orderId: string; amount: number; currency: string };
-type Refund = Charge & { refundId: string; reference: string };
+export type Charge = { orderId: string; amount: number; currency: string };
+export type Refund = Charge & { refundId: string; reference: string };
 export interface PaymentProvider {
-  checkout(request: Charge & { cycle: "month" | "year" }): Promise<{ checkoutUrl: string }>;
+  readonly manualRenewal?: boolean;
+  readonly salesEnabled?: boolean;
+  checkout(request: Charge & { cycle: "month" | "year"; mobile?: boolean }): Promise<{ checkoutUrl: string }>;
   renew(request: Charge & { mandate: string }): Promise<void>;
-  refund(request: Refund): Promise<void>;
+  refund(request: Refund): Promise<PaymentEvent | void>;
+  queryCharge?(request: Charge): Promise<PaymentEvent | undefined>;
+  queryRefund?(request: Refund): Promise<PaymentEvent | undefined>;
   verify(body: Uint8Array, signature: string | undefined): PaymentEvent;
 }
 

@@ -8,6 +8,8 @@ playwright-report/
 
 # Local client, harness and credential state
 /.env
+/deploy/fc/.secrets/
+.s/
 .agents/
 .codex/
 .codex-home/
