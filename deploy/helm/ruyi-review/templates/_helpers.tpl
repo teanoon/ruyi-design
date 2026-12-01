@@ -24,7 +24,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
     secretKeyRef: { name: {{ .Values.existingSecret }}, key: s3Secret }
 - { name: RUYI_HOSTED_WORKSPACE_ORIGIN, value: {{ .Values.workspaceOrigin | quote }} }
 - { name: RUYI_HOSTED_PREVIEW_DOMAIN, value: {{ .Values.previewDomain | quote }} }
-- { name: RUYI_HOSTED_SITE_ROUTES, value: {{ .Values.siteRoutes | default "prefixed" | quote }} }
+- { name: RUYI_HOSTED_SITE_ROUTES, value: "sections" }
 - { name: RUYI_HOSTED_PREVIEW_PREFIX, value: {{ .Values.previewPrefix | default "" | quote }} }
 - { name: RUYI_HOSTED_PORT, value: {{ .Values.port | quote }} }
 - { name: RUYI_HOSTED_RETAIN, value: {{ .Values.retainRevisions | quote }} }
@@ -35,7 +35,6 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- else }}
 - { name: RUYI_HOSTED_S3_ENDPOINT, value: {{ required "objects.endpoint is required when bundled S3 is disabled" .Values.objects.endpoint | quote }} }
 {{- end }}
-{{- if .Values.accounts.enabled }}
 - { name: RUYI_HOSTED_FREE_PROJECTS, value: {{ required "accounts.freeProjects is required" .Values.accounts.freeProjects | quote }} }
 - { name: RUYI_HOSTED_FREE_BYTES, value: {{ required "accounts.freeBytes is required" .Values.accounts.freeBytes | quote }} }
 {{- with .Values.accounts.trustedProxies }}
@@ -60,7 +59,6 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 - name: RUYI_HOSTED_PAYMENT_CALLBACK_KEY
   valueFrom:
     secretKeyRef: { name: {{ .Values.existingSecret }}, key: paymentCallbackKey }
-{{- end }}
 {{- end }}
 {{- if .Values.tls.enabled }}
 - { name: RUYI_HOSTED_TLS_CERT, value: /tls/tls.crt }

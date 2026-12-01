@@ -3,15 +3,14 @@ image:
   tag: "20261112-recovery-final"
   pullPolicy: IfNotPresent
 # Secrets are provisioned outside Helm. No credentials belong in values files.
-existingSecret: ruyi-local-credentials
-workspaceOrigin: https://ruyi.dev.test:34000
+existingSecret: ruyi-membership-credentials
+workspaceOrigin: https://ruyi.dev.test:34000/membership
 previewDomain: dev.test
-siteRoutes: prefixed
-previewPrefix: ""
+previewPrefix: ruyi-membership-
 port: 8443
 service:
   type: NodePort
-  nodePort: 30085
+  nodePort: 30086
 retainRevisions: 10
 candidateTtl: 3600000
 tls:
@@ -46,15 +45,14 @@ backup:
   schedule: "0 3 * * *"
   pruneSchedule: "*/15 * * * *"
 accounts:
-  enabled: false
-  freeProjects: 0
-  freeBytes: 0
+  freeProjects: 2
+  freeBytes: "268435456"
   trustedProxies: ""
   mail:
     # Local capture requires a *.dev.test workspace and never sends email.
-    capture: false
+    capture: true
     relay: ""
   payment:
-    sandbox: false
+    sandbox: true
     relay: ""
     checkoutOrigin: ""

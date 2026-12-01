@@ -14,11 +14,11 @@
 - **THEN** 已发布版本、评论和处理状态保留，未完成清理恢复执行，不丢失或复活评审
 
 ### Requirement: Maintained local Helm deployment
-仓库 SHALL 在 `deploy/` 维护 Helm chart，用于 `kind-local` 集群的 `ruyi-local` 命名空间部署。Chart SHALL 提供 API、worker、可选 PostgreSQL/S3、迁移与备份任务，通过外部 Secret 引用凭证；升级 MUST 复用既有凭证及持久数据。人工审核环境 MUST 保留到用户明确要求清理，并提供可访问的示例和操作说明。服务配置 MUST 与 Helm 部署层分离，以允许未来单独实现 FC 适配。
+仓库 SHALL 在 `deploy/` 维护 Helm chart，用于 `kind-local` 集群的 `ruyi-local` 命名空间。默认本地部署 SHALL 使用单个 `ruyi-membership` release，并要求发起人使用会员 API Key 创建分享。Chart SHALL 提供 API、worker、可选 PostgreSQL/S3、迁移与备份任务，通过外部 Secret 引用凭证；升级 MUST 复用既有凭证及持久数据。人工审核环境 MUST 保留到用户明确要求清理，并提供可访问的示例和操作说明。服务配置 MUST 与 Helm 部署层分离，以允许未来单独实现 FC 适配。
 
 #### Scenario: Install and retain for user review
 - **WHEN** 用户要求部署本地审核环境
-- **THEN** 在 ruyi-local 安装 Helm release、验证服务和示例链接，并保留工作负载与数据供用户审核
+- **THEN** 在 `ruyi-local` 安装会员 Helm release，验证服务、示例链接和 API Key 要求，并保留工作负载与数据供用户审核
 
 #### Scenario: Upgrade without rotating identity or data
 - **WHEN** 重复执行本地 Helm 部署
@@ -29,11 +29,11 @@
 - **THEN** 使用现有 dev.test HTTPS 网关直连 ruyi-local 的 NodePort，工作区及每分享原型保持独立来源，不依赖 kubectl port-forward 或本地端口映射进程
 
 ### Requirement: Single-origin development ingress for public pages
-本地 NetBird 网关 SHALL 使用同一受信 HTTPS 来源提供官网、会员、运营和分享入口。按路径分流 MUST 保留原 API/SSE 的来源校验、现有持久数据及两套实例各自的 UUID 预览域名。网关规则须可校验并持久保存，重载 MUST 不影响其他项目。
+本地 NetBird 网关 SHALL 使用同一受信 HTTPS 来源提供官网、会员、运营和分享入口，并将这些入口及会员分享的独立 UUID 预览域名转发到同一会员 release。网关 MUST 保留 API/SSE 的来源校验和既有会员邀请的兼容路径。网关规则须可校验并持久保存，重载 MUST 不影响其他项目。
 
-#### Scenario: Verify both local releases through the same domain
+#### Scenario: Verify member review through the local gateway
 - **WHEN** 在 `kind-local/ruyi-local` 部署入口调整并热加载网关
-- **THEN** 浏览器可完成根路径官网导航、会员与独立运营登录、原邀请及会员邀请打开，旧入口仍可访问对应页面，预览分别在其独立来源加载
+- **THEN** 浏览器可完成根路径官网导航、会员与独立运营登录及会员邀请打开，每个分享的预览在独立来源加载
 
 ### Requirement: Local Kubernetes end-to-end acceptance
 本地端到端验收 MUST 使用明确指定的本地 Kubernetes context，破坏性工作负载测试使用隔离测试 namespace；非破坏性浏览器验收 MAY 在保留的 ruyi-local 中使用独立测试项目和分享，故障集成测试 MUST 使用独立 schema 与测试桶，运行真实托管工作负载、数据库和对象存储，并覆盖独立工作区/预览来源和至少两名匿名成员。测试 MUST 不以纯 mock 或单进程内存环境替代，也不得操作生产集群或其他项目资源。

@@ -1,6 +1,6 @@
 # 本地部署与人工审核
 
-Helm chart 的维护入口为 `deploy/helm/ruyi-review/`。本地环境固定使用 context `kind-local`、namespace `ruyi-local`、Helm release `ruyi`，部署后保留供人工审核。一次性故障测试继续使用 `scripts/hosted-k8s.mjs` 与 `ruyi-hosted-test-*`，不会清理 `ruyi-local`。
+Helm chart 的维护入口为 `deploy/helm/ruyi-review/`。本地环境固定使用 context `kind-local`、namespace `ruyi-local` 和单个 Helm release `ruyi-membership`，部署后保留供人工审核。一次性故障测试继续使用 `scripts/hosted-k8s.mjs` 与 `ruyi-hosted-test-*`，不会清理 `ruyi-local`。
 
 ## 安装或升级
 
@@ -16,17 +16,17 @@ node deploy/local.mjs up --context kind-local --image ruyi-hosted:local-review
 node deploy/local.mjs status --context kind-local
 ```
 
-`up` 使用 Helm 安装/升级，等待服务和迁移完成。已有 namespace 必须带 `app.kubernetes.io/part-of=ruyi-local` 标签，否则拒绝操作。已有 Secret 会复用；Secret 丢失但 PVC 仍在时拒绝生成新密码，须恢复原凭证。不会在升级时重新生成数据库密码或签名密钥。默认由现有开发网关终止 TLS，集群内运行 HTTP。
+`up` 使用 Helm 安装或升级会员服务，等待服务和迁移完成。已有 namespace 必须带 `app.kubernetes.io/part-of=ruyi-local` 标签。脚本复用 `ruyi-membership-credentials`。该 Secret 丢失但会员 PVC 仍在时，须恢复原凭证。默认由现有开发网关终止 TLS，集群内运行 HTTP。
 
-四个 Deployment：`ruyi-api`、`ruyi-worker`、`ruyi-postgres`、`ruyi-objects`；每次 release 有独立迁移 Job，另有每日备份与每 15 分钟清理备份的 CronJob。PostgreSQL/S3 资源通过 PVC 持久化，PVC 标注保留策略，`helm uninstall` 后也不会自动删除。Secret 在 Helm 之外管理，不写入 values、Chart 或日志。私有本地副本位于 `/tmp/ruyi-local/`，目录 0700、凭证文件 0600；系统清空该目录后，重新运行 `up` 可以从 Kubernetes Secret 恢复。
+四个 Deployment 分别为 `ruyi-membership-api`、`ruyi-membership-worker`、`ruyi-membership-postgres` 和 `ruyi-membership-objects`。每次 release 有独立迁移 Job，另有每日备份与每 15 分钟清理备份的 CronJob。PostgreSQL 和 S3 的 PVC 标有保留策略，`helm uninstall` 后仍保留。Secret 在 Helm 之外管理。脚本将凭证副本写到权限为 0600 的 `/tmp/ruyi-local/membership-state.json`。
 
 ## 打开审核环境
 
-用户入口固定为 `https://ruyi.dev.test:34000`，每个分享的原型来源为 `https://<shareId>.dev.test:34000`。访问经过现有共享 Caddy 网关直接到 `local-control-plane:30085`（NodePort）再进入 API，不使用 kubectl port-forward、SSH 隧道或本地监听端口映射。PostgreSQL 和 S3 仍仅在集群内开放。
+用户入口为 `https://ruyi.dev.test:34000`，每个分享的原型来源为 `https://ruyi-membership-<shareId>.dev.test:34000`。官网、会员工作区、运营后台、评审邀请和独立原型域名均通过共享 Caddy 网关转发至 `local-control-plane:30086`（NodePort）。PostgreSQL 和 S3 仅在集群内开放。
 
-网关配置片段维护在 `deploy/Caddyfile.ruyi`，加入现有 `https://*.dev.test:34000` 站点，先 `caddy validate` 再热加载。它匹配如意的工作区、会员路径及两类独立预览域名。`flush_interval -1` 保持 SSE 实时转发。部署脚本不自动修改共享网关。DNS 须将这些单层 dev.test 子域名解析到现有网关，浏览器须信任该网关已有 CA。本环境已完成路由配置与访问验证。
+使用 [Caddyfile.ruyi](Caddyfile.ruyi) 替换现有 `https://*.dev.test:34000` 站点中的如意路由，先执行 `caddy validate` 再热加载。`flush_interval -1` 保持 SSE 实时转发。共享网关的配置独立于 Helm 安装脚本。DNS 须将这些单层 dev.test 子域名解析到现有网关，浏览器须信任该网关的 CA。
 
-示例发起人进程只负责本地原型和同步，审核入口均使用网关域名：
+先完成下文的账号注册与插件 Key 配置，再启动示例发起人进程。审核入口均使用网关域名。
 
 ```bash
 # 从已有网关导出公共 CA；不要导出私钥。
@@ -34,17 +34,15 @@ docker cp harness-caddy-1:/data/caddy/pki/authorities/local/root.crt /tmp/ruyi-l
 NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt node scripts/preview-hosted-local.mjs
 ```
 
-示例复制到 `/tmp/ruyi-local/acceptance/design`，不会修改仓库示例；再次启动保留修改和反馈。入口保存在私有 `/tmp/ruyi-local/review.json`：`sharing.reviewUrl` 为匿名分享，`sharing.managementUrl` 为发起人管理页面；两者都通过集群域名访问。不要把发起人入口交给参与者。
-
-若从旧的 localhost 托管地址迁移，先停止旧示例进程，再为上述命令增加 `--rebind-origin`。脚本用既有发起人凭证向新 HTTPS 入口核对同一 shareId，成功后只修改本地关联地址；失败保留旧关联，不新建分享或复制反馈。后续正常启动无需该参数。此前基于 localhost 浏览器来源保存的匿名身份不会自动迁移到新域名。
+示例复制到 `/tmp/ruyi-local/acceptance/design`，再次启动会保留示例修改和反馈。程序将入口写入私有文件 `/tmp/ruyi-local/review.json`。`sharing.reviewUrl` 是参与者邀请链接，`sharing.managementUrl` 是发起人管理入口。
 
 服务默认保留当前版加 9 个历史版。工作区与每个 UUID 原型使用不同浏览器来源，原型 API 被拒绝。Node/MCP 使用网关公共 CA，脚本不修改系统信任或 hosts。
 
 人工审核步骤：
 
-1. 用两个独立浏览器打开匿名分享，在左侧栏底部点击「取名参与评审」，分别取名，对同一元素提出需求、回复；同名不共享内容权限。
+1. 用两个独立浏览器打开评审邀请，在左侧栏底部点击「取名参与评审」，分别取名，对同一元素提出需求、回复；同名不共享内容权限。
 2. 在发起人管理页面及本地同步记录检查反馈。停止示例进程后继续在线评论，再启动并确认补齐；这不会自动启动 AI。
-3. 需要测试 AI 修改时，先停止示例进程，在 Codex 中对相同示例 projectRoot/designRoot 启动评审，再明确要求处理反馈。真实浏览器验证通过后上传发布，匿名页面自动更新。
+3. 需要测试 AI 修改时，先停止示例进程，在 Codex 中对相同示例 projectRoot/designRoot 启动评审，再明确要求处理反馈。真实浏览器验证通过后上传发布，参与者页面自动更新。
 4. 两名参与者分别验收自己的需求，确认不会关闭对方需求。发起人可代操作、移除成员或撤销邀请。
 5. 最后再测试「结束分享」：旧链接失效，远程资源异步清理，本地已同步内容保留。仅关闭页面不会结束。
 
@@ -52,15 +50,15 @@ NODE_EXTRA_CA_CERTS=/tmp/ruyi-local/gateway-ca.crt node scripts/preview-hosted-l
 
 ## Chart 配置与后续 FC
 
-`helm lint --strict deploy/helm/ruyi-review` 校验 Chart。自定义配置可通过 values 文件或 `--set` 传入，凭证仍须由独立 Secret 提供（键：`databaseUrl`、`signingKey`、`s3Key`、`s3Secret`，启用内置 PostgreSQL 时另需 `postgresPassword`）。数据库 URL 必须指向对应 release 的 PostgreSQL Service，默认安装脚本配置为 `ruyi-postgres`。
+`helm lint --strict deploy/helm/ruyi-review` 校验 Chart。自定义配置可通过 values 文件或 `--set` 传入。独立 Secret 提供 `databaseUrl`、`signingKey`、`s3Key`、`s3Secret`，内置 PostgreSQL 另需 `postgresPassword`。安装脚本将数据库 URL 指向 `ruyi-membership-postgres`。
 
-Chart 可关闭 `postgres.enabled`、`objects.enabled` 并指定 `objects.endpoint`，使用独立 PostgreSQL 和 S3。默认 `service.type=NodePort`、`service.nodePort=30085`、`tls.enabled=false`，由现有受控网关终止 HTTPS；也支持其他环境的 ClusterIP 与服务内 TLS。工作区和每分享预览仍必须使用隔离来源。
+Chart 可关闭 `postgres.enabled`、`objects.enabled` 并指定 `objects.endpoint`，使用独立 PostgreSQL 和 S3。默认 `service.type=NodePort`、`service.nodePort=30086`、`tls.enabled=false`，由现有受控网关终止 HTTPS，也支持 ClusterIP 与服务内 TLS。工作区和每个分享的预览必须使用独立来源。
 
-使用隔离的 `*.dev.test` 站点验收账号与会员时，设置 `accounts.enabled=true`、测试项目数和字节上限 `accounts.freeProjects`、`accounts.freeBytes`，以及 `accounts.mail.capture=true`、`accounts.payment.sandbox=true`。收件箱在 API Pod 的 `/mail/inbox`，仅供有权进入 Pod 的验收人员读取。每个 API Pod 的测试收件箱随 Pod 生命周期管理。验收文档和录像应隐藏收件箱链接、密码及 Key。
+会员账号和项目配额随 Chart 启用。调整 `accounts.freeProjects` 和 `accounts.freeBytes` 可更改免费额度。本地默认开启 `accounts.mail.capture` 与 `accounts.payment.sandbox`。测试收件箱位于 API Pod 的 `/mail/inbox`，仅供有权进入 Pod 的验收人员读取，随 Pod 生命周期管理。验收文档和录像应隐藏收件箱链接、密码及 Key。
 
-两个本地实例共用 `https://ruyi.dev.test:34000`。会员验收 release 设置 `workspaceOrigin=https://ruyi.dev.test:34000/membership`、`siteRoutes=sections`，对外提供官网 `/`、登录后的工作区 `/membership`、运营后台 `/operation`。会员 API 和静态资源仍走 `/membership/` 下的前缀。两套分享的对外路径均为 `/share`，会员分享链接通过 `site=membership` 参数路由到 NodePort 30086，原分享路由到 30085。原邀请和旧会员域名通过重定向兼容。两套服务的原型继续使用独立的 UUID 子域名。网关示例见 [Caddyfile.ruyi](Caddyfile.ruyi)。
+Chart 默认使用 `workspaceOrigin=https://ruyi.dev.test:34000/membership`。官网为 `/`，会员工作区为 `/membership`，运营后台为 `/operation`，评审邀请为 `/share`。会员 API 和静态资源使用 `/membership/` 前缀。旧会员域名和会员邀请地址通过网关重定向兼容。
 
-正式环境设置 `accounts.mail.relay` 并在独立 Secret 添加 `mailRelayToken`。启用支付时设置 `accounts.payment.relay`、`accounts.payment.checkoutOrigin`，在 Secret 加入 `paymentRelayToken` 与 `paymentCallbackKey`。受信反向代理地址由 `accounts.trustedProxies` 指定。
+如在非本地环境使用 Chart，将 `accounts.mail.capture` 和 `accounts.payment.sandbox` 设为 `false`，设置 `accounts.mail.relay` 并在独立 Secret 中添加 `mailRelayToken`。启用支付时设置 `accounts.payment.relay`、`accounts.payment.checkoutOrigin`，在 Secret 中加入 `paymentRelayToken` 与 `paymentCallbackKey`。受信反向代理地址由 `accounts.trustedProxies` 指定。
 
 香港 FC 使用独立部署入口，复用托管镜像、PostgreSQL 和共享协议。生产预检、私网连接、定时维护、证书续期和支付宝配置见 [香港 FC 部署](fc/README.md)。
 
@@ -88,7 +86,7 @@ NODE_EXTRA_CA_CERTS=.ruyi-design/netbird-gateway-ca.crt node packages/mcp/dist/p
 node packages/mcp/dist/packages/mcp/src/cli/index.js key status
 ```
 
-在终端隐藏输入中粘贴 Key，随后从如意设计的本地评审页首次分享。网站项目列表会自动出现已发布的项目。用同账号的新 Key 替换撤销的 Key，可以继续恢复原项目。撤销 Key 或退出官网不会结束匿名评审。
+在终端隐藏输入中粘贴 Key，随后从如意设计的本地评审页发起分享。网站项目列表会自动出现已发布的项目。用同账号的新 Key 替换撤销的 Key，可以继续使用原项目。发起人可在项目详情中结束评审。
 
 运行会员托管端到端验收：
 
