@@ -1,6 +1,8 @@
-# MCP and Codex
+# MCP and Agent Skills
 
-From the consumer project, add this to the appropriate Codex `config.toml`:
+Use `ruyi-design-review` in a client that supports Agent Skills. Install or register the packaged `skills/ruyi-design-review/` folder using that client's skill discovery mechanism, and connect the `ruyi-design mcp` stdio server for review and publication. On clients that support implicit skill invocation, design draft and prototype requests can match the skill's description. The workflow also applies when another skill handles visual design.
+
+For Codex, add this to the appropriate `config.toml` in the consumer project:
 
 ```toml
 [mcp_servers.ruyi_design]

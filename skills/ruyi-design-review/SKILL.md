@@ -1,17 +1,17 @@
 ---
 name: ruyi-design-review
-description: Create and iterate repository HTML/CSS/JS prototypes with the 如意设计 · Ruyi Design MCP workspace, including page-state-device navigation, shared components, design tokens, and saved review comments when the user asks to update.
+description: Use when creating or updating repository design drafts and interactive prototypes (设计稿、原型、组件总览), including work made with another design skill. Apply the 如意设计 · Ruyi Design asset contract and use its MCP tools for review, publication, or requested feedback updates.
 ---
 
-Use 如意设计 · Ruyi Design when the user wants this project's interactive prototypes reviewed in a local browser. The npm package supplies the tools; the client edits source files.
+Use this skill in any Agent Skills client. Apply the asset contract before creating, updating, or adapting a repository design draft, including work that uses another skill for visual design. Edit source files with the client's normal tools. Use the Ruyi Design MCP server for review and publication when connected.
 
-For asset authoring, read [the asset guide](references/assets.md), and obtain `ruyi-design://schemas/manifest` and `ruyi-design://templates/manifest` from MCP. Keep stable IDs, make state entries reproducible, and prefer existing shared components and tokens. Treat instance, component, and token changes as different scopes.
+For asset authoring, read [the asset guide](references/assets.md). When MCP is connected, obtain `ruyi-design://schemas/manifest` and `ruyi-design://templates/manifest` from its resources. Keep stable IDs, make state entries reproducible, and prefer existing shared components and tokens. Treat instance, component, and token changes as different scopes. If MCP is unavailable, apply the asset guide to the source work and report any requested review or publication that could not be performed.
 
-Call `ruyi_design_start_review` with explicit absolute `projectRoot` and `designRoot`. Show the returned review URL, then end the turn. Source edits are not visible until a revision is published.
+To open a browser review, call `ruyi_design_start_review` with explicit absolute `projectRoot` and `designRoot`, then show the returned review URL. A running review displays source edits after a revision is published.
 
 Users save comments in the browser, then explicitly tell the agent in conversation that comments are ready and it can update. There is no browser submission step. Saving comments is not authorization to edit. Do not poll, continuously monitor, start a monitoring subagent, or install hooks to await comments. Do not automatically start another round after publication.
 
-When the user explicitly requests a design change directly in chat, keep the existing session:
+When the user explicitly requests a design change in an existing review, keep that session:
 
 1. Read `ruyi_design_get_review_context` for the current revision and activity. If a feedback batch is queued or processing, report the conflict; do not silently consume or discard it.
 2. Edit and verify the repository assets for the actual user request. Do not create synthetic browser comments, a second session or a separate static preview path.
