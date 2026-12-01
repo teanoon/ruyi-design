@@ -1,6 +1,6 @@
 import { bindShortcuts, isShortcutAction, type ShortcutAction } from "../../contracts/shortcuts.js";
 import { BRAND, BRAND_COLORS } from "../../contracts/brand.js";
-import { isBridgeMessage, type BridgeMessage, type PreviewState, type StateRequest } from "../../contracts/bridge.js";
+import { exampleAttribute, isBridgeMessage, type BridgeMessage, type PreviewState, type StateRequest } from "../../contracts/bridge.js";
 import { HOSTED_PREVIEW_QUERY, previewHtmlCacheParam } from "../../contracts/urls.js";
 import { browserUuid } from "../uuid.js";
 
@@ -41,6 +41,57 @@ if (config && window.parent !== window) {
     return url;
   }
   let mode = "experience";
+  let exampleIds: ReadonlySet<string> | undefined;
+  let exampleObserver: MutationObserver | undefined;
+  const exampleSelector = `[${exampleAttribute}]`;
+  type StateApi = NonNullable<Window["ruyiDesignReviewState"]>;
+  type ExampleRoot = HTMLElement & { ruyiDesignReviewState?: StateApi };
+  function exampleRoot(id: unknown): ExampleRoot | undefined {
+    if (typeof id !== "string" || !exampleIds?.has(id)) return;
+    const roots = document.querySelectorAll<ExampleRoot>(`[${exampleAttribute}="${CSS.escape(id)}"]`);
+    if (roots.length === 1 && !roots[0].parentElement?.closest(exampleSelector)) return roots[0];
+  }
+  function composedElements(event: Event) {
+    return event.composedPath().filter((node): node is Element => node instanceof Element);
+  }
+  function owningExample(element: Element): Element | undefined {
+    let current: Element | null = element;
+    while (current) {
+      if (current.hasAttribute(exampleAttribute)) return current;
+      const tree = current.getRootNode();
+      current = current.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
+    }
+  }
+  function scopedElements(root: ExampleRoot, selector: string): Element[] {
+    const sites = [root, ...root.querySelectorAll("*")];
+    const matches = [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)];
+    function visitShadow(site: Element) {
+      const tree = site.shadowRoot;
+      if (!tree) return;
+      matches.push(...tree.querySelectorAll(selector));
+      tree.querySelectorAll("*").forEach(visitShadow);
+    }
+    sites.forEach(visitShadow);
+    return matches.filter(element => owningExample(element) === root);
+  }
+  function anchorElement(anchor: { selector?: string; reviewId?: string; tag?: string }, root?: ExampleRoot) {
+    const query = root && anchor.reviewId
+      ? `[data-review-id="${CSS.escape(anchor.reviewId)}"]` : anchor.selector;
+    if (typeof query !== "string" || !query) return;
+    const matches = root ? scopedElements(root, query) : [...document.querySelectorAll(query)];
+    const element = matches[0];
+    if (matches.length === 1 && (!anchor.reviewId || element.getAttribute("data-review-id") === anchor.reviewId) &&
+        (!anchor.tag || element.tagName.toLowerCase() === anchor.tag.toLowerCase())) return element;
+  }
+  function selectedElement(event: Event) {
+    const path = composedElements(event);
+    const element = path[0];
+    if (!element) return;
+    const id = exampleIds && path.find(node => node.hasAttribute(exampleAttribute))?.getAttribute(exampleAttribute);
+    const root = exampleRoot(id);
+    if (exampleIds && (!root || !path.includes(root))) return;
+    return { element, root, id };
+  }
   let allowedShortcuts = new Set<ShortcutAction>();
   let start: { x: number; y: number } | undefined;
   const send = (type: BridgeMessage["type"], payload?: any) =>
@@ -103,14 +154,17 @@ if (config && window.parent !== window) {
     pins.replaceChildren(); markerTargets = [];
     if (!pins.isConnected) document.body.append(pins);
     for (const marker of markers.slice(0, 5000)) {
-      if (typeof marker.id !== "string" || marker.id.length > 80 || !/^\d{2,4}$/.test(marker.number) || typeof marker.anchor?.selector !== "string") continue;
+      if (typeof marker.id !== "string" || marker.id.length > 80 || !/^\d{2,4}$/.test(marker.number) || !marker.anchor) continue;
       try {
-        const matches = document.querySelectorAll(marker.anchor.selector);
-        if (matches.length !== 1 || matches[0].closest(`[${BRAND.overlayAttribute}]`)) continue;
+        const root = exampleRoot(marker.exampleId);
+        if (exampleIds && !root) continue;
+        const target = anchorElement(marker.anchor, root);
+        if (!target || target.closest(`[${BRAND.overlayAttribute}]`)) continue;
         const button = document.createElement("button"); button.type = "button"; button.dataset.ruyiDiscussion = marker.id; button.textContent = marker.number; button.setAttribute("aria-label", `查看讨论 ${marker.number}`);
+        if (root) button.dataset.ruyiDiscussionExample = marker.exampleId;
         button.style.cssText = `all:initial;position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid white;background:${BRAND_COLORS.primary};color:white;font:11px/1.5 system-ui,sans-serif;box-shadow:0 1px 5px #213d3033;pointer-events:auto;cursor:pointer`;
         button.onfocus = () => { button.style.outline = "2px solid white"; }; button.onblur = () => { button.style.outline = "none"; };
-        pins.append(button); markerTargets.push({ target: matches[0], button });
+        pins.append(button); markerTargets.push({ target, button });
       } catch { /* Stale or ambiguous anchors never guess an element. */ }
     }
     if (pins.hasAttribute("popover") && !pins.matches(":popover-open")) pins.showPopover();
@@ -120,7 +174,9 @@ if (config && window.parent !== window) {
   const key = (e: Element) =>
     e.getAttribute("data-review-id")
       ? `[data-review-id="${CSS.escape(e.getAttribute("data-review-id")!)}"]`
-      : e.id
+      : exampleIds && e.hasAttribute(exampleAttribute)
+        ? `[${exampleAttribute}="${CSS.escape(e.getAttribute(exampleAttribute)!)}"]`
+        : e.id
         ? `#${CSS.escape(e.id)}`
         : e.getAttribute("name")
           ? `${e.tagName.toLowerCase()}[name="${CSS.escape(e.getAttribute("name")!)}"]`
@@ -133,35 +189,74 @@ if (config && window.parent !== window) {
       ? `${selector(p)} > ${e.tagName.toLowerCase()}:nth-child(${[...p.children].indexOf(e) + 1})`
       : e.tagName.toLowerCase();
   }
-  function capture() {
+  function capturedFields(root?: ExampleRoot) {
+    const inputs = "input,textarea,select";
+    return (root ? scopedElements(root, inputs) : [...document.querySelectorAll(inputs)])
+      .filter(e => !["password", "file", "hidden"].includes((e as HTMLInputElement).type))
+      .flatMap(e => {
+        const selector = key(e);
+        return selector ? [{ selector, value: (e as HTMLInputElement).value, checked: (e as HTMLInputElement).checked }] : [];
+      });
+  }
+  function capture(root?: ExampleRoot) {
     const url = reviewedUrl();
+    const examples = !root && exampleIds ? [...exampleIds].flatMap(id => {
+      const example = exampleRoot(id);
+      return example ? [{ id, fields: capturedFields(example), custom: example.ruyiDesignReviewState?.exportState() }] : [];
+    }) : undefined;
     return {
       path: url.pathname,
       query: url.search,
       hash: url.hash,
       scroll: { x: scrollX, y: scrollY },
-      fields: [...document.querySelectorAll("input,textarea,select")]
-        .filter(
-          (e) =>
-            !["password", "file", "hidden"].includes(
-              (e as HTMLInputElement).type,
-            ),
-        )
-        .flatMap((e) => {
-          const k = key(e);
-          return k
-            ? [
-                {
-                  selector: k,
-                  value: (e as HTMLInputElement).value,
-                  checked: (e as HTMLInputElement).checked,
-                },
-              ]
-            : [];
-        }),
-      focus: document.activeElement ? key(document.activeElement) : undefined,
-      custom: stateApi()?.exportState(),
+      fields: examples ? [] : capturedFields(root),
+      focus: !exampleIds && document.activeElement ? key(document.activeElement) : undefined,
+      custom: root ? root.ruyiDesignReviewState?.exportState() : stateApi()?.exportState(),
+      ...(examples ? { examples } : {}),
     };
+  }
+  function selectElement(selection: NonNullable<ReturnType<typeof selectedElement>>) {
+    const { element, root, id } = selection;
+    const rect = element.getBoundingClientRect();
+    show(rect, false, element);
+    send("selection", {
+      anchor: {
+        kind: "element",
+        selector: selector(element),
+        reviewId: element.getAttribute("data-review-id"),
+        tag: element.tagName,
+        text: (element.textContent ?? "").trim().slice(0, 300),
+        role: element.getAttribute("role"),
+        ancestors: [element.parentElement, element.parentElement?.parentElement]
+          .filter((parent): parent is HTMLElement => !!parent && parent !== document.body && parent !== document.documentElement)
+          .map(parent => ({ selector: selector(parent), tag: parent.tagName, reviewId: parent.getAttribute("data-review-id") })),
+        rect: { x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height },
+      },
+      url: reviewedUrl().href,
+      viewport: { width: innerWidth, height: innerHeight },
+      state: capture(root),
+      ...(root ? { exampleId: id } : {}),
+    });
+  }
+  async function restoreFields(s: any, root?: ExampleRoot) {
+    if (s.failed) return false;
+    let restored = true;
+    for (const f of s.fields ?? []) {
+      const matches = root ? scopedElements(root, f.selector) : [...document.querySelectorAll(f.selector)];
+      if (matches.length !== 1) { restored = false; continue; }
+      const e = matches[0] as HTMLInputElement;
+      if (["password", "file", "hidden"].includes(e.type)) continue;
+      e.value = f.value;
+      if (typeof f.checked === "boolean") e.checked = f.checked;
+      e.dispatchEvent(new Event("input", { bubbles: true }));
+      e.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (s.custom !== undefined) {
+      const api = root ? root.ruyiDesignReviewState : stateApi();
+      if (api) await api.restoreState(s.custom);
+      else restored = false;
+    }
+    return restored;
   }
   let measuring = false;
   let lastHeight = 0;
@@ -233,6 +328,18 @@ if (config && window.parent !== window) {
       return;
     const m = event.data;
     if (m.type === "apply-state") return applyState(m.payload);
+    if (m.type === "examples" && Array.isArray(m.payload) && m.payload.every(id => typeof id === "string")) {
+      exampleIds = new Set(m.payload);
+      exampleObserver?.disconnect();
+      const check = () => {
+        if (![...exampleIds!].every(id => exampleRoot(id))) return;
+        exampleObserver?.disconnect();
+        send("examples-ready", { documentId });
+      };
+      exampleObserver = new MutationObserver(check);
+      exampleObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: [exampleAttribute] });
+      check();
+    }
     if (m.type === "measure" && !measuring) {
       measuring = true;
       const style = document.createElement("style");
@@ -263,29 +370,19 @@ if (config && window.parent !== window) {
       try {
         const s = m.payload;
         if (s.failed) throw new Error("State capture failed");
-        let restored = true;
-        for (const f of s.fields ?? []) {
-          const matches = document.querySelectorAll(f.selector);
-          if (matches.length !== 1) {
-            restored = false;
-            continue;
+        const root = exampleRoot(s.exampleId);
+        if (exampleIds && s.exampleId !== undefined && !root) throw new Error("Unknown example");
+        let restored = await restoreFields(s, root);
+        if (exampleIds && !root) {
+          for (const example of s.examples ?? []) {
+            const scope = exampleRoot(example.id);
+            if (!scope || !await restoreFields(example, scope)) restored = false;
           }
-          const e = matches[0] as HTMLInputElement;
-          if (["password", "file", "hidden"].includes(e.type)) continue;
-          e.value = f.value;
-          if (typeof f.checked === "boolean") e.checked = f.checked;
-          e.dispatchEvent(new Event("input", { bubbles: true }));
-          e.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        if (s.custom !== undefined) {
-          const api = stateApi();
-          if (api) await api.restoreState(s.custom);
-          else restored = false;
-        }
-        if (s.hash) location.hash = s.hash;
-        if (s.focus)
+        if (!root && s.hash) location.hash = s.hash;
+        if (!root && s.focus)
           (document.querySelector(s.focus) as HTMLElement | null)?.focus();
-        scrollTo(s.scroll?.x ?? 0, s.scroll?.y ?? 0);
+        if (!root) scrollTo(s.scroll?.x ?? 0, s.scroll?.y ?? 0);
         send("restored", { ok: restored });
       } catch {
         send("restored", { ok: false });
@@ -298,10 +395,14 @@ if (config && window.parent !== window) {
         entryUrl().href.replace(/\/r\/[^/]+\//, `/r/${m.payload.revisionId}/`),
       );
       appliedEntry = undefined;
-      for (const link of document.querySelectorAll<HTMLLinkElement>(
-        'link[rel="stylesheet"]',
-      ))
-        link.href = link.href.replace(
+      const stylesheet = 'link[rel="stylesheet"]';
+      const links = [...document.querySelectorAll(stylesheet)];
+      for (const id of exampleIds ?? []) {
+        const root = exampleRoot(id);
+        if (root) links.push(...scopedElements(root, stylesheet));
+      }
+      for (const link of new Set(links))
+        if (link instanceof HTMLLinkElement) link.href = link.href.replace(
           /\/r\/[^/]+\//,
           `/r/${m.payload.revisionId}/`,
         );
@@ -309,20 +410,9 @@ if (config && window.parent !== window) {
     if (m.type === "locate") {
       try {
         const a = m.payload.deletion ?? m.payload;
-        const matches = document.querySelectorAll(a.selector);
-        if (matches.length !== 1) {
-          hide();
-          send("located", { ok: false });
-          return;
-        }
-        const e = matches[0];
-        if ((a.reviewId && e.getAttribute("data-review-id") !== a.reviewId) ||
-          (a.tag && e.tagName !== a.tag.toUpperCase())) {
-          hide();
-          send("located", { ok: false });
-          return;
-        }
-        if (!visible(e)) {
+        const root = exampleRoot(m.payload.exampleId);
+        const e = !exampleIds || root ? anchorElement(a, root) : undefined;
+        if (!e || !visible(e)) {
           hide();
           send("located", { ok: false });
           return;
@@ -348,8 +438,10 @@ if (config && window.parent !== window) {
           width: Math.abs(e.clientX - start.x),
           height: Math.abs(e.clientY - start.y),
         });
-      else if (e.target instanceof Element)
-        show(e.target.getBoundingClientRect(), false, e.target);
+      else {
+        const target = exampleIds ? composedElements(e)[0] : e.target;
+        if (target instanceof Element) show(target.getBoundingClientRect(), false, target);
+      }
     },
     true,
   );
@@ -362,6 +454,12 @@ if (config && window.parent !== window) {
       if (mode === "element" || mode === "readonly") {
         e.preventDefault();
         e.stopImmediatePropagation();
+        // Native disabled controls suppress clicks. They are still reviewable.
+        if (exampleIds && mode === "element" && !applyingState && e.button === 0) {
+          const selection = selectedElement(e);
+          const disabled = selection?.element.closest(":disabled");
+          if (selection && disabled) selectElement({ ...selection, element: disabled });
+        }
       }
       if (mode === "region") {
         start = { x: e.clientX, y: e.clientY };
@@ -398,43 +496,22 @@ if (config && window.parent !== window) {
     (e) => {
       if (mode === "experience") return;
       const pin = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ruyi-discussion]") : null;
-      if (pin && pins.contains(pin)) { e.preventDefault(); e.stopImmediatePropagation(); send("discussion", { id: pin.dataset.ruyiDiscussion }); return; }
+      if (pin && pins.contains(pin)) { e.preventDefault(); e.stopImmediatePropagation(); send("discussion", { id: pin.dataset.ruyiDiscussion, exampleId: pin.dataset.ruyiDiscussionExample }); return; }
       e.preventDefault();
       e.stopImmediatePropagation();
       if (applyingState || mode !== "element" || !(e.target instanceof Element)) return;
-      const el = e.target,
-        r = el.getBoundingClientRect();
-      show(r, false, el);
-      send("selection", {
-        anchor: {
-          kind: "element",
-          selector: selector(el),
-          reviewId: el.getAttribute("data-review-id"),
-          tag: el.tagName,
-          text: (el.textContent ?? "").trim().slice(0, 300),
-          role: el.getAttribute("role"),
-          ancestors: [el.parentElement, el.parentElement?.parentElement]
-            .filter((p): p is HTMLElement => !!p && p !== document.body && p !== document.documentElement)
-            .map((p) => ({ selector: selector(p), tag: p.tagName,
-              reviewId: p.getAttribute("data-review-id") })),
-          rect: {
-            x: r.x + scrollX,
-            y: r.y + scrollY,
-            width: r.width,
-            height: r.height,
-          },
-        },
-        url: reviewedUrl().href,
-        viewport: { width: innerWidth, height: innerHeight },
-        state: capture(),
-      });
+      const target = exampleIds ? selectedElement(e) : { element: e.target, root: undefined, id: undefined };
+      if (!target) { hide(); return; }
+      if (exampleIds && target.element.closest(":disabled")) return;
+      selectElement(target);
     },
     true,
   );
   document.addEventListener(
     "keydown",
     (e) => {
-      if (mode === "readonly" && e.target instanceof HTMLElement && e.target.matches("input,textarea,select,[contenteditable]")) {
+      const target = exampleIds ? composedElements(e)[0] : e.target;
+      if (mode === "readonly" && target instanceof HTMLElement && target.matches("input,textarea,select,[contenteditable]")) {
         if (e.key !== "Tab" && !((e.ctrlKey || e.metaKey) && ["a", "c"].includes(e.key.toLowerCase()))) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -451,7 +528,7 @@ if (config && window.parent !== window) {
         e.target instanceof HTMLElement
       ) {
         e.preventDefault();
-        e.target.click();
+        if (target instanceof HTMLElement) target.click();
       }
     },
     true,

@@ -56,13 +56,15 @@ export function navigation(active='home',{components=[]}={}) {return `<nav class
 // Preserve an explicitly selected gateway port on dynamically generated assets
 // and links, just as on the original HTML entry. Direct local hosting is unchanged.
 export function routedMarkup(html) {
+ const routing=new URL(import.meta.url).searchParams;
  const port=new URLSearchParams(location.search).get('port');
- if(!port)return html;
+ if(port&&!routing.has('port'))routing.set('port',port);
+ if(!routing.has('port')&&!routing.has('__ruyi_preview'))return html;
  return html.replace(/\b(src|href)="([^"]+)"/g,(attribute,name,value)=>{
   if(value.startsWith('#'))return attribute;
   const url=new URL(value,location.href);
   if(url.origin!==location.origin)return attribute;
-  url.searchParams.set('port',port);
+  for(const key of ['port','__ruyi_preview'])if(routing.has(key))url.searchParams.set(key,routing.get(key));
   return `${name}="${escapeHtml(url.href)}"`;
  });
 }

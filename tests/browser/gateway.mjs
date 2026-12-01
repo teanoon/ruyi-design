@@ -154,7 +154,7 @@ try {
   await page.getByRole("button", { name: "退出预览", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "预览", exact: true }).getAttribute("aria-pressed"), "false");
   // A component's examples share a page: locate only the commented example.
-  await frame.getByRole("button", { name: "保存更改", exact: true }).click();
+  await frame.getByRole("region", { name: "默认", exact: true }).getByRole("button", { name: "保存更改", exact: true }).click();
   await page.getByLabel("评论内容").fill("Component locate feedback");
   await page.getByRole("button", { name: "保存评论" }).click();
   await page.getByText("Component locate feedback", { exact: true }).waitFor();
@@ -163,7 +163,8 @@ try {
   await page.locator(".comment-card").filter({ hasText: "Component locate feedback" }).locator("..").getByRole("button", { name: "定位元素", exact: true }).click();
   await page.getByText("已切换到评论对应的设计并定位元素。", { exact: true }).waitFor();
   assert.equal(new URL(page.url()).searchParams.get("id"), "button");
-  assert.equal(await page.locator("iframe").count(), 4);
+  assert.equal(await page.locator("iframe").count(), 1);
+  assert.equal(await frame.locator("[data-ruyi-example]").count(), 4);
   await frame.locator("[data-ruyi-design-overlay][aria-hidden=true]").waitFor({ state: "visible" });
   const original = app.session.context().comments[0].target;
   app.session.feedback.add("Removed element feedback", {

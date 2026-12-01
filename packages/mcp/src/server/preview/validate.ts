@@ -1,12 +1,13 @@
 import { launchValidationBrowser } from "../../core/browser/index.js";
-import { combinations } from "../../../../shared/src/contracts/catalog.js";
+import { exampleAttribute } from "../../../../shared/src/contracts/bridge.js";
+import { previewEntries } from "../../../../shared/src/contracts/catalog.js";
 import type { Revision } from "../../core/revisions/index.js";
 import { ensure } from "../../../../shared/src/core/errors.js";
 
 export async function validateRevision(revision: Revision, base: string) {
   const { browser } = await launchValidationBrowser();
   try {
-    for (const combo of combinations(revision.manifest)) {
+    for (const combo of previewEntries(revision.manifest)) {
       const device = revision.manifest.devices.find(
         (d) => d.id === combo.deviceId,
       )!;
@@ -34,6 +35,18 @@ export async function validateRevision(revision: Revision, base: string) {
         });
         ensure(response?.ok(), "entry_failed", `Entry failed: ${combo.name}`);
         await page.waitForTimeout(100);
+        if ("exampleIds" in combo) {
+          const roots = await page.evaluate(attribute => {
+            const selector = `[${attribute}]`;
+            return [...document.querySelectorAll(selector)].map(element => ({
+              id: element.getAttribute(attribute),
+              nested: !!element.parentElement?.closest(selector),
+            }));
+          }, exampleAttribute);
+          ensure(roots.length === combo.exampleIds.length && roots.every((root, index) =>
+            !root.nested && root.id === combo.exampleIds[index]),
+          "invalid_overview", `${combo.name} / ${combo.deviceId}: Expected ordered example roots ${combo.exampleIds.join(", ")}`);
+        }
         ensure(
           !errors.length,
           "validation_failed",

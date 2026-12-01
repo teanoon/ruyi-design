@@ -35,11 +35,15 @@ Search preserves matching pages and ancestor paths; clearing it restores expansi
 
 Components have `id`, `name`, `implementation` paths and `examples`; examples have `id`, `name`, and the same `entries` mapping. All applicable examples for the selected device appear in one component page. Unsupported combinations such as mobile hover can simply be omitted. Component parameters such as size or primary/secondary appearance are example metadata, not additional navigation levels.
 
+An optional component `overview` maps device IDs to entries in the same format as `examples[].entries`. The overview document renders the device's applicable examples in manifest order in one iframe. Give each example a distinct, non-nested root in the overview's document with `data-ruyi-example="<example-id>"`. Add the root to the document after initializing its contents so review controls can find its elements. Keep `data-review-id` and form selectors stable within each example. When the same component is mounted in several examples, use unique document IDs or put the instance inside an open shadow root to isolate its DOM and interactions. An example root can expose an optional `ruyiDesignReviewState` object for capturing and restoring its own custom state.
+
+Keep each example's direct entry valid. It retains the same example identity across revisions and is used for devices and revisions without an overview. Publication validates the overview HTML and checks the order and identity of its example roots.
+
 Tokens have `id`, `name`, `group`, `type`, `value`, `description` and optionally `cssVariable`. Types are color, typography, spacing, radius, shadow or other. Keep group members adjacent for presentation. Keep actual CSS custom property values synchronized with the token catalog. The tool shows declared values; it does not infer the complete token graph from CSS.
 
 Use shared CSS and ES modules for components, with `data-review-id` on stable interactive/visual elements. Page component associations assist agent impact analysis, but are not a complete static dependency graph. Page-level exceptions can remain local.
 
-The service injects a version-1 bridge into HTML responses and leaves source HTML unchanged. Bridge envelopes contain `channel: ruyi-design`, `version: 1`, `frameId`, `type`, and optional payload. Parent and iframe check origin, window source and frame identity. Component examples run in separate iframes.
+The service injects a version-1 bridge into HTML responses and leaves source HTML unchanged. Bridge envelopes contain `channel: ruyi-design`, `version: 1`, `frameId`, `type`, and optional payload. Parent and iframe check origin, window source and frame identity. Component overviews share a frame and scope the bridge's selection, markers and location to each example. Individual example entries use separate frames.
 
 ### In-place page state changes
 

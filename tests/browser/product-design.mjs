@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
 import {ReviewServer,startSchema} from '../../packages/mcp/dist/packages/mcp/src/server/index.js';
-import {combinations} from '../../packages/mcp/dist/packages/shared/src/contracts/catalog.js';
+import {combinations,componentOverviews} from '../../packages/mcp/dist/packages/shared/src/contracts/catalog.js';
 const data=await mkdtemp(path.join(os.tmpdir(),'ruyi-product-design-'));
 const server=await ReviewServer.start(startSchema.parse({projectRoot:process.cwd(),designRoot:path.resolve('design'),dataRoot:data}));
 const browser=await chromium.launch();
@@ -15,6 +15,17 @@ try{
  const url=(state='default')=>`${server.internalPreviewBase}/r/${rev.id}/pages/workbench.html?state=${state}`;
  assert(rev.manifest.pages.some(p=>p.id==='workbench'));
  const workbenchEntries=combinations(rev.manifest).filter(combo=>combo.kind==='page'&&combo.objectId==='workbench');
+ for(const combo of componentOverviews(rev.manifest)){
+  const device=rev.manifest.devices.find(d=>d.id===combo.deviceId);
+  await page.setViewportSize({width:device.width,height:device.height});
+  const entry=new URL(`/r/${rev.id}/${combo.entry.path}`,server.internalPreviewBase);
+  for(const [key,value] of Object.entries(combo.entry.query))entry.searchParams.set(key,value);
+  await page.goto(entry.href,{waitUntil:'networkidle'});
+  assert.deepEqual(await page.locator('[data-ruyi-example]').evaluateAll(roots=>roots.map(root=>root.dataset.ruyiExample)),combo.exampleIds);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Overflow: ${combo.objectId}/${combo.deviceId}`);
+  assert.equal(await page.locator('iframe').count(),0);
+  assert.deepEqual(errors,[]);
+ }
  await page.goto(url(),{waitUntil:'networkidle'});
  assert(await page.evaluate(async()=>{
   const {mountPageNavigation}=await import(new URL('../components/page-navigation.js',location.href).href);

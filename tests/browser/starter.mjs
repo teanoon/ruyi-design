@@ -4,7 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import { chromium } from "playwright";
 import { ReviewServer, startSchema } from "../../packages/mcp/dist/packages/mcp/src/server/index.js";
-import { combinations } from "../../packages/mcp/dist/packages/shared/src/contracts/catalog.js";
+import { previewEntries } from "../../packages/mcp/dist/packages/shared/src/contracts/catalog.js";
 const data = await mkdtemp(path.join(os.tmpdir(), "uxai-starter-test-"));
 const root = process.cwd();
 const server = await ReviewServer.start(
@@ -29,13 +29,17 @@ const url = (file, state = "default") =>
 try {
   await mkdir("test-results/starter", { recursive: true });
   // All page and component state/device entries must load without errors or horizontal overflow.
-  for (const combo of combinations(manifest)) {
+  for (const combo of previewEntries(manifest)) {
     const d = manifest.devices.find((d) => d.id === combo.deviceId);
     await page.setViewportSize({ width: d.width, height: d.height });
     const u = new URL(`/r/${revision}/${combo.entry.path}`, server.previewBase);
     for (const [k, v] of Object.entries(combo.entry.query ?? {}))
       u.searchParams.set(k, v);
     await page.goto(u.href, { waitUntil: "networkidle" });
+    if ("exampleIds" in combo) {
+      assert.deepEqual(await page.locator("[data-ruyi-example]").evaluateAll(elements =>
+        elements.map(element => element.dataset.ruyiExample)), combo.exampleIds);
+    }
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -128,7 +132,7 @@ try {
   }
   assert.deepEqual(failures, []);
   console.log(
-    `Starter passed: ${manifest.pages.length} pages, ${combinations(manifest).length} valid state/device entries, ${manifest.components.length} components, ${manifest.tokens.length} synchronized tokens; desktop/mobile interactions and screenshots verified.`,
+    `Starter passed: ${manifest.pages.length} pages, ${previewEntries(manifest).length} valid preview entries, ${manifest.components.length} components, ${manifest.tokens.length} synchronized tokens; desktop/mobile interactions and screenshots verified.`,
   );
 } finally {
   await browser.close();

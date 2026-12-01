@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar · 组件总览</title>
+  <link rel="stylesheet" href="../components/shared.css">
+  <style>
+    main { max-width: 960px; margin: auto; padding: 32px 24px; }
+    h1 { margin: 0 0 20px; font-size: 26px; }
+    .examples { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+    .example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding: 20px 24px; gap: 16px; align-items: start; }
+    .example + .example { border-top: 1px solid var(--color-border); }
+    .example h2 { margin: 0; font-size: 16px; }
+    @media (max-width: 570px) {
+      main { padding: 24px 14px; }
+      .example { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main><h1></h1><div class="examples"></div></main>
+  <script type="module" src="overview.js"></script>
+</body>
+</html>

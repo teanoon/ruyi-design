@@ -322,7 +322,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "button",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "button",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "input",
@@ -413,7 +429,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "input",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "input",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "badge",
@@ -468,16 +500,28 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "badge",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "badge",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "project-card",
       "name": "Project Card 项目卡片",
-      "implementation": [
-        "components/project-card.js",
-        "components/badge.js",
-        "components/shared.css"
-      ],
+      "implementation": ["components/project-card.js", "components/badge.js", "components/shared.css"],
       "examples": [
         {
           "id": "default",
@@ -527,17 +571,28 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "project-card",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "project-card",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "dialog",
       "name": "Dialog 创建项目",
-      "implementation": [
-        "components/dialog.js",
-        "components/button.js",
-        "components/input.js",
-        "components/shared.css"
-      ],
+      "implementation": ["components/dialog.js", "components/button.js", "components/input.js", "components/shared.css"],
       "examples": [
         {
           "id": "default",
@@ -587,7 +642,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "dialog",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "dialog",
+            "device": "mobile"
+          }
+        }
+      }
     }
   ],
   "tokens": [

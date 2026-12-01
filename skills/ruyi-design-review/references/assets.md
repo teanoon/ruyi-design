@@ -4,6 +4,8 @@ Keep `design/manifest.json`, `tokens/`, `components/`, `pages/`, `showcases/`, a
 
 Pages contain named states with device-to-entry mappings. Entries are relative HTML paths plus optional query/hash parameters. Components contain named examples with the same device mappings. All applicable component examples appear together for a selected device; do not add a state navigation menu. Do not invent unsupported combinations.
 
+To display a component's examples in one iframe, declare an optional `overview` entry per device with the same path/query/hash format. Render the device's applicable examples in manifest order. Mark each example's distinct, non-nested root with `data-ruyi-example="<example-id>"` so comments and location stay within that example. Keep existing example IDs, element identifiers, and direct entries when adapting a project.
+
 Use stable `data-review-id` attributes on commentable elements. Declare shared component IDs on pages. Render component showcases using the implementation used by the pages. Give each entry a deterministic initial state and local mock data.
 
 Optional advanced restoration: set `window.ruyiDesignReviewState = { exportState, restoreState }`. Both functions must operate on JSON-serializable, non-sensitive state. `restoreState` runs after the entry loads. Generic restoration supports stable-ID form fields, focus and scroll; arbitrary JS closures are not preserved.

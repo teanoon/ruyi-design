@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { lstat, readFile } from "node:fs/promises";
-import { combinations } from "../contracts/catalog.js";
+import { previewEntries } from "../contracts/catalog.js";
 import { hostedId, hostedRevisionSchema, type HostedRevision } from "../contracts/hosted.js";
 import { validateReferences, safeFile } from "../core/catalog/index.js";
 import { ensure } from "../core/errors.js";
@@ -29,7 +29,7 @@ export function validateHostedRevision(input: unknown): HostedRevision {
   }
   ensure(total <= 64 * 1024 * 1024, "asset_limit", "Design exceeds 64 MiB");
   ensure(paths.has("manifest.json"), "missing_asset", "Manifest resource required");
-  for (const combo of combinations(revision.manifest)) {
+  for (const combo of previewEntries(revision.manifest)) {
     ensure(combo.entry.path.endsWith(".html") && paths.has(combo.entry.path), "missing_asset", "Missing HTML entry");
   }
   for (const component of revision.manifest.components)

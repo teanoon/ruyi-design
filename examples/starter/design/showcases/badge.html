@@ -10,20 +10,9 @@
     <p class="showcase-label">BADGE / PROJECT STATUS</p>
     <div id="example"></div>
     <script type="module">
-      import { createBadge } from "../components/badge.js";
-      const state =
-        new URLSearchParams(location.search).get("state") ?? "default";
-      const tone = state === "default" ? "progress" : state;
-      document
-        .querySelector("#example")
-        .append(
-          createBadge({
-            label: { progress: "进行中", success: "已完成", neutral: "待开始" }[
-              tone
-            ],
-            tone,
-          }),
-        );
+      import { renderExample } from "./example.js";
+      const state = new URLSearchParams(location.search).get("state") ?? "default";
+      renderExample(document, "badge", state);
     </script>
   </body>
 </html>

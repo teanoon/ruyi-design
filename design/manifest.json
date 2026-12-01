@@ -3257,7 +3257,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "team-collaboration",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "team-collaboration",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "button",
@@ -3348,7 +3364,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "button",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "button",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "comment",
@@ -3559,7 +3591,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "comment",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "comment",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "navigation",
@@ -3630,7 +3678,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "navigation",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "navigation",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "revision",
@@ -3681,7 +3745,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "revision",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "revision",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "selector",
@@ -3732,7 +3812,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "selector",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "selector",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "brand",
@@ -3806,7 +3902,23 @@
             }
           }
         }
-      ]
+      ],
+      "overview": {
+        "desktop": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "brand",
+            "device": "desktop"
+          }
+        },
+        "mobile": {
+          "path": "showcases/overview.html",
+          "query": {
+            "component": "brand",
+            "device": "mobile"
+          }
+        }
+      }
     },
     {
       "id": "portal-shell",

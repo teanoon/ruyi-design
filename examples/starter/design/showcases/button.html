@@ -11,18 +11,9 @@
     <div class="example" id="example"></div>
     <p class="showcase-result" id="result" role="status"></p>
     <script type="module">
-      import { createButton } from "../components/button.js";
-      document
-        .querySelector("#example")
-        .append(
-          createButton({
-            label: "保存更改",
-            state:
-              new URLSearchParams(location.search).get("state") ?? "default",
-            onClick: () =>
-              (document.querySelector("#result").textContent = "更改已保存"),
-          }),
-        );
+      import { renderExample } from "./example.js";
+      const state = new URLSearchParams(location.search).get("state") ?? "default";
+      renderExample(document, "button", state);
     </script>
   </body>
 </html>

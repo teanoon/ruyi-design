@@ -10,25 +10,9 @@
     <p class="showcase-label">INPUT / TEXT ENTRY</p>
     <div class="example" id="example"></div>
     <script type="module">
-      import { createInput } from "../components/input.js";
-      const state = new URLSearchParams(location.search).get("state");
-      document
-        .querySelector("#example")
-        .append(
-          createInput({
-            error: state === "error" ? "请输入有效的邮箱地址" : "",
-            placeholder: "you@studio.design",
-            value:
-              state === "filled"
-                ? "xiaoman@studio.design"
-                : state === "error"
-                  ? "xiaoman@"
-                  : "",
-            disabled: state === "disabled",
-            hint: state === "error" ? "" : "我们只会发送与你的工作有关的消息。",
-          }),
-        );
-      if (state === "focus") document.querySelector("input").focus();
+      import { renderExample } from "./example.js";
+      const state = new URLSearchParams(location.search).get("state") ?? "default";
+      renderExample(document, "input", state);
     </script>
   </body>
 </html>

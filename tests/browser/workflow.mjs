@@ -212,9 +212,12 @@ export async function workflow({
     await page
       .getByRole("button", { name: "Button 按钮", exact: true })
       .click();
-    assert.equal(await page.locator("iframe").count(), 4);
+    await frame().locator("[data-ruyi-example]").nth(3).waitFor();
+    assert.equal(await page.locator("iframe").count(), 1);
     await page.getByLabel("设备", { exact: true }).selectOption("mobile");
-    assert.equal(await page.locator("iframe").count(), 3);
+    await frame().locator('[data-ruyi-example="loading"]').waitFor();
+    assert.equal(await page.locator("iframe").count(), 1);
+    assert.equal(await frame().locator("[data-ruyi-example]").count(), 3);
     await page.getByRole("button", { name: "设计令牌", exact: true }).click();
     assert.equal(
       await page.locator(".token-card").count(),

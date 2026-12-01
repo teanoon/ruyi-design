@@ -11,30 +11,9 @@
     <div id="example"></div>
     <p class="showcase-result" id="result" role="status"></p>
     <script type="module">
-      import { createProjectDialog } from "../components/dialog.js";
-      import { createButton } from "../components/button.js";
-      const dialog = createProjectDialog({
-        onCreate: (name) =>
-          (document.querySelector("#result").textContent = "已创建：" + name),
-      });
-      document.body.append(dialog);
-      document
-        .querySelector("#example")
-        .append(
-          createButton({
-            label: "新建项目",
-            onClick: () => dialog.showModal(),
-          }),
-        );
-      const state = new URLSearchParams(location.search).get("state");
-      if (state === "open" || state === "error") dialog.showModal();
-      if (state === "error") dialog.querySelector("form").requestSubmit();
-      window.ruyiDesignReviewState = {
-        exportState: () => ({ open: dialog.open }),
-        restoreState: (s) => {
-          if (s.open && !dialog.open) dialog.showModal();
-        },
-      };
+      import { renderExample } from "./example.js";
+      const state = new URLSearchParams(location.search).get("state") ?? "default";
+      window.ruyiDesignReviewState = renderExample(document, "dialog", state);
     </script>
   </body>
 </html>

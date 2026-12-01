@@ -1,1 +1,7 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>组件 · 如意设计</title><link rel="icon" href="../assets/ruyi-mark.svg"/><link rel="stylesheet" href="../components/styles.css"/></head><body><div id="app"></div><script type="module" src="showcase.js"></script></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>组件 · 如意设计</title><link rel="icon" href="../assets/ruyi-mark.svg"/><link rel="stylesheet" href="../components/styles.css"/></head><body><div id="app"></div>
+<script type="module">
+  import { renderShowcase } from "./showcase.js";
+  const params = new URLSearchParams(location.search);
+  renderShowcase(document.getElementById("app"), params.get("component") || "button", params.get("state") || "default");
+  window.ruyiDesignReviewState = { exportState: () => ({}), restoreState: () => {} };
+</script></body></html>

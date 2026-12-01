@@ -17,6 +17,7 @@ import { browserUuid } from "../uuid.js";
 import { workspaceAssetPath, workspacePath } from "./base.js";
 import {
   combinations,
+  componentOverviews,
   type Entry,
   type Manifest,
   type Target,
@@ -97,8 +98,10 @@ type Frame = {
   element: HTMLIFrameElement;
   label: Text;
   target: Target;
+  exampleIds?: ReadonlySet<string>;
   entry: Entry;
   ready: boolean;
+  documentId?: string;
   stateDocument?: string;
   stateRequest?: string;
   height: number;
@@ -295,7 +298,24 @@ function previewUrl(entry: Entry, revisionId: string) {
   url.hash = entry.hash ?? "";
   return url;
 }
-function frameCard(entry: Entry, target: Target, name: string, restore?: any) {
+function frameKey(target: Target) {
+  return JSON.stringify([target.kind, target.objectId, target.deviceId, target.stateId, target.exampleId]);
+}
+function frameRestore(restores: Map<string, any>, target: Target, exampleIds?: string[]) {
+  const previous = restores.get(frameKey(target));
+  if (previous) return previous;
+  if (exampleIds) {
+    const examples = exampleIds.flatMap(id => {
+      const captured = restores.get(frameKey({ ...target, exampleId: id }));
+      return captured ? [{ id, fields: captured.fields, custom: captured.custom, failed: captured.failed }] : [];
+    });
+    if (examples.length) return { examples };
+  } else if (target.exampleId) {
+    const overview = restores.get(frameKey({ ...target, exampleId: undefined }));
+    return overview?.examples?.find((example: { id: string }) => example.id === target.exampleId);
+  }
+}
+function frameCard(entry: Entry, target: Target, name: string, restore?: any, exampleIds?: string[]) {
   const device = (displayedRevision().manifest as Manifest).devices.find(
     (d) => d.id === target.deviceId,
   )!;
@@ -331,6 +351,7 @@ function frameCard(entry: Entry, target: Target, name: string, restore?: any) {
     element: iframe,
     label,
     target,
+    exampleIds: exampleIds && new Set(exampleIds),
     entry,
     ready: false,
     height: device.height,
@@ -471,6 +492,15 @@ function renderCanvas(restores = new Map<string, any>(), existingFrame?: Frame) 
       "该组合不可用，请选择其他状态或设备。";
     return;
   }
+  if (view.kind === "component") {
+    const overview = componentOverviews(m).find(c => c.objectId === view.id && c.deviceId === view.device);
+    if (overview) {
+      const target = { kind: "component", objectId: overview.objectId,
+        deviceId: overview.deviceId, revisionId: displayedRevision().id } as const;
+      frameCard(overview.entry, target, overview.name, frameRestore(restores, target, overview.exampleIds), overview.exampleIds);
+      return;
+    }
+  }
   for (const c of all) {
     const target = { ...c, revisionId: displayedRevision().id };
     if (existingFrame) {
@@ -479,7 +509,7 @@ function renderCanvas(restores = new Map<string, any>(), existingFrame?: Frame) 
       existingFrame.label.data = c.name;
       existingFrame.element.title = c.name;
       message(existingFrame, "shortcuts", availableShortcuts());
-    } else frameCard(c.entry, target, c.name, restores.get(c.name));
+    } else frameCard(c.entry, target, c.name, frameRestore(restores, target));
   }
 }
 function discussionId(comment: any): string {
@@ -618,20 +648,17 @@ async function locateComment(comment: any, original = false) {
   // during preview. Keep the comment's original revision and target immutable.
   choose({ kind: combo.kind, id: combo.objectId, device: combo.deviceId,
     state: combo.kind === "page" ? combo.stateId : undefined }, true);
-  const f = [...frames.values()].find((f) =>
-    f.target.kind === target.kind && f.target.objectId === target.objectId &&
-    f.target.deviceId === target.deviceId && f.target.stateId === target.stateId &&
-    f.target.exampleId === target.exampleId,
-  );
+  const f = [...frames.values()].find(frame => matchesFrameTarget(frame, target));
   if (!f) return;
   const state = target.context?.state as Record<string, unknown> | undefined;
   // Locating scrolls/highlights the target; restoring old input focus can both
   // move the viewport away and violate opaque-frame focus permissions.
-  f.restore = state ? { ...state, focus: undefined } : undefined;
+  const scope = f.exampleIds ? { exampleId: target.exampleId } : {};
+  f.restore = state ? { ...state, focus: undefined, ...scope } : undefined;
   const latestResult = comment.results.at(-1);
   const deletion = !original && latestResult?.action === "modified" && latestResult?.location?.kind === "deleted"
     ? latestResult.location.container : undefined;
-  f.locate = { ...(target.context?.anchor as object ?? {}), ...(deletion ? { deletion } : {}) };
+  f.locate = { ...(target.context?.anchor as object ?? {}), ...(deletion ? { deletion } : {}), ...scope };
   f.element.scrollIntoView({ block: "center" });
   notice("正在打开评论对应的设计并定位元素…");
   locateTimer = setTimeout(() => notice("设计尚未完成定位，请重试；原评论上下文仍保留。", "warning"), 10000);
@@ -721,6 +748,13 @@ function revealHostedDiscussion(comment: any) {
   if (group.every((c: any) => c.status === 'resolved')) hostedFilter = 'archive';
   else if (hostedFilter === 'archive' || hostedFilter === 'mine' && !group.some((c: any) => c.status !== 'resolved' && (c.authorId ?? 'local') === actorId) || hostedFilter === 'review' && !group.some((c: any) => c.status === 'awaiting_review' && (c.authorId ?? 'local') === actorId)) hostedFilter = 'all';
 }
+function matchesFrameTarget(frame: Frame, target: Target) {
+  const base = frame.target;
+  return target.kind === base.kind && target.objectId === base.objectId &&
+    target.deviceId === base.deviceId && target.stateId === base.stateId &&
+    (frame.exampleIds ? typeof target.exampleId === "string" && frame.exampleIds.has(target.exampleId)
+      : target.exampleId === base.exampleId);
+}
 function sendCommentMarkers() {
   if (!context) return;
   const ids = [...new Set(context.comments.map((c: any) => discussionId(c)))];
@@ -729,9 +763,10 @@ function sendCommentMarkers() {
     const seen = new Set<string>();
     const markers = context.comments.filter((c: any) => {
       const id = discussionId(c);
-      if (seen.has(id) || c.target.kind !== f.target.kind || c.target.objectId !== f.target.objectId || c.target.stateId !== f.target.stateId || c.target.deviceId !== f.target.deviceId || c.target.exampleId !== f.target.exampleId || historicalRevision && c.target.revisionId !== historicalRevision.id) return false;
+      if (seen.has(id) || !matchesFrameTarget(f, c.target) || historicalRevision && c.target.revisionId !== historicalRevision.id) return false;
       seen.add(id); return true;
-    }).map((c: any) => ({ id: discussionId(c), number: String(ids.indexOf(discussionId(c)) + 1).padStart(2, "0"), anchor: c.target.context?.anchor }));
+    }).map((c: any) => ({ id: discussionId(c), number: String(ids.indexOf(discussionId(c)) + 1).padStart(2, "0"),
+      anchor: c.target.context?.anchor, exampleId: f.exampleIds ? c.target.exampleId : undefined }));
     message(f, "markers", markers);
   }
 }
@@ -748,7 +783,9 @@ window.addEventListener("message", (e) => {
   const m = e.data,
     f = frames.get(m.frameId);
   if (!f || e.source !== f.element.contentWindow) return;
-  if (m.type === "ready") {
+  const ready = m.type === "ready";
+  if (ready) {
+    f.documentId = typeof m.payload?.documentId === "string" ? m.payload.documentId : undefined;
     const documentId = typeof m.payload?.documentId === "string" && m.payload.canApplyState === true
       ? m.payload.documentId
       : undefined;
@@ -757,8 +794,18 @@ window.addEventListener("message", (e) => {
       return;
     }
     f.stateDocument = documentId;
+    if (f.exampleIds) {
+      f.ready = false;
+      message(f, "examples", [...f.exampleIds]);
+      message(f, "measure");
+      message(f, "mode", historicalRevision ? "readonly" : mode);
+      return;
+    }
+  }
+  if (ready || m.type === "examples-ready" && f.exampleIds && !f.ready &&
+      f.documentId && m.payload?.documentId === f.documentId) {
     f.ready = true;
-    if (f.target.kind === "component") message(f, "measure");
+    if (f.target.kind === "component" && !f.exampleIds) message(f, "measure");
     message(f, "mode", historicalRevision ? "readonly" : mode);
     message(f, "shortcuts", availableShortcuts());
     if (f.restore) {
@@ -793,11 +840,15 @@ window.addEventListener("message", (e) => {
     }
   }
   if (m.type === "discussion" && !f.stateRequest && context && typeof m.payload?.id === "string") {
-    const c = context.comments.find((c: any) => discussionId(c) === m.payload.id && c.target.objectId === f.target.objectId && c.target.kind === f.target.kind && c.target.stateId === f.target.stateId && c.target.deviceId === f.target.deviceId && c.target.exampleId === f.target.exampleId);
+    const c = context.comments.find((c: any) => discussionId(c) === m.payload.id && matchesFrameTarget(f, c.target) &&
+      (!f.exampleIds || c.target.exampleId === m.payload.exampleId));
     if (c) { composerGeneration++; rememberReply(); revealHostedDiscussion(c); selectedDiscussionId = m.payload.id; activeCommentId = c.id; selection = undefined; editing = undefined; el("composer").hidden = true; renderComments(); scrollToHostedDiscussion(m.payload.id); if (matchMedia("(max-width:760px)").matches) document.querySelector(".feedback")!.classList.add("mobile-open"); }
   }
-  if (m.type === "selection" && !historicalRevision && !f.stateRequest) {
-    const target = { ...f.target, context: m.payload };
+  if (m.type === "selection" && !historicalRevision && !f.stateRequest && (!f.exampleIds || f.ready)) {
+    if (!m.payload || typeof m.payload !== "object") return;
+    const { exampleId, ...selectionContext } = m.payload;
+    if (f.exampleIds && (typeof exampleId !== "string" || !f.exampleIds.has(exampleId))) return;
+    const target = { ...f.target, ...(f.exampleIds ? { exampleId } : {}), context: selectionContext };
     if (!context.hosted) {
       const existing = findElementComment(visibleComments(), target);
       if (existing?.status === "draft" && !commentFacts(existing, context.batches).busy &&
@@ -861,7 +912,7 @@ async function updateRevision() {
           const timer = setTimeout(resolve, 500);
           f.capture = (value) => {
             clearTimeout(timer);
-            restores.set(f.element.title, value);
+            restores.set(frameKey(f.target), value);
             resolve();
           };
           message(f, "capture");

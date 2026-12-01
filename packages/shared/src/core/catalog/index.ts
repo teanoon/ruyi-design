@@ -3,6 +3,8 @@ import path from "node:path";
 import {
   manifestSchema,
   combinations,
+  componentOverviews,
+  previewEntries,
   type Manifest,
 } from "../../contracts/catalog.js";
 import { ensure } from "../errors.js";
@@ -88,6 +90,11 @@ export function validateReferences(m: Manifest) {
       "missing_device",
       `${c.objectId}: ${c.deviceId}`,
     );
+  for (const overview of componentOverviews(m)) {
+    const at = `components.${overview.objectId}.overview.${overview.deviceId}`;
+    ensure(m.devices.some(d => d.id === overview.deviceId), "missing_device", `${at}: Unknown device`);
+    ensure(overview.exampleIds.length > 0, "invalid_entry", `${at}: No examples for this device`);
+  }
   return m;
 }
 export async function loadCatalog(root: string): Promise<Manifest> {
@@ -96,7 +103,7 @@ export async function loadCatalog(root: string): Promise<Manifest> {
       JSON.parse(await readFile(await safeFile(root, "manifest.json"), "utf8")),
     ),
   );
-  for (const entry of combinations(m)) {
+  for (const entry of previewEntries(m)) {
     ensure(
       entry.entry.path.endsWith(".html"),
       "invalid_entry",

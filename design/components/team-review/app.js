@@ -1,6 +1,6 @@
 import { button as workspaceButton, deviceSelector, shortcutHelp, samplePages, sampleDevices } from '../ui.js';
 import { adjacent, bindShortcuts } from '../shortcuts.js';
-const initial = new URLSearchParams(location.search).get('state') || 'default';
+export function mountTeamReview(root, initial, { inlineDialogs = false } = {}) {
 const newMessageId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
 const updatedScene = ['updated','owner-updated','replying-review'].includes(initial);
 const ownerScenes = ['owner','sharing','members','ending','owner-updated','ending-unsynced','disconnected','sync-info','local','create-share','share-creating','share-error','share-created','participants-overflow'];
@@ -39,14 +39,14 @@ if(initial==='archive-pagination'){
   state.requests=examples.map((meta,i)=>{const target='archive-'+(i+1);archiveExamples[target]={...meta,number:String(i+1).padStart(2,'0')};return{id:'archive-example-'+i,authorId:i%2?'yian':'xiaoman',author:i%2?'以安':'小满',text:'请复核'+meta.pageName+'的'+({button:'按钮文案',title:'标题排版',image:'图片布局',brand:'品牌名称',footer:'页脚留白'}[meta.kind])+'。',status:'resolved',target,result:'已完成修改并由提出者验收。',acceptedBy:i%2?'以安':'小满'}});
   state.requests.push({...state.requests[0],id:'archive-extra-1',text:'同一元素的第二项需求，随讨论一起保留。'},{...state.requests[1],id:'archive-extra-2',text:'已归档的补充需求，不跨页拆分。'});state.target='archive-1';
 }
-const app = document.getElementById('team-app');
+const app = root.getElementById('team-app');
 const statusName = r => ({pending:'待处理',review:'待我验收',resolved:'已验收'})[r.status];
 const mine = r => state.role!=='guest' && r.authorId===state.actor;
 const authorName = r => r.authorId===state.actor ? '你' : r.author;
 const canManage = r => state.role==='owner' || mine(r);
 const memberList = () => [['linzhi','林知','发起人','dark'],['xiaoman',state.actor==='xiaoman'?state.name:'小满','参与者',''],['yian','以安','参与者','ochre'],...(state.actor==='new-participant'?[[state.actor,state.name,'参与者','lilac']]:[]),...state.extraMembers].filter(([id])=>!state.removedMembers.includes(id)&&(!state.freshShare||id===state.actor));
 let toastTimer;
-function toast(text){const el=document.getElementById('announcement');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500)}
+function toast(text){const el=root.getElementById('announcement');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500)}
 const pageStates = () => samplePages.find(p=>p.id===(state.page==='visit'?'contact':state.page))?.states || [{id:'default',name:'默认',devices:['desktop','mobile']}];
 const currentPageState = () => pageStates().find(s=>s.id===state.sampleState) || pageStates()[0];
 const availableDevices = () => sampleDevices.filter(d=>currentPageState().devices.includes(d.id));
@@ -57,7 +57,7 @@ function chooseDevice(id){if(!availableDevices().some(d=>d.id===id)||state.devic
 function chooseState(id){if(!pageStates().some(s=>s.id===id)||state.sampleState===id)return false;state.sampleState=id;if(!availableDevices().some(d=>d.id===state.device))state.device=availableDevices()[0].id;render();return true}
 function togglePreview(){if(state.original)return false;state.preview=!state.preview;render();return true}
 function shortcut(action){if(action==='preview')return togglePreview();if(action.startsWith('device-'))return chooseDevice(adjacent(availableDevices().map(d=>d.id),state.device,action==='device-next'?1:-1));if(action.startsWith('state-'))return chooseState(adjacent(pageStates().map(s=>s.id),state.sampleState,action==='state-next'?1:-1));return false}
-bindShortcuts(document,event=>({preview:state.preview,inCanvas:!!event.target.closest?.('.artboard')}),shortcut);
+bindShortcuts(root,event=>({preview:state.preview,inCanvas:!!event.target.closest?.('.artboard')}),shortcut);
 function collaborationControls() {
   const members=state.shared?memberList():memberList().filter(([id])=>id===state.actor);
   return `<div class="panel-collaboration header-actions" data-review-id="team-collaboration">
@@ -73,7 +73,7 @@ function canvas(){const title=({home:'首页',story:'品牌故事',journal:'山�
 function elementLabel(target=state.target) {
   const example=archiveExamples[target];if(example)return `${example.pageName} · ${example.tag}${example.selector}`;
   const reviewId=target==='button'?'team-sample-cta':'team-sample-title';
-  const element=document.querySelector(`[data-review-id="${reviewId}"]`);
+  const element=root.querySelector(`[data-review-id="${reviewId}"]`);
   const tag=element?.tagName.toLowerCase()||(target==='button'?'button':'h2');
   const id=element?.id||(target==='button'?'explore-button':'hero-title');
   return `首页 · ${tag}${id?'#'+id:element?.classList.length?'.'+[...element.classList].join('.'):''}`;
@@ -174,16 +174,16 @@ function modalBody(){
  if(state.modal==='request'||state.modal==='edit')return {title:'编辑评论',description:'围绕同一元素补充你的要求，修改后由你验收。',body:`<form id="request-form"><label for="request-text">你希望如何改进？</label><textarea id="request-text" required maxlength="2000" placeholder="清楚描述你期待的结果…">${state.modal==='edit'?escape(state.requests.find(r=>r.id===state.pendingId)?.text||''):''}</textarea><p class="help">${state.modal==='edit'&&state.role==='owner'?'这是发起人代操作，将保留原作者与实际修改人。':'需求会署上你的名字，不会覆盖他人的需求。'}</p><button type="submit" class="primary full">${state.modal==='edit'?'保存修改':'保存需求'}</button></form>`};
  return {title:'设计系统',description:'页面与组件使用同一套玉绿、暖白和方印品牌。',body:`<div class="share-rule"><h3>颜色与基础控件</h3><p>玉绿用于主操作与选中，暖白衬托画布，状态同时使用明确文案。</p></div>${button('回到评审','dismiss','primary full')}`};
 }
-function renderModal(){document.querySelector('dialog')?.remove();if(state.modal==='sync-info'&&state.role!=='owner')state.modal='';if(!state.modal)return;const data=modalBody();const dialog=document.createElement('dialog');dialog.className='modal';dialog.setAttribute('aria-labelledby','modal-title');dialog.innerHTML=`<div class="modal-top"><div class="grow"><h2 id="modal-title">${data.title}</h2><p>${data.description}</p></div>${button(icon('close'),'dismiss','icon-button','aria-label="关闭弹窗"')}</div>${data.tabs||''}<div class="modal-body">${data.body}</div>`;app.append(dialog);dialog.addEventListener('cancel',event=>{if(state.creating)event.preventDefault();else state.modal=''});dialog.showModal()}
+function renderModal(){root.querySelector('dialog')?.remove();if(state.modal==='sync-info'&&state.role!=='owner')state.modal='';if(!state.modal)return;const data=modalBody();const dialog=document.createElement('dialog');dialog.className='modal';dialog.setAttribute('aria-labelledby','modal-title');dialog.innerHTML=`<div class="modal-top"><div class="grow"><h2 id="modal-title">${data.title}</h2><p>${data.description}</p></div>${button(icon('close'),'dismiss','icon-button','aria-label="关闭弹窗"')}</div>${data.tabs||''}<div class="modal-body">${data.body}</div>`;app.append(dialog);dialog.addEventListener('cancel',event=>{if(state.creating)event.preventDefault();else state.modal=''});if(inlineDialogs)dialog.show();else dialog.showModal()}
 function renderArchivePin(){
   if(initial!=='archive-pagination')return;
-  document.querySelectorAll('.artboard .pin').forEach(pin=>pin.remove());
-  const example=archiveExamples[state.target],board=document.querySelector('.artboard');if(!example||!board||state.preview)return;
+  root.querySelectorAll('.artboard .pin').forEach(pin=>pin.remove());
+  const example=archiveExamples[state.target],board=root.querySelector('.artboard');if(!example||!board||state.preview)return;
   const target=board.querySelector(example.selector);if(!target||!target.getClientRects().length)return;
   const a=target.getBoundingClientRect(),b=board.getBoundingClientRect(),pin=document.createElement('button');pin.className='pin';pin.type='button';pin.textContent=example.number;pin.dataset.action='focus:'+state.target;pin.setAttribute('aria-label','查看讨论 '+example.number);pin.style.cssText=`position:absolute;left:${a.right-b.left-12}px;top:${a.top-b.top-12}px;right:auto;bottom:auto;z-index:3`;
   board.style.position='relative';board.append(pin);
 }
-function render(){const previousScroll=document.querySelector('.discussion-content')?.scrollTop||0;if(state.ended){app.innerHTML=`<main class="ended-page"><div class="ended-card" data-review-id="team-share-ended"><img src="${asset('ruyi-mark.svg')}" alt="如意设计"><h1>这次分享已结束</h1><p>设计稿已停止公开，远程评论与历史正在清理。<br>如需继续评审，请联系发起人获取新链接。</p><span class="pill">本地已同步的记录仍然保留</span></div></main>`;return}app.innerHTML=`<div class="workspace">${sidebar()}${canvas()}${discussion()}</div>`+button(`${icon('comment')}讨论`,'open-sheet','primary mobile-only mobile-comments','aria-label="打开讨论面板"');renderModal();const list=document.querySelector('.discussion-content');if(list)list.scrollTop=previousScroll;renderArchivePin()}
+function render(){const previousScroll=root.querySelector('.discussion-content')?.scrollTop||0;if(state.ended){app.innerHTML=`<main class="ended-page"><div class="ended-card" data-review-id="team-share-ended"><img src="${asset('ruyi-mark.svg')}" alt="如意设计"><h1>这次分享已结束</h1><p>设计稿已停止公开，远程评论与历史正在清理。<br>如需继续评审，请联系发起人获取新链接。</p><span class="pill">本地已同步的记录仍然保留</span></div></main>`;return}app.innerHTML=`<div class="workspace">${sidebar()}${canvas()}${discussion()}</div>`+button(`${icon('comment')}讨论`,'open-sheet','primary mobile-only mobile-comments','aria-label="打开讨论面板"');renderModal();const list=root.querySelector('.discussion-content');if(list)list.scrollTop=previousScroll;renderArchivePin()}
 function modal(id){state.modal=id;renderModal()}
 function accept(id){const r=state.requests.find(r=>r.id===id);if(!r||!canManage(r))return;r.status='resolved';r.acceptedBy=state.name;state.modal='';render();toast('这项需求已确认，其他人的需求保持原状。')}
 function editorKey(){return state.reply?'reply:'+state.reply:state.composing?'comment:'+state.target:''}
@@ -192,25 +192,25 @@ function closeInline(){rememberDraft();state.reply='';state.composing=false;stat
 function activateEditor(id='') {
   rememberDraft();state.reply=id;state.composing=!id;state.replyIntent='discussion';state.sheet=true;
   const key=id?'reply:'+id:'comment:'+state.target;state.draft=state.drafts[key]||'';state.replyIntent=state.draftIntents[key]||'discussion';render();
-  const input=document.getElementById('team-reply');input?.scrollIntoView({block:'nearest'});input?.focus({preventScroll:true});
+  const input=root.getElementById('team-reply');input?.scrollIntoView({block:'nearest'});input?.focus({preventScroll:true});
 }
 async function copyText(text,kind='链接') {
   try {await navigator.clipboard.writeText(text);toast(`${kind}已复制。`)}
-  catch {toast(`暂时无法复制，请选中${kind}后手动复制。`);document.getElementById(kind==='修复说明'?'repair-instruction':'shared-link')?.select()}
+  catch {toast(`暂时无法复制，请选中${kind}后手动复制。`);root.getElementById(kind==='修复说明'?'repair-instruction':'shared-link')?.select()}
 }
 function beginShare(){if(state.role!=='owner'||state.creating)return;state.creating=true;state.createError=false;renderModal();setTimeout(()=>{state.creating=false;state.shared=true;state.freshShare=true;state.modal='share';render();toast('分享已创建，可以复制链接邀请参与者。')},650)}
 app.addEventListener('click',event=>{
   const el=event.target.closest('[data-action]');if(!el)return;
   const action=el.dataset.action,[kind,id]=action.split(':');
-  if(kind==='focus'){const targets=[...new Set(listedRequests().map(r=>r.target))];const index=targets.indexOf(id);if(index>=0){state.archivePage=Math.floor(index/20)+1;state.target=id;render();document.querySelector(`[data-discussion-target="${id}"]`)?.scrollIntoView({block:'nearest'})}return}
-  if(kind==='archive-page'){closeInline();state.archivePage=Number(id);render();document.querySelector('.discussion-content').scrollTop=0;return}
+  if(kind==='focus'){const targets=[...new Set(listedRequests().map(r=>r.target))];const index=targets.indexOf(id);if(index>=0){state.archivePage=Math.floor(index/20)+1;state.target=id;render();root.querySelector(`[data-discussion-target="${id}"]`)?.scrollIntoView({block:'nearest'})}return}
+  if(kind==='archive-page'){closeInline();state.archivePage=Number(id);render();root.querySelector('.discussion-content').scrollTop=0;return}
   if(kind==='page'){rememberDraft();state.page=id;state.sampleState='default';state.nav=false;render();return}
   if(kind==='filter'){closeInline();state.tab=id;state.archive=id==='archive';if(!listedRequests().some(r=>r.target===state.target)&&listedRequests()[0])state.target=listedRequests()[0].target;render();return}
   if(kind==='member'){state.memberId=id;modal('member');return}
   if(kind==='remove'){if(state.role==='owner'&&id!=='linzhi'){state.removedMembers.push(id);state.modal='';render();toast('该浏览器身份已撤销，历史署名保留。')}return}
   if(kind==='reply'){closeInline();state.target=state.requests.find(r=>r.id===id)?.target||state.target;activateEditor(id);return}
   if(kind==='new'){closeInline();state.target=id;state.tab='all';state.archive=false;activateEditor();return}
-  if(kind==='locate'){state.target=id;state.original=false;const example=archiveExamples[id];if(example){state.page=example.page;state.device=example.device;state.sampleState=example.sampleState}else state.sampleState='default';render();document.querySelector(example?.selector||(id==='button'?'[data-review-id="team-sample-cta"]':'[data-review-id="team-sample-title"]'))?.scrollIntoView({block:'center'});return}
+  if(kind==='locate'){state.target=id;state.original=false;const example=archiveExamples[id];if(example){state.page=example.page;state.device=example.device;state.sampleState=example.sampleState}else state.sampleState='default';render();root.querySelector(example?.selector||(id==='button'?'[data-review-id="team-sample-cta"]':'[data-review-id="team-sample-title"]'))?.scrollIntoView({block:'center'});return}
   if(kind==='original'){state.target=id;state.original=true;render();return}
   if(kind==='edit'){state.pendingId=id;modal('edit');return}
   if(kind==='accept'){const r=state.requests.find(r=>r.id===id);if(state.role==='owner'&&r.authorId!==state.actor){state.pendingId=id;modal('override')}else accept(id);return}
@@ -228,7 +228,7 @@ app.addEventListener('click',event=>{
     case 'confirm-override':accept(state.pendingId);break;
     case 'toggle-preview':togglePreview();break;
     case 'select-button':case 'select-title':if(state.preview){toast('正在体验原型。');break}closeInline();state.target=action==='select-title'?'title':'button';state.tab='all';state.archive=false;activateEditor();break;
-    case 'locate-selected':state.original=false;state.sampleState='default';render();document.querySelector(state.target==='button'?'[data-review-id="team-sample-cta"]':'[data-review-id="team-sample-title"]')?.scrollIntoView({block:'center',behavior:'smooth'});toast('已在当前设计中定位。');break;
+    case 'locate-selected':state.original=false;state.sampleState='default';render();root.querySelector(state.target==='button'?'[data-review-id="team-sample-cta"]':'[data-review-id="team-sample-title"]')?.scrollIntoView({block:'center',behavior:'smooth'});toast('已在当前设计中定位。');break;
     case 'original-group':state.original=true;render();break;
     case 'other-discussion':closeInline();state.target=state.target==='button'?'title':'button';render();break;
     case 'open-sheet':state.sheet=true;render();break;
@@ -262,11 +262,11 @@ app.addEventListener('submit',event=>{
     delete state.drafts[editorKey()];state.reply='';state.composing=false;state.draft='';state.replyIntent='discussion';render();toast(changed?'回复已保存，对应需求已回到待处理。':'评论已保存。');
   }
   if(event.target.id==='name-form'){
-    const name=document.getElementById('reviewer-name').value.trim();if(!name)return;state.name=name;
+    const name=root.getElementById('reviewer-name').value.trim();if(!name)return;state.name=name;
     if(state.role==='guest'){state.role='member';state.actor='new-participant'}state.modal='';render();toast('名字已保存，你可以继续参与评审。');
   }
   if(event.target.id==='request-form'){
-    const text=document.getElementById('request-text').value.trim();if(!text)return;const r=state.requests.find(r=>r.id===state.pendingId);
+    const text=root.getElementById('request-text').value.trim();if(!text)return;const r=state.requests.find(r=>r.id===state.pendingId);
     if(!r||!canManage(r))return;r.text=text;state.modal='';render();toast('修改已保存，原作者保持不变。');
   }
 });
@@ -276,7 +276,7 @@ app.addEventListener('keydown',event=>{
 });
 const stateSchemaVersion=2;
 const restorableViewKeys=['archivePage','draftIntents','preview','archive','sampleState','tab','draft','drafts','composing','reply','replyIntent','page','device','sheet','target','original','replies'];
-window.ruyiDesignReviewState={
+const reviewState={
   exportState:()=>{rememberDraft();return {schemaVersion:stateSchemaVersion,scene:initial,...Object.fromEntries(['actor','role','name','shared','freshShare',...restorableViewKeys].map(key=>[key,state[key]]))}},
   restoreState:s=>{
     if(!s)return;
@@ -294,3 +294,5 @@ window.ruyiDesignReviewState={
   }
 };
 render();
+return reviewState;
+}

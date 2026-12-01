@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>如意设计 · 组件总览</title>
+  <link rel="stylesheet" href="./components/styles.css">
+  <style>
+    main { max-width: 990px; margin: auto; padding: 48px 48px 56px; }
+    h1, h2, p { margin: 0; }
+    h1 { margin: 4px 0 8px; font-size: 36px; line-height: 1.22; }
+    h2 { font-size: 18px; }
+    .sheet {
+      background: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-panel);
+      margin-top: 24px;
+      overflow: hidden;
+    }
+    .example {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 20px;
+      min-height: 104px;
+      padding: 20px 26px;
+    }
+    .example + .example { border-top: 1px solid var(--color-line); }
+    .example h2 { margin-bottom: 0; }
+    .sample { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .example-picker { grid-column: 2; justify-self: start; }
+    .demo { margin-top: 20px; }
+    summary { width: fit-content; cursor: pointer; min-height: 44px; padding: 10px 0; color: var(--color-primary); font-weight: 600; }
+    summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      padding: 12px 16px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-control);
+      font-size: 14px;
+    }
+    .marker {
+      display: grid;
+      place-items: center;
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--color-surface);
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .located { outline: 2px solid var(--color-primary); outline-offset: -3px; border-radius: var(--radius-control); }
+    .location-status { min-height: 22px; padding-top: 6px; color: var(--color-primary-hover); font-size: 14px; }
+    .section-heading { display: flex; gap: 12px; align-items: center; }
+    .scene-layout { max-width: 1440px; }
+    .scene-layout .example { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .scene-layout .example-picker { grid-column: 1; }
+    .scene-layout .sample { display: block; border: 1px solid var(--color-line); border-radius: var(--radius-control); }
+    .team-scene { display: block; position: relative; transform: translateZ(0); }
+    @media (max-width: 570px) {
+      main { padding: 28px 16px 32px; }
+      h1 { font-size: 30px; }
+      .example { grid-template-columns: 1fr; gap: 12px; padding: 16px 20px; }
+      .sample { gap: 12px; }
+      .example-picker { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>组件总览</h1>
+    </header>
+    <div class="sheet" aria-label="组件状态" id="examples"></div>
+    <details class="demo">
+      <summary>演示评论定位</summary>
+      <div class="demo-controls">
+        <p id="selected-example">选择上方的示例以查看定位效果。</p>
+        <button type="button" class="button secondary" id="locate">定位到示例</button>
+      </div>
+      <p class="location-status" role="status" id="location-status"></p>
+    </details>
+  </main>
+  <script type="module" src="./component.js"></script>
+</body>
+</html>

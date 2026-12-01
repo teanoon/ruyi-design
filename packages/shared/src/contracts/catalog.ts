@@ -59,6 +59,7 @@ export const manifestSchema = z.object({
         name: z.string(),
         implementation: z.array(localPath).min(1),
         examples: z.array(z.object({ id, name: z.string(), entries })).min(1),
+        overview: entries.optional(),
       }),
     )
     .default([]),
@@ -106,6 +107,22 @@ export const targetSchema = z.object({
   revisionId: id,
   context: z.record(z.string(), z.unknown()).default({}),
 });
+export function componentOverviews(manifest: Manifest) {
+  return manifest.components.flatMap(component =>
+    Object.entries(component.overview ?? {}).map(([deviceId, entry]) => ({
+      objectId: component.id,
+      deviceId,
+      entry,
+      name: component.name,
+      exampleIds: component.examples.filter(example => Object.hasOwn(example.entries, deviceId)).map(example => example.id),
+    })),
+  );
+}
+
+export function previewEntries(manifest: Manifest) {
+  return [...combinations(manifest), ...componentOverviews(manifest)];
+}
+
 export function combinations(m: Manifest) {
   return [
     ...m.pages.flatMap((p) =>

@@ -1,5 +1,6 @@
 import { BRAND } from "./brand.js";
 export const BRIDGE_VERSION = 1;
+export const exampleAttribute = "data-ruyi-example";
 export type PreviewState = {
   stateId: string;
   query: Record<string, string>;
@@ -20,6 +21,8 @@ export type BridgeMessage = {
     | "shortcut"
     | "shortcuts"
     | "measure"
+    | "examples"
+    | "examples-ready"
     | "resize"
     | "ready"
     | "apply-state"
@@ -48,6 +51,8 @@ export function isBridgeMessage(value: unknown): value is BridgeMessage {
       "shortcut",
       "shortcuts",
       "measure",
+      "examples",
+      "examples-ready",
       "resize",
       "ready",
       "apply-state",

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组件总览 · 如意设计</title>
+  <link rel="stylesheet" href="../components/styles.css">
+  <style>
+    .overview { max-width: 990px; margin: auto; padding: 48px 48px 56px; }
+    .overview h1 { font-size: 36px; margin: 0 0 24px; }
+    .examples { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
+    .example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; min-height: 104px; padding: 20px 26px; }
+    .example + .example { border-top: 1px solid var(--color-line); }
+    .example h2 { margin: 0; }
+    .overview.team { max-width: 1440px; }
+    .team .example { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .team .example-content { display: block; transform: translateZ(0); border: 1px solid var(--color-line); border-radius: var(--radius-control); }
+    @media (max-width: 570px) {
+      .overview { padding: 28px 16px 32px; }
+      .overview h1 { font-size: 30px; }
+      .example { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="overview"><h1></h1><div class="examples"></div></main>
+  <script type="module" src="overview.js"></script>
+</body>
+</html>

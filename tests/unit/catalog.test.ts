@@ -7,7 +7,7 @@ import {
   validateReferences,
   safeFile,
 } from "../../packages/shared/src/core/catalog/index.js";
-import { manifestSchema, combinations } from "../../packages/shared/src/contracts/catalog.js";
+import { manifestSchema, combinations, componentOverviews } from "../../packages/shared/src/contracts/catalog.js";
 import { snapshot } from "../../packages/mcp/src/core/revisions/index.js";
 import { isBridgeMessage } from "../../packages/shared/src/contracts/bridge.js";
 
@@ -42,6 +42,22 @@ describe("prototype catalog", () => {
     expect(() => validateReferences({ ...m, components: [] })).toThrow(
       "components",
     );
+  });
+  it("validates overview entries without changing the example combinations", async () => {
+    const m = await loadCatalog(path.resolve("examples/starter/design"));
+    const button = m.components.find(component => component.id === "button")!;
+    const mobile = componentOverviews(m).find(entry => entry.objectId === "button" && entry.deviceId === "mobile")!;
+    expect(mobile.exampleIds).toEqual(["default", "disabled", "loading"]);
+    const legacy = { ...m, components: m.components.map(c => ({ ...c, overview: undefined })) };
+    expect(combinations(legacy)).toEqual(combinations(m));
+    expect(() => validateReferences({ ...m, components: m.components.map(c => c !== button ? c : ({
+      ...button, overview: { unknown: mobile.entry },
+    })) })).toThrow("overview.unknown");
+    const noMobile = { ...button, examples: button.examples.map(e => ({
+      ...e, entries: { desktop: e.entries.desktop },
+    })) };
+    expect(() => validateReferences({ ...m, components: m.components.map(c => c === button ? noMobile : c) }))
+      .toThrow("No examples for this device");
   });
   it("rejects path traversal and symlink escapes and excludes private files from snapshots", async () => {
     const temp = await mkdtemp(path.join(os.tmpdir(), "uxai-catalog-"));
