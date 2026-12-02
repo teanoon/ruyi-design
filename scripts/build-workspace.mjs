@@ -49,6 +49,7 @@ if (!mcp) {
     }],
     build: { outDir, emptyOutDir: false, rollupOptions: { input: path.join(portal, "portal.html") } },
   });
+  await cp(path.join(root, "examples/starter/design"), path.join(dist, "website-demo"), { recursive: true });
 }
 await build({
   configFile: false,

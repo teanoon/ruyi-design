@@ -163,6 +163,7 @@ function publicPage() {
   return renderHomepage({
     routes: websiteRoutes,
     brandImage: workspacePath("/ruyi-mark.svg"),
+    previewHref: workspacePath("/preview/"),
     screenshots: {
       tokens: workspacePath(new URL("../../../../../design/assets/site-home/workbench-tokens.webp", import.meta.url).pathname),
       states: workspacePath(new URL("../../../../../design/assets/site-home/workbench-states.webp", import.meta.url).pathname),

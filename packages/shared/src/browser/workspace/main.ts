@@ -13,6 +13,7 @@ import { hostedDialog, browserCredential, dialogShell } from "./hosted.js";
 import "../../../../../design/components/connection-status.css";
 import { isBridgeMessage, type BridgeMessage, type StateRequest } from "../../contracts/bridge.js";
 import { previewHtmlCacheParam, routedUrl } from "../../contracts/urls.js";
+import { createWebsiteDemo } from "./website-demo.js";
 import { browserUuid } from "../uuid.js";
 import { workspaceAssetPath, workspacePath } from "./base.js";
 import {
@@ -26,8 +27,15 @@ import {
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 const params = new URLSearchParams(location.search);
-const session = params.get("session") ?? "";
-const hostedWorkspace = params.get("hosted") === "1";
+const demoId = document.querySelector<HTMLMetaElement>('meta[name="ruyi-website-demo"]')?.content;
+const websiteDemo = !!demoId;
+const demo = websiteDemo ? createWebsiteDemo(async () => {
+  const response = await fetch(workspaceAssetPath("/api/preview/context"), { credentials: "omit" });
+  if (!response.ok) throw new Error("无法加载示例评审。");
+  return response.json();
+}) : undefined;
+const session = demoId ?? params.get("session") ?? "";
+const hostedWorkspace = websiteDemo || params.get("hosted") === "1";
 const identityKey = `ruyi-hosted:${session}:identity`;
 const invitationKey = `ruyi-hosted:${session}:invitation`;
 const gatewayPort = params.get("port");
@@ -36,12 +44,12 @@ function apiUrl(route: string) {
   if (gatewayPort) base.searchParams.set("port", gatewayPort);
   return routedUrl(base.href, `api/sessions/${session}/${route}`).href;
 }
-const suppliedInvitation = new URLSearchParams(location.hash.slice(1)).get("invitation");
-let token = new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
+const suppliedInvitation = websiteDemo ? null : new URLSearchParams(location.hash.slice(1)).get("invitation");
+let token = websiteDemo ? "" : new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
 const tokenKey = `${BRAND.tokenNamespace}:${session}:token`;
 try {
   if (token) sessionStorage.setItem(tokenKey, token);
-  else {
+  else if (!websiteDemo) {
     token = sessionStorage.getItem(tokenKey) ?? sessionStorage.getItem(`ruyi-uxai:${session}:token`) ?? sessionStorage.getItem(`uxai-review:${session}:token`) ?? "";
     if (token) sessionStorage.setItem(tokenKey, token);
   }
@@ -54,7 +62,7 @@ if (token) {
       history.replaceState(null, "", location.pathname + location.search);
   } catch { /* Keep the fragment when storage is unavailable. */ }
 }
-if (hostedWorkspace && !token) {
+if (hostedWorkspace && !websiteDemo && !token) {
   try { token = localStorage.getItem(identityKey) ?? localStorage.getItem(invitationKey) ?? ""; } catch { /* The error below explains missing access. */ }
 }
 let accountCsrf: string | undefined;
@@ -128,6 +136,7 @@ function notice(text: string, tone: "info" | "error" | "warning" = "info") {
   node.setAttribute("role", tone === "error" ? "alert" : "status");
 }
 async function api(route: string, body?: unknown, method?: string, operationId?: string) {
+  if (demo) return demo.api(route, body, method);
   const r = await fetch(apiUrl(route), {
     method: method ?? (body ? "POST" : "GET"),
     headers: {
@@ -144,6 +153,7 @@ async function api(route: string, body?: unknown, method?: string, operationId?:
   return data;
 }
 async function hostedCommand(action: string, fields: object = {}) {
+  if (demo) return demo.command(action, fields);
   if (!hostedWorkspace) return api("hosted/commands", { action, fields });
   const response = await fetch(workspacePath(`/api/shares/${session}/commands`), { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(accountCsrf ? { "X-Ruyi-CSRF": accountCsrf } : {}) }, body: JSON.stringify({ protocolVersion: 1, shareId: session, operationId: browserUuid(), action, ...fields }) });
   const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? "操作失败，请重试。");
@@ -151,7 +161,8 @@ async function hostedCommand(action: string, fields: object = {}) {
 }
 async function ensureParticipant() {
   if (!hostedWorkspace || context.hosted.actor.id !== "visitor") return true;
-  return hostedDialog({ title: "取个名字，一起评审", label: "你的名字", description: "无需注册，名字会显示在你的评论和需求旁。", submit: "加入评审", hideCancel: true, dialogClass: "naming-dialog", placeholder: "例如：小满", inputHelp: "身份保存在当前浏览器。名字可以修改，重名不会共享权限。换浏览器或清除数据后，将作为新的参与者，无法自动编辑原来的评论。", footnote: "所有人都能查看，你只需验收自己提出的需求。", onSubmit: async name => {
+  return hostedDialog({ title: "取个名字，一起评审", label: "你的名字", description: "无需注册，名字会显示在你的评论和需求旁。", submit: "加入评审", hideCancel: true, dialogClass: "naming-dialog", placeholder: "例如：小满", inputHelp: demo ? "名字和评审操作只在当前页面保留，刷新后重置。" : "身份保存在当前浏览器。名字可以修改，重名不会共享权限。换浏览器或清除数据后，将作为新的参与者，无法自动编辑原来的评论。", footnote: "所有人都能查看，你只需验收自己提出的需求。", onSubmit: async name => {
+    if (demo) { demo.join(name); await refresh(); return; }
     const credential = browserCredential();
     const response = await fetch(workspacePath(`/api/shares/${session}/join`), { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ protocolVersion: 1, name, credential }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? "未能保存身份，请重试。");
@@ -164,6 +175,7 @@ async function ensureParticipant() {
 function renderSharing() {
   renderCollaboration(el("sharing-controls"), {
     context, hostedWorkspace, ensureParticipant, hostedCommand, api, refresh, notice, stopHostedView,
+    demoLink: demo && new URL(workspacePath("/preview/"), location.origin).href,
     invitation: () => { try { return localStorage.getItem(invitationKey) ?? ""; } catch { return ""; } },
     saveInvitation: credential => { try { localStorage.setItem(invitationKey, credential); } catch { /* Link remains available in the dialog. */ } },
   });
@@ -201,20 +213,22 @@ function cancelStateSwitch() {
 }
 function writeViewUrl(replace = false) {
   const q = new URLSearchParams({
-    session,
+    ...(!websiteDemo && { session }),
     kind: view.kind,
     id: view.id,
     device: view.device,
     ...(view.state ? { state: view.state } : {}),
   });
   if (gatewayPort) q.set("port", gatewayPort);
-  if (hostedWorkspace) q.set("hosted", "1");
-  if (hostedWorkspace && params.get("site") === "membership") q.set("site", "membership");
+  if (hostedWorkspace && !websiteDemo) {
+    q.set("hosted", "1");
+    if (params.get("site") === "membership") q.set("site", "membership");
+  }
   if (historicalRevision) {
     q.set("revision", historicalRevision.id);
     if (originalCommentId) q.set("comment", originalCommentId);
   }
-  const url = `?${q}${location.hash}`;
+  const url = `?${q}${websiteDemo ? "" : location.hash}`;
   if (replace) history.replaceState(null, "", url);
   else history.pushState(null, "", url);
 }
@@ -409,8 +423,7 @@ function renderCanvas(restores = new Map<string, any>(), existingFrame?: Frame) 
   el("device-key").hidden = devices.disabled;
   if (devices.disabled) devices.removeAttribute("aria-keyshortcuts");
   else devices.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight");
-  el("eyebrow").textContent =
-    context.hosted ? historicalRevision ? "历史版本 · 只读" : "当前发布版本 · 所有人可查看" : view.kind === "page" ? "页面设计" : "设计系统";
+  if (!context.hosted) el("eyebrow").textContent = view.kind === "page" ? "页面设计" : "设计系统";
   if (view.kind === "tokens") {
     el("title").textContent = "设计令牌";
     const grid = document.createElement("div");
@@ -452,23 +465,21 @@ function renderCanvas(restores = new Map<string, any>(), existingFrame?: Frame) 
       value.textContent = `${t.cssVariable ?? t.id}: ${t.value}`;
       const desc = document.createElement("p");
       desc.textContent = t.description;
-      card.append(
-        sample,
-        title,
-        value,
-        desc,
-        button(
+      card.append(sample, title, value, desc);
+      const comment = button(
           "评论此令牌",
-          () =>
+          async () => {
+            if (!await ensureParticipant()) return;
             compose({
               kind: "token",
               objectId: t.id,
               revisionId: displayedRevision().id,
-            }),
+            });
+          },
           "secondary",
-        ),
       );
-      if (historicalRevision) card.querySelectorAll("button").forEach((b) => b.disabled = true);
+      comment.disabled = !!historicalRevision;
+      card.append(comment);
       grid.append(card);
     }
     el("canvas").append(grid);
@@ -949,7 +960,7 @@ async function updateRevision() {
 function connectionStatus(text: string, state: "connected" | "reconnecting" | "error") {
   const status = el("activity");
   status.dataset.state = state;
-  status.title = state === "reconnecting" ? "服务连接中断，正在自动重连" : state === "error" ? "工作区连接失败，请检查评审服务" : hostedWorkspace ? "在线评审服务已连接" : "本机工作区已连接";
+  status.title = state === "reconnecting" ? "服务连接中断，正在自动重连" : state === "error" ? "工作区连接失败，请检查评审服务" : websiteDemo ? "演示操作仅在当前页面保留" : hostedWorkspace ? "在线评审服务已连接" : "本机工作区已连接";
   status.querySelector(".connection-state-label")!.textContent = text;
 }
 function stopHostedView(message: string) {
@@ -1065,7 +1076,7 @@ async function showHistory() {
     const status = document.createElement('span'); status.className = `dialog-pill${current ? ' enabled' : ''}`; status.textContent = current ? '当前版' : expired ? '已过期' : '查看';
     row.append(text, status); body.append(row);
   }
-  const help = document.createElement('p'); help.className = 'dialog-help'; help.textContent = '当前版及最近 9 个历史版本在线保留。归档评论随验收版本过期清理，进行中的需求保留。';
+  const help = document.createElement('p'); help.className = 'dialog-help'; help.textContent = websiteDemo ? '示例包含当前发布版本。' : '当前版及最近 9 个历史版本在线保留。归档评论随验收版本过期清理，进行中的需求保留。';
   body.append(error, help); document.body.append(dialog); dialog.showModal(); close.focus();
 }
 
@@ -1093,7 +1104,7 @@ function renderMode() {
   el("canvas-mode-text").textContent = historicalRevision ? "原版本 · 只读查看" : preview ? "预览模式 · 直接体验页面" : "元素评论 · 点击即可留下想法";
   el("canvas-help").textContent = historicalRevision ? "查看历史设计，评论内容保持不变" : preview ? "正在体验原型 · 切回评论模式可选择元素" : "点击画布中的元素，留下你的想法";
   if (context?.hosted) {
-    el("eyebrow").textContent = historicalRevision ? "历史版本 · 只读" : "当前发布版本 · 所有人可查看";
+    el("eyebrow").textContent = historicalRevision ? "历史版本 · 只读" : websiteDemo ? "演示项目 · 刷新后重置" : "当前发布版本 · 所有人可查看";
     const manifest = displayedRevision().manifest as Manifest; const device = manifest.devices.find(d => d.id === view.device);
     const name = view.kind === "page" ? manifest.pages.find(p => p.id === view.id)?.name : manifest.components.find(c => c.id === view.id)?.name;
     el("canvas-caption").textContent = `${name ?? "设计令牌"}${device ? ` · ${device.name} · ${device.width} × ${device.height}` : ""}`;
@@ -1477,13 +1488,14 @@ window.onpopstate = async () => {
   renderCanvas();
 };
 async function init() {
-  if (hostedWorkspace) {
+  if (hostedWorkspace && !websiteDemo) {
     const sessionResponse = await fetch(workspacePath("/api/account/session")).catch(() => undefined);
     if (sessionResponse?.status === 200) accountCsrf = (await sessionResponse.json()).csrf;
   }
-  if (!token && !accountCsrf) throw new Error("请从 AI 客户端提供的评审链接打开工作区。");
+  if (!websiteDemo && !token && !accountCsrf) throw new Error("请从 AI 客户端提供的评审链接打开工作区。");
   await refresh();
-  if (hostedWorkspace && context.hosted.actor.id === "visitor") {
+  if (websiteDemo) document.title = `${context.revision.manifest.name} · 评审演示 · 如意设计`;
+  if (hostedWorkspace && !websiteDemo && context.hosted.actor.id === "visitor") {
     try {
       localStorage.setItem(invitationKey, token);
       const remembered = localStorage.getItem(identityKey);
@@ -1502,6 +1514,7 @@ async function init() {
   if (revisionId)
     historicalRevision = await api(`revisions/${encodeURIComponent(revisionId)}`);
   const m = displayedRevision().manifest as Manifest;
+  if (websiteDemo && !view.id) view = context.initialView;
   if (!view.id) {
     const first = combinations(m)[0];
     if (first)
@@ -1518,7 +1531,8 @@ async function init() {
   renderNav(true);
   renderCanvas();
   connected = true;
-  void events();
+  if (websiteDemo) connectionStatus("评审演示", "connected");
+  else void events();
 }
 void init().catch((e) => {
   if (accessStopped) return;

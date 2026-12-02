@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createShareSchema, joinSchema, type HostedActor, type HostedState, type HostedSnapshot, type HostedRequest, type HostedBatch } from "../../../../packages/shared/src/contracts/hosted.js";
-import { combinations, manifestSchema } from "../../../../packages/shared/src/contracts/catalog.js";
+import { manifestSchema } from "../../../../packages/shared/src/contracts/catalog.js";
+import { applyHostedFeedback, requestFor } from "../../../../packages/shared/src/hosted/feedback.js";
 import { sameCommentElement } from "../../../../packages/shared/src/contracts/comment-actions.js";
 import { ensure, ReviewError } from "../../../../packages/shared/src/core/errors.js";
 import { hostedCommandSchema, type ImportedComment } from "./commands.js";
@@ -140,15 +141,6 @@ export class HostedService {
   }
 
   private owner(actor: HostedActor) { ensure(actor.role === "owner", "forbidden", "Only the share owner may perform this operation", 403); }
-  private owns(actor: HostedActor, author: string) { ensure(actor.role === "owner" || actor.id === author, "forbidden", "This content belongs to another participant", 403); }
-  private busy(state: HostedState, requestId: string) {
-    return state.batches.some(b => ["queued", "processing"].includes(b.status) && b.items.some(i => i.request.id === requestId));
-  }
-  private request(state: HostedState, id: string) {
-    const value = state.requests.find(r => r.id === id);
-    ensure(value, "not_found", "Request not found in this share", 404);
-    return value;
-  }
   private lease(state: HostedState, id: string, token: string) {
     const batch = state.batches.find(b => b.id === id);
     ensure(batch?.status === "processing" && batch.leaseTokenHash === assetHash(token) && batch.leaseUntil! > Date.now(), "lease_expired", "Invalid or expired lease", 409);
@@ -163,13 +155,6 @@ export class HostedService {
     state.audit.push({ actorId: actor.id, action, targetId, at: Date.now(),
       ...(access?.accountId && { accountId: access.accountId, keyId: access.keyId, sessionId: access.sessionId }),
     });
-  }
-  private validateTarget(state: HostedState, target: HostedRequest["target"]) {
-    const revision = state.revisions.find(r => r.id === target.revisionId && r.status === "published");
-    ensure(revision, "revision_expired", "Revision unavailable or expired", 410);
-    const valid = target.kind === "token" ? revision.manifest.tokens.some(t => t.id === target.objectId)
-      : combinations(revision.manifest).some(c => c.kind === target.kind && c.objectId === target.objectId && c.deviceId === target.deviceId && (c.kind === "page" ? c.stateId === target.stateId : c.exampleId === target.exampleId));
-    ensure(valid, "invalid_target", "Target is not declared in this revision");
   }
   async create(input: unknown, credential = "") {
     if (this.projects) return this.projects.create(credential, input, key => this.deletions.creationClosed(key));
@@ -285,61 +270,9 @@ export class HostedService {
           }
           result = { imported: a.comments.length }; break;
         }
-        case "rename": {
-          const member = state.members.find(m => m.id === actor.id);
-          ensure(member, "forbidden", "Owner name is fixed", 403);
-          member.name = a.name; result = { id: member.id, name: member.name }; break;
-        }
-        case "request": {
-          this.validateTarget(state, a.target);
-          let discussion = state.discussions.find(d => sameCommentElement(d.target, a.target));
-          if (!discussion) { discussion = { id: randomUUID(), target: a.target }; state.discussions.push(discussion); }
-          const message = { id: randomUUID(), authorId: actor.id, text: a.text, version: 1, at: Date.now(), discussionId: discussion.id };
-          const request: HostedRequest = { id: randomUUID(), discussionId: discussion.id, authorId: actor.id, messageId: message.id, target: a.target, status: "draft", results: [], acceptances: [] };
-          state.messages.push(message); state.requests.push(request); result = request; break;
-        }
-        case "edit": {
-          const message = state.messages.find(m => m.id === a.messageId);
-          ensure(message, "not_found", "Message not found", 404); this.owns(actor, message.authorId);
-          const request = state.requests.find(r => r.messageId === message.id || r.id === message.requestId);
-          ensure(!request || !this.busy(state, request.id), "batch_active", "Frozen batch input cannot be edited", 409);
-          ensure(message.version === a.expectedVersion, "edit_conflict", "Message has changed; reload before editing", 409);
-          message.text = a.text; message.version++; result = message; break;
-        }
-        case "reply": {
-          ensure(state.discussions.some(d => d.id === a.discussionId), "not_found", "Discussion not found", 404);
-          const request = a.requestId ? this.request(state, a.requestId) : undefined;
-          ensure(!request || request.discussionId === a.discussionId, "invalid_target", "Request belongs to another discussion");
-          ensure(a.intent !== "change" || request, "invalid_target", "A change reply needs a request");
-          const message = { id: randomUUID(), discussionId: a.discussionId, requestId: a.requestId, authorId: actor.id, text: a.text, version: 1, at: Date.now() };
-          state.messages.push(message);
-          if (request && (a.intent === "change" || request.status === "needs_clarification")) {
-            if (this.busy(state, request.id)) request.pendingChanges = true;
-            else request.status = "draft";
-          }
-          result = message; break;
-        }
-        case "accept": {
-          const request = this.request(state, a.requestId); this.owns(actor, request.authorId);
-          ensure(!this.busy(state, request.id) && request.status === "awaiting_review", "not_reviewable", "Request is not ready for acceptance", 409);
-          const result = request.results.at(-1);
-          ensure(result && result.id === a.resultId && result.revisionId, "stale_result", "Acceptance must reference the latest published result", 409);
-          request.acceptances.push({ actorId: actor.id, resultId: result.id, revisionId: result.revisionId, at: Date.now() });
-          request.status = "resolved"; break;
-        }
-        case "reopen": {
-          const request = this.request(state, a.requestId); this.owns(actor, request.authorId);
-          ensure(!this.busy(state, request.id), "batch_active", "Batch input is frozen", 409);
-          request.status = "draft"; break;
-        }
-        case "delete": {
-          const request = this.request(state, a.requestId); this.owns(actor, request.authorId);
-          ensure(!this.busy(state, request.id) && !request.results.length && !state.batches.some(b => b.items.some(i => i.request.id === request.id)), "comment_has_history", "Only unprocessed requests can be deleted", 409);
-          ensure(actor.role === "owner" || !state.messages.some(m => m.requestId === request.id && m.authorId !== actor.id), "forbidden", "Only the owner may remove a request containing other participants' replies", 403);
-          state.requests = state.requests.filter(r => r.id !== request.id);
-          state.prunedRequestIds = [...new Set([...(state.prunedRequestIds ?? []), request.id])];
-          state.messages = state.messages.filter(m => m.id !== request.messageId && m.requestId !== request.id); break;
-        }
+        case "rename": case "request": case "edit": case "reply": case "accept": case "reopen": case "delete":
+          result = applyHostedFeedback(state, actor, a, randomUUID);
+          break;
         case "revoke": this.owner(actor); {
           const member = state.members.find(m => m.id === a.participantId);
           ensure(member, "not_found", "Participant not found", 404); member.revoked = true; break;
@@ -369,8 +302,8 @@ export class HostedService {
         case "update": {
           this.owner(actor); const batch = this.lease(state, a.batchId, a.leaseToken);
           if (a.update === "renew") { batch.leaseUntil = Date.now() + 300000; result = { leaseUntil: batch.leaseUntil }; break; }
-          if (a.update === "release") { batch.status = "completed"; batch.items.forEach(i => { const r = this.request(state, i.request.id); r.status = r.status === "needs_clarification" && !r.pendingChanges ? "needs_clarification" : "draft"; delete r.pendingChanges; }); break; }
-          const request = this.request(state, a.requestId);
+          if (a.update === "release") { batch.status = "completed"; batch.items.forEach(i => { const r = requestFor(state, i.request.id); r.status = r.status === "needs_clarification" && !r.pendingChanges ? "needs_clarification" : "draft"; delete r.pendingChanges; }); break; }
+          const request = requestFor(state, a.requestId);
           ensure(batch.items.some(i => i.request.id === request.id), "not_found", "Request is outside batch", 404);
           if (["reply", "needs_clarification"].includes(a.update)) {
             state.messages.push({ id: randomUUID(), authorId: "agent", text: a.message, version: 1, at: Date.now(), discussionId: request.discussionId, requestId: request.id });
@@ -385,7 +318,7 @@ export class HostedService {
           break;
         }
         case "location": {
-          this.owner(actor); const request = this.request(state, a.requestId);
+          this.owner(actor); const request = requestFor(state, a.requestId);
           const result = request.results.find(r => r.revisionId === a.revisionId && r.action === "modified");
           ensure(result, "not_found", "Published modified result not found", 404); result.location = a.location; break;
         }
@@ -419,7 +352,7 @@ export class HostedService {
           let batch: HostedBatch | undefined;
           if (a.source === "feedback") {
             batch = this.lease(state, a.batchId, a.leaseToken);
-            ensure(batch.items.every(i => this.request(state, i.request.id).results.some(r => r.batchId === batch!.id)), "missing_results", "Every batch request needs a result");
+            ensure(batch.items.every(i => requestFor(state, i.request.id).results.some(r => r.batchId === batch!.id)), "missing_results", "Every batch request needs a result");
           } else {
             ensure(!state.batches.some(b => ["queued", "processing"].includes(b.status)), "batch_active", "Feedback batch is active", 409);
             ensure(a.source !== "initial" || !state.activeRevision, "invalid_source", "Initial revision already published", 409);
@@ -437,7 +370,7 @@ export class HostedService {
           if (batch) {
             batch.status = "awaiting_review";
             for (const item of batch.items) {
-              const request = this.request(state, item.request.id);
+              const request = requestFor(state, item.request.id);
               request.results.filter(r => r.batchId === batch!.id).forEach(r => r.revisionId = revision.id);
               request.status = request.pendingChanges ? "draft" : "awaiting_review"; delete request.pendingChanges;
             }

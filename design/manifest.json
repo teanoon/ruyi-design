@@ -69,6 +69,180 @@
       ]
     },
     {
+      "id": "website-preview",
+      "name": "官网预览项目",
+      "components": [
+        "team-collaboration",
+        "button",
+        "comment",
+        "navigation",
+        "revision",
+        "selector"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "name": "访客进入",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "guest",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "guest",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "preview",
+          "name": "原型预览",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "preview",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "preview",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "project-dialog",
+          "name": "新建项目弹窗",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "project-dialog",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "project-dialog",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "naming",
+          "name": "首次评论取名",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "naming",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "naming",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "comment",
+          "name": "元素评论",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "comment",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "comment",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "awaiting-review",
+          "name": "待我验收",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "awaiting-review",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "awaiting-review",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "archived",
+          "name": "已归档",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "archived",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "archived",
+                "device": "mobile"
+              }
+            }
+          }
+        },
+        {
+          "id": "reset",
+          "name": "刷新后恢复",
+          "entries": {
+            "desktop": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "reset",
+                "device": "desktop"
+              }
+            },
+            "mobile": {
+              "path": "pages/website-preview.html",
+              "query": {
+                "state": "reset",
+                "device": "mobile"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "site-pricing",
       "name": "会员套餐",
       "components": [
@@ -4132,6 +4306,10 @@
         {
           "id": "nav-site-home",
           "pageId": "site-home"
+        },
+        {
+          "id": "nav-website-preview",
+          "pageId": "website-preview"
         },
         {
           "id": "nav-site-pricing",

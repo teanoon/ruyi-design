@@ -1,6 +1,12 @@
 import {icon,button,esc,alert,field,submit,check,mockNote} from './ui.js';
 import {renderHomepage,websiteChrome} from './views-home.js';
-export function home(){return renderHomepage()}
+export function home() {
+  const url = new URL(location.href);
+  url.pathname = url.pathname.replace(/portal\.html$/, 'website-preview.html');
+  url.searchParams.delete('screen');
+  url.searchParams.set('state', 'guest');
+  return renderHomepage({ previewHref: url.href });
+}
 export function guide(model, chrome = websiteChrome()){return `${chrome.header()}<div class="guide-layout"><aside class="guide-sidebar"><p class="eyebrow">使用指南</p><a class="active" href="#main-content">快速开始</a><a href="#install-step">安装与连接</a><a href="#share-step">分享与评审</a><a href="#update-step">修改与验收</a></aside><main class="guide-content" id="main-content"><p class="eyebrow">从这里，开始一份好设计</p><h1>本地创作，在线一起看。</h1><p>准备一个如意账号和本地设计。免费开始，需要更多项目时可订阅会员。参与评审的人不需要账号。</p>${model.scene==='connected'?alert('首次分享发布后','发布状态和邀请链接在本地工作区显示。上传成功后，可在「我的项目」查看自动创建的项目。','success'):''}<section class="guide-step" id="install-step"><h2><span>1</span> 安装如意设计插件</h2><p>在支持 MCP 的智能体客户端中，添加如意设计。然后明确指定你的项目与设计目录。</p><div class="setup-code"><code>npx @littlehobby/ruyi-design mcp</code>${button(icon('copy'),'copy-install','icon-button','aria-label="复制安装命令"')}</div><small>只上传经过验证的设计资源，不上传整个代码仓库。</small></section><section class="guide-step"><h2><span>2</span> 创建 API Key，直接上传</h2><p>登录并验证邮箱后，在「API Key」中创建凭证，并在本地插件的受保护输入中保存。首次上传自动创建项目，网站无需先建项目。</p><div class="heading-actions" style="margin-top:16px">${chrome.link('创建 API Key','console-keys','create','button primary')}</div></section><section class="guide-step" id="share-step"><h2><span>3</span> 从本地工作区创建分享</h2><p>点击“分享”→“创建分享链接”。插件校验设计稿并上传，服务端确认发布后返回邀请链接。已登录官网的评审者可直接参与，访客取名后也可评论、回复并验收。</p></section><section class="guide-step" id="update-step"><h2><span>4</span> 告诉智能体，可以更新了</h2><p>保存评论不会自动开始修改。在对话中明确要求更新后，智能体固定本轮需求、验证并发布。新版本在线同步，最后由提出者确认。</p></section>${mockNote()}</main></div>${chrome.footer()}`}
 function authStory(){return `<aside class="auth-story"><div><p class="eyebrow">RUYI DESIGN · 如意设计</p><h2>好想法，<br>值得被认真回应。</h2><p>设计留在本地，共识在线形成。<br>为每一次修改，留下清晰的来路。</p></div><div class="auth-quote">“不是把意见堆在一起，<br>而是让每条意见，都走到确认。”<span>如意设计 · 为共同创作而设计</span></div></aside>`}
 export function auth(model, chrome = websiteChrome()){const{page,scene}=model;const {link}=chrome;let content='';

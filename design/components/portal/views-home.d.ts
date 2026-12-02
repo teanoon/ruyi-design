@@ -13,6 +13,7 @@ export function renderHomepage(options?: {
   routes?: Record<HomePage, string>;
   brandImage?: string;
   screenshots?: { tokens: string; states: string };
+  previewHref?: string;
 }): string;
 
 export function setHomepageMemberState(root: HTMLElement, signedIn: boolean, routes?: Readonly<Record<string, string>>): void;

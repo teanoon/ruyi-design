@@ -4,7 +4,7 @@ import { icon, avatar as memberAvatar } from './icons.js';
 import { browserCredential, hostedDialog, dialogShell } from './hosted.js';
 
 type Options = {
-  context: any; hostedWorkspace: boolean; ensureParticipant: () => Promise<boolean>;
+  context: any; hostedWorkspace: boolean; ensureParticipant: () => Promise<boolean>; demoLink?: string;
   hostedCommand: (action: string, fields?: object) => Promise<any>;
   api: (route: string, body?: unknown) => Promise<any>; refresh: () => Promise<void>;
   notice: (message: string, tone?: 'info' | 'error' | 'warning') => void;
@@ -76,7 +76,7 @@ export function renderCollaboration(root: HTMLElement, options: Options): { show
     const content = node('div', '', 'share-content'); const error = node('p', '', 'hosted-error'); error.setAttribute('role', 'alert');
     const guarded = (run: () => Promise<unknown>) => async () => { try { await run(); } catch (cause: any) { error.textContent = cause.message; } };
     let tab = initialTab;
-    let invitation = context.sharing?.reviewUrl ?? '';
+    let invitation = options.demoLink ?? context.sharing?.reviewUrl ?? '';
     if (hostedWorkspace && options.invitation()) {
       const url = new URL(sharePath(), location.origin); url.searchParams.set('session', context.sessionId); url.searchParams.set('hosted', '1'); url.hash = `token=${options.invitation()}`; invitation = url.href;
     }
@@ -105,6 +105,7 @@ export function renderCollaboration(root: HTMLElement, options: Options): { show
         const row = node('div', '', 'share-link'); const link = node('input'); link.id = 'share-invitation-link'; link.readOnly = true; link.value = invitation; link.setAttribute('aria-label', '评审链接');
         const copy = action('复制', guarded(async () => { await navigator.clipboard.writeText(invitation); error.textContent = '链接已复制'; }), 'primary'); copy.setAttribute('aria-label', '复制链接'); copy.prepend(icon('copy')); row.append(link, copy); content.append(row);
       } else content.append(node('p', owner ? '此浏览器没有保存邀请链接。可重新生成入口；现有成员身份保持有效。' : '请使用发起人提供的邀请链接分享评审。', 'hint'));
+      if (options.demoLink) { content.append(node('p', '每位访客打开链接都会进入自己的演示会话。', 'hint')); return; }
       content.append(node('p', '任何持链接的人都可查看原型，取名后可评论和回复。', 'hint'));
       const acceptance = node('section', '', 'share-rule'); acceptance.append(node('h3', '由提出者验收'), node('p', owner ? '每个人分别确认修改结果。你可以代操作，记录中会保留实际操作者。' : '每个人分别确认自己的修改结果，不会影响其他人的需求。', 'hint'));
       const history = node('section', '', 'share-rule'); history.append(node('h3', '历史版本 · 当前版 + 最近 9 版'), node('p', '归档评论随验收版本保留，版本过期后清理对应归档；进行中的需求继续保留。', 'hint')); const enabled = node('span', '已启用', 'dialog-pill enabled'); acceptance.firstElementChild!.append(enabled); history.firstElementChild!.textContent = '历史版本'; history.firstElementChild!.append(node('span', '当前版 + 最近 9 版', 'history-limit')); content.append(acceptance, history);

@@ -34,9 +34,9 @@ export function websiteChrome(routes, brandImage) {
   };
 }
 
-export function renderHomepage({ routes, brandImage, screenshots } = {}) {
+export function renderHomepage({ routes, brandImage, screenshots, previewHref } = {}) {
   const chrome = websiteChrome(routes, brandImage);
-  return `${chrome.header()}${renderHomeContent(chrome.link, screenshots)}${chrome.footer()}`;
+  return `${chrome.header()}${renderHomeContent(chrome.link, screenshots, previewHref)}${chrome.footer()}`;
 }
 
 export function setHomepageMemberState(root, signedIn, routes) {
@@ -62,7 +62,10 @@ export function setHomepageMemberState(root, signedIn, routes) {
 function renderHomeContent(renderLink, screenshots = {
   tokens: '../assets/site-home/workbench-tokens.webp',
   states: '../assets/site-home/workbench-states.webp',
-}) {
+}, previewHref) {
+  const previewTextLink = previewHref
+    ? `<p class="hero-preview"><a href="${esc(previewHref)}" data-review-id="portal-open-preview">不确定是什么？点击立即体验。</a></p>`
+    : '';
   return `<main id="main-content" class="landing">
     <section class="hero" data-review-id="portal-hero">
       <div>
@@ -70,6 +73,7 @@ function renderHomeContent(renderLink, screenshots = {
         <h1>想法落在纸上，<br>修改<span> </span><em>如你所愿。</em></h1>
         <p class="hero-description">在本地和 AI 一起打磨设计，<br>用一个链接邀请大家体验。<br>每条意见有回应，每次修改有确认。</p>
         <div class="hero-actions">${renderLink('创建我的工作区 '+icon('arrow'),'account-register','default','button primary large')}${renderLink('查看会员套餐','site-pricing','default','button secondary large')}</div>
+        ${previewTextLink}
         <div class="hero-meta"><span>${icon('check')} 评审者无需注册</span><span>${icon('check')} 本地离线，评审继续</span></div>
       </div>
       <div class="hero-art" data-review-id="portal-hero-preview"><div class="hero-disc"></div><div class="hero-grid"></div>

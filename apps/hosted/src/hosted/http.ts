@@ -10,6 +10,7 @@ import { z } from "zod";
 import { localSynchronization } from "./synchronization.js";
 import { HostedService, type HostedCredential } from "./service.js";
 import { assetHash } from "../../../../packages/shared/src/hosted/assets.js";
+import { projectHostedComments } from "../../../../packages/shared/src/hosted/feedback.js";
 import { cursorSchema, hostedId } from "../../../../packages/shared/src/contracts/hosted.js";
 import { BRAND } from "../../../../packages/shared/src/contracts/brand.js";
 import { internalSitePath, legacyPageTarget } from "../../../../packages/shared/src/contracts/site-routes.js";
@@ -18,9 +19,10 @@ import { combinations } from "../../../../packages/shared/src/contracts/catalog.
 import { ensure } from "../../../../packages/shared/src/core/errors.js";
 import { accountCookie, registerAccountRoutes } from "./accounts/http.js";
 import { matchesCsrf } from "./accounts/credentials.js";
-import type { FastifyRequest } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import type { HostedAccounts } from "./accounts/service.js";
 import { gatewayHtml, gatewayJavaScript, gatewayCss } from "../../../../packages/shared/src/server/preview/gateway.js";
+import { readWebsiteDemoAsset, websiteDemoContext, websiteDemoId, websiteDemoRevision } from "./website-demo.js";
 
 import { SandboxPaymentProvider } from "./billing/payment.js";
 import { registerBillingHttp } from "./billing/http.js";
@@ -97,6 +99,21 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
   const previewHost = (id: string) => `${previewPrefix}${id}.${options.previewDomain}`;
   const previewAuthority = (id: string) => `${previewHost(id)}${origin.port ? `:${origin.port}` : ""}`;
   const previewOrigin = (id: string) => `${origin.protocol}//${previewHost(id)}${origin.port ? `:${origin.port}` : ""}`;
+  const demoDirectory = path.join(root, "dist/website-demo");
+  const demoContext = () => websiteDemoContext(demoDirectory, `${previewOrigin(websiteDemoId)}/`);
+  async function sendPreviewAsset(reply: FastifyReply, file: string, bytes: Uint8Array, base: string, sessionId: string) {
+    const ext = path.extname(file).toLowerCase();
+    let body: string | Buffer = Buffer.from(bytes);
+    if (ext === ".html") {
+      const config = JSON.stringify({ origin: origin.origin, sessionId }).replaceAll("<", "\\u003c");
+      const bridge = await readFile(path.join(root, "dist/bridge/bridge.js"), "utf8");
+      const injection = `<script>window.${BRAND.configGlobal}=${config}</script><script>${bridge.replaceAll("</script", "<\\/script")}</script>`;
+      const source = body.toString();
+      body = gatewayHtml(source.includes("</head>") ? source.replace("</head>", `${injection}</head>`) : injection + source, base);
+    } else if (ext === ".js" || ext === ".mjs") body = gatewayJavaScript(body.toString(), base);
+    else if (ext === ".css") body = gatewayCss(body.toString(), base);
+    return reply.type(mime[ext] ?? "application/octet-stream").send(body);
+  }
   const command = (req: any, shareId: string, action: string, fields: object) => service.command(accessCredential(req), { ...fields, protocolVersion: 1, shareId, operationId: req.headers["idempotency-key"] ?? randomUUID(), action });
   app.setErrorHandler((error: any, _req, reply) => {
     const status = error.status ?? error.statusCode ?? (error instanceof z.ZodError ? 400 : 500);
@@ -196,6 +213,12 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
   app.get("/api/shares/:id/events", eventStream);
   app.get("/api/sessions/:id/events", eventStream);
 
+  app.get("/api/preview/context", demoContext);
+  app.get<{ Params: { revision: string } }>("/api/preview/revisions/:revision", async req => {
+    ensure(req.params.revision === websiteDemoRevision, "not_found", "版本不存在。", 404);
+    return (await demoContext()).revision;
+  });
+
   // Adapter lets hosted review reuse the existing accessible local workspace.
   app.get<{ Params: { id: string } }>("/api/sessions/:id/context", async req => {
     const { snapshot, access } = await service.contextWithAccess(req.params.id, accessCredential(req));
@@ -204,12 +227,7 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
     const revision = state.revisions.find(r => r.id === state.activeRevision);
     ensure(revision, "not_published", "设计稿尚未发布，请稍后重试。", 409);
     const ticket = sign({ shareId: snapshot.shareId, actorId: snapshot.actor.id, credentialHash: assetHash(bearer(req)), revisionId: revision.id, until: Date.now() + 3600000, ...(access.sessionId && { accountSession: sealSession(access.sessionId) }) });
-    const comments = state.requests.map(r => {
-      const message = state.messages.find(m => m.id === r.messageId)!;
-      const author = state.members.find(m => m.id === r.authorId);
-      return { ...r, text: message.text, messageVersion: message.version, createdAt: message.at, authorName: author?.name ?? (r.authorId === "owner" ? "发起人" : "历史本地用户"),
-        thread: state.messages.filter(m => m.requestId === r.id).map(m => ({ ...m, author: m.authorId === "agent" ? "agent" : "user", authorName: state.members.find(p => p.id === m.authorId)?.name ?? (m.authorId === "agent" ? "AI" : "发起人") })) };
-    });
+    const comments = projectHostedComments(state);
     return { sessionId: snapshot.shareId, revision: { ...revision, mode: "reload" }, comments, cursor: snapshot.cursor,
       history: state.revisions.filter(r => r.status === "published" || r.status === "expired" && r.source !== undefined).map(({ id, created, status, source, request }) => ({ id, created, status, source, summary: publicationSummary({ source, request }) })),
       batches: state.batches.map(b => ({ ...b, items: b.items.map(i => ({ id: i.request.id })) })),
@@ -243,6 +261,13 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
 
   app.get("/*", async (req, reply) => {
     const url = new URL(req.url, options.workspaceOrigin);
+    if (req.headers.host === previewAuthority(websiteDemoId)) {
+      const asset = url.pathname.match(/^\/r\/([^/]+)\/(.+)$/);
+      ensure(asset?.[1] === websiteDemoRevision, "not_found", "Resource not found", 404);
+      const file = asset[2];
+      const bytes = await readWebsiteDemoAsset(demoDirectory, file);
+      return sendPreviewAsset(reply, file, bytes, `${previewOrigin(websiteDemoId)}/r/${websiteDemoRevision}/${file}`, websiteDemoId);
+    }
     if (req.headers.host !== origin.host) {
       const ticket = verify(url.searchParams.get(HOSTED_PREVIEW_QUERY) ?? "");
       await service.assertOpen(ticket.shareId);
@@ -272,31 +297,23 @@ export function hostedHttp(service: HostedService, options: HostedHttpOptions) {
       const asset = revision.files.find(f => f.path === file);
       ensure(asset, "not_found", "Resource not found", 404);
       const bytes = await service.assets.get(`${ticket.shareId}/${revision.id}/${asset.sha256}`);
-      const ext = path.extname(file).toLowerCase();
-      let body: string | Buffer = Buffer.from(bytes);
       const resourceTicket = sign({ ...ticket, revisionId: revision.id });
       const base = `${previewOrigin(ticket.shareId)}/r/${revision.id}/${file}?${HOSTED_PREVIEW_QUERY}=${encodeURIComponent(resourceTicket)}`;
-      if (ext === ".html") {
-        const config = JSON.stringify({ origin: origin.origin, sessionId: ticket.shareId }).replaceAll("<", "\\u003c");
-        const bridge = await readFile(path.join(root, "dist/bridge/bridge.js"), "utf8");
-        const injection = `<script>window.${BRAND.configGlobal}=${config}</script><script>${bridge.replaceAll("</script", "<\\/script")}</script>`;
-        const source = body.toString();
-        body = gatewayHtml(source.includes("</head>") ? source.replace("</head>", `${injection}</head>`) : injection + source, base);
-      } else if (ext === ".js" || ext === ".mjs") body = gatewayJavaScript(body.toString(), base);
-      else if (ext === ".css") body = gatewayCss(body.toString(), base);
-      return reply.type(mime[ext] ?? "application/octet-stream").send(body);
+      return sendPreviewAsset(reply, file, bytes, base, ticket.shareId);
     }
+    if (url.pathname === "/preview") return reply.redirect(`${prefix}/preview/`, 308);
+    const demo = url.pathname === "/preview/";
     const isPortal = options.accounts && (url.pathname === "/" && !url.searchParams.has("session") ||
       url.pathname === "/guide" || url.pathname.startsWith("/account/") || url.pathname.startsWith("/console/") || url.pathname.startsWith("/operations/") || url.pathname === "/pricing" ||
       options.billing?.provider instanceof SandboxPaymentProvider && url.pathname.startsWith("/sandbox-payment/"));
-    const relative = isPortal ? "portal.html" : url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
+    const relative = isPortal ? "portal.html" : demo || url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
     ensure(!relative.includes("..") && !relative.includes("\\") && !relative.includes("\0"), "invalid_path", "Invalid path");
     const file = path.join(root, "dist/workspace", relative);
     const contentType = mime[path.extname(file)] ?? "application/octet-stream";
     const bytes = await readFile(file);
-    if ((prefix || sections) && (relative === "portal.html" || relative === "index.html")) {
+    if ((prefix || sections || demo) && (relative === "portal.html" || relative === "index.html")) {
       const html = bytes.toString().replace(/((?:src|href)=")\/(?=[^/])/g, `$1${prefix}/`)
-        .replace("</head>", `<meta name="ruyi-workspace-prefix" content="${prefix}">${sections ? '<meta name="ruyi-site-routes" content="sections">' : ""}</head>`);
+        .replace("</head>", `<meta name="ruyi-workspace-prefix" content="${prefix}">${sections ? '<meta name="ruyi-site-routes" content="sections">' : ""}${demo ? `<meta name="ruyi-website-demo" content="${websiteDemoId}">` : ""}</head>`);
       return reply.type(contentType).send(html);
     }
     return reply.type(contentType).send(bytes);

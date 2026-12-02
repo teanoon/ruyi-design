@@ -1,8 +1,9 @@
 import { button as workspaceButton, deviceSelector, shortcutHelp, samplePages, sampleDevices } from '../ui.js';
 import { adjacent, bindShortcuts } from '../shortcuts.js';
-export function mountTeamReview(root, initial, { inlineDialogs = false } = {}) {
+import { northstarPages, northstarProjects, renderNorthstar } from './northstar.js';
+export function mountTeamReview(root, initial, { inlineDialogs = false, websiteDemo } = {}) {
 const newMessageId = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
-const updatedScene = ['updated','owner-updated','replying-review'].includes(initial);
+const updatedScene = websiteDemo || ['updated','owner-updated','replying-review'].includes(initial);
 const ownerScenes = ['owner','sharing','members','ending','owner-updated','ending-unsynced','disconnected','sync-info','local','create-share','share-creating','share-error','share-created','participants-overflow'];
 const asset = file => new URL(`../../assets/${file}`, import.meta.url).href;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,6 +33,27 @@ let state = {
     {id:'archived-title',authorId:'xiaoman',author:'小满',mine:true,text:'标题与正文的左侧需要对齐。',status:'resolved',target:'title',result:'已统一标题和正文的左对齐基线。',acceptedBy:'小满'}
   ], replies:[]
 };
+const reviewPages = websiteDemo ? northstarPages : samplePages;
+if (websiteDemo) {
+  const { scene, device } = websiteDemo;
+  const joined = ['comment', 'awaiting-review', 'archived'].includes(scene);
+  Object.assign(state, {
+    role: joined ? 'member' : 'guest', actor: joined ? 'new-participant' : 'visitor', name: '小满',
+    demoProjects: structuredClone(northstarProjects), revision: '01',
+    preview: ['preview', 'project-dialog'].includes(scene),
+    modal: scene === 'naming' ? 'name' : scene === 'project-dialog' ? 'demo-project' : '',
+    demoPendingComment: scene === 'naming',
+    device: ['desktop', 'mobile'].includes(device) ? device : state.device,
+    sheet: ['naming', 'comment', 'awaiting-review', 'archived'].includes(scene),
+    composing: scene === 'comment', archive: scene === 'archived',
+    tab: scene === 'awaiting-review' ? 'review' : scene === 'archived' ? 'archive' : 'all',
+    requests: [
+      { id: 'demo-search', authorId: 'yian', author: '示例评审者', text: '项目多了以后，需要能按名称快速找到项目。', status: 'pending', target: 'search' },
+      { id: 'demo-heading', authorId: 'new-participant', author: '示例参与者', text: '请在工作台标题里明确这是项目总览。', status: 'review', target: 'title', result: '已在工作台标题中明确页面用途。' },
+      { id: 'demo-grid', authorId: 'yian', author: '示例评审者', text: '项目卡片上的进度需要在列表里直接可见。', status: 'resolved', target: 'grid', result: '项目卡片已显示进度和已完成的任务数。' },
+    ],
+  });
+}
 const archiveExamples = {};
 if(initial==='archive-pagination'){
   const anchors=[['button','#explore-button','button'],['title','#hero-title','h2'],['image','.sample-image','img'],['brand','.sample-nav > strong','strong'],['footer','.sample-foot','div']];
@@ -47,7 +69,7 @@ const canManage = r => state.role==='owner' || mine(r);
 const memberList = () => [['linzhi','林知','发起人','dark'],['xiaoman',state.actor==='xiaoman'?state.name:'小满','参与者',''],['yian','以安','参与者','ochre'],...(state.actor==='new-participant'?[[state.actor,state.name,'参与者','lilac']]:[]),...state.extraMembers].filter(([id])=>!state.removedMembers.includes(id)&&(!state.freshShare||id===state.actor));
 let toastTimer;
 function toast(text){const el=root.getElementById('announcement');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500)}
-const pageStates = () => samplePages.find(p=>p.id===(state.page==='visit'?'contact':state.page))?.states || [{id:'default',name:'默认',devices:['desktop','mobile']}];
+const pageStates = () => reviewPages.find(p=>p.id===(state.page==='visit'?'contact':state.page))?.states || [{id:'default',name:'默认',devices:['desktop','mobile']}];
 const currentPageState = () => pageStates().find(s=>s.id===state.sampleState) || pageStates()[0];
 const availableDevices = () => sampleDevices.filter(d=>currentPageState().devices.includes(d.id));
 const listedRequests = () => state.requests.filter(r=>(r.status==='resolved')===(state.tab==='archive'));
@@ -65,12 +87,13 @@ function collaborationControls() {
       ${members.slice(0,3).map(([id,name,role,cls])=>`<span class="member-anchor"><button type="button" class="avatar member-avatar ${cls}" data-action="member:${id}" aria-label="${escape(name)}${id===state.actor?' · 我':''}" aria-describedby="member-tooltip-${id}" data-review-id="team-member-${id}">${escape(name.slice(0,1))}</button><span class="participant-tooltip" role="tooltip" id="member-tooltip-${id}">${escape(name)} · ${role}${id===state.actor?' · 我':''}</span></span>`).join('')}
       ${members.length>3?button(`${members.length} 人`,'participants','member-overflow',`aria-label="共 ${members.length} 人，查看成员列表" aria-haspopup="dialog" data-review-id="team-member-count"`):''}
     </div>
-    ${state.role==='owner'?button(`${icon('share')}<span>分享</span>`,state.shared?'share':'create-share','panel-share','aria-label="分享评审" data-review-id="team-share-button"'):state.shared?button(icon('share'),'participants','panel-share icon-button','aria-label="分享与参与者"'):''}
+    ${state.role==='owner'?button(`${icon('share')}<span>分享</span>`,state.shared?'share':'create-share','panel-share','aria-label="分享评审" data-review-id="team-share-button"'):state.shared?button(icon('share'),'participants','panel-share icon-button','aria-label="'+(websiteDemo?'分享':'分享与参与者')+'"'):''}
   </div>`;
 }
-function sidebar(){return `<aside class="sidebar ${state.nav?'open':''}" aria-label="页面与设计系统" data-review-id="team-navigation">${button(icon('close'),'navigation','mobile-only sidebar-close icon-button','aria-label="收起页面导航"')}${previewToggle()}<div class="side-label">页面<span>04</span></div>${[['home','首页','2'],['story','品牌故事',''],['journal','山野手记',''],['visit','联系与到访','']].map(([id,name,n])=>button(`${icon('page')}<span>${name}</span>${n?`<span class="nav-count">${n}</span>`:''}`,`page:${id}`,`nav-item ${state.page===id?'selected':''}`)).join('')}<div class="side-label">设计系统</div>${button(`${icon('settings')}设计令牌`,'tokens','nav-item')}${button(`${icon('grid')}组件`,'components','nav-item')}<p class="side-note">评论跟随元素保存，<br>改版后仍保留讨论上下文。</p><div class="sidebar-brand"><img src="${asset('ruyi-mark.svg')}" alt="如意设计"><div><strong>如意设计</strong><span class="pill">${!state.shared?'本地评审':state.role==='owner'?(state.offline?'本地未连接':'已同步'):'在线评审'}</span></div></div></aside>`}
-function canvas(){const title=({home:'首页',story:'品牌故事',journal:'山野手记',visit:'联系与到访'})[state.page];return `<main class="canvas-area" id="review-canvas" tabindex="-1"><div class="canvas-toolbar" data-review-id="team-canvas-toolbar">${button(icon('menu'),'navigation','mobile-only icon-button','aria-label="页面导航"')}<div><h1>${title}<span class="muted" style="font-size:13px;font-weight:400"> / ${currentPageState().name}</span></h1><div class="subtitle">${state.original?'历史版本 · 只读':'当前发布版本 · 所有人可查看'}</div></div><div class="canvas-tools">${previewToggle(true)}${deviceSelector(state.device,{state:state.sampleState,states:pageStates(),devices:availableDevices()})}</div></div>${shortcutHelp({hidden:true})}${state.offline&&state.role==='owner'?`<div class="review-notice amber" data-review-id="sync-disconnected">${icon('cloud')}<span><strong>本地暂未连接</strong> · 在线评论不受影响</span>${button('了解同步','sync-info')}</div>`:''}${updatedScene&&!state.original?`<div class="review-notice" data-review-id="review-update-banner">${icon('check')}<span><strong>新版本已发布</strong> · ${state.requests.some(r=>mine(r)&&r.status==='review')?'你有 1 项需求待验收':state.role==='owner'?'参与者可以分别验收自己的需求':state.requests.some(r=>mine(r)&&r.status==='pending'&&r.result)?'修改意见已保存，等待下一轮处理':'你的本轮验收已完成'}</span>${state.requests.some(r=>mine(r)&&r.status==='review')?button('查看结果','open-review'):''}</div>`:''}${state.original?`<div class="review-notice amber">${icon('history')}<span>正在查看 v04 · 原版本只读</span>${button('返回最新版本','latest')}</div>`:''}<div class="canvas-body"><div class="canvas-caption"><span>${title} · ${state.device==='desktop'?'桌面':'手机'} · ${state.device==='desktop'?'1280 × 800':'390 × 844'}</span>${button(`${icon('history')}v${state.original?'04':state.revision} ${icon('chevron')}`,'history','version-button','aria-label="版本历史" data-review-id="team-history-trigger"')}</div><section class="artboard" data-device="${state.device}" data-review-id="team-design-canvas"><div class="sample-nav"><strong>山野拾光</strong><div class="sample-links"><span>品牌故事</span><span>山野手记</span><span>联系与到访</span></div></div><div class="sample-content ${state.sampleState==='empty'?'sample-empty-state':''}">${state.sampleState==='empty'?'<p class="empty">这里暂时没有内容，稍后再来看看。</p>':''}<div class="sample-copy"><div class="eyebrow">A LITTLE CLOSER<br>TO NATURE</div><h2 id="hero-title" data-action="select-title" tabindex="0" data-review-id="team-sample-title">在日常里，<br>找到一点旷野。</h2><p>${state.page==='home'?'在喧嚣之外，留一处安静的空白。<br>从山川、草木与手作里，<br>收集那些值得认真对待的日常。':state.page==='story'?'一间小小的工作室，<br>让自然的质感，回到日常。':state.page==='journal'?'记录时节，记录行走。<br>把寻常的小事，认真收藏。':'从一杯茶开始，<br>聊聊你心里的理想日常。'}</p><button id="explore-button" class="sample-cta ${state.target==='button'&&!state.preview?'selected-target':''}" data-action="select-button" data-review-id="team-sample-cta">${updatedScene&&!state.original?'预约到访':'慢慢探索'} ${icon('arrow')}${!state.preview?'<span class="pin">03</span>':''}</button></div><img class="sample-image" src="${asset('landscape.svg')}" alt="松林、山峦与一条蜿蜒的小径" data-review-id="team-sample-landscape"></div><div class="sample-foot"><span>MADE WITH TIME & CARE</span><span>山野拾光 © 2026</span></div></section><p class="canvas-footnote">${icon(state.preview?'play':'pointer')}${state.original?'查看历史设计，评论内容保持不变':state.preview?'正在体验原型 · 切回评论模式可选择元素':'点击画布中的元素，留下你的想法'}</p></div><div class="bottom-toolbar"><span>${state.original?'历史版本':'当前版本'} v${state.original?'04':state.revision}<span class="separator"> · </span>${state.original?'11 月 11 日':'今天 14:32'}发布</span>${button(`${icon('history')}查看历史`,'history','quiet')}</div></main>`}
+function sidebar(){return `<aside class="sidebar ${state.nav?'open':''}" aria-label="页面与设计系统" data-review-id="team-navigation">${button(icon('close'),'navigation','mobile-only sidebar-close icon-button','aria-label="收起页面导航"')}${previewToggle()}<div class="side-label">页面<span>04</span></div>${(websiteDemo ? northstarPages.map(page => [page.id,page.name,'']) : [['home','首页','2'],['story','品牌故事',''],['journal','山野手记',''],['visit','联系与到访','']]).map(([id,name,n])=>button(`${icon('page')}<span>${name}</span>${n?`<span class="nav-count">${n}</span>`:''}`,`page:${id}`,`nav-item ${state.page===id?'selected':''}`)).join('')}<div class="side-label">设计系统</div>${button(`${icon('settings')}设计令牌`,'tokens','nav-item')}${button(`${icon('grid')}组件`,'components','nav-item')}<p class="side-note">评论跟随元素保存，<br>改版后仍保留讨论上下文。</p><div class="sidebar-brand"><img src="${asset('ruyi-mark.svg')}" alt="如意设计"><div><strong>如意设计</strong><span class="pill">${websiteDemo?'评审演示':!state.shared?'本地评审':state.role==='owner'?(state.offline?'本地未连接':'已同步'):'在线评审'}</span></div></div></aside>`}
+function canvas(){const title=websiteDemo ? northstarPages.find(page=>page.id===state.page).name : ({home:'首页',story:'品牌故事',journal:'山野手记',visit:'联系与到访'})[state.page];return `<main class="canvas-area" id="review-canvas" tabindex="-1"><div class="canvas-toolbar" data-review-id="team-canvas-toolbar">${button(icon('menu'),'navigation','mobile-only icon-button','aria-label="页面导航"')}<div><h1>${title}<span class="muted" style="font-size:13px;font-weight:400"> / ${currentPageState().name}</span></h1><div class="subtitle" ${websiteDemo?'data-review-id="demo-session-label"':''}>${websiteDemo?'演示项目 · 刷新后重置':state.original?'历史版本 · 只读':'当前发布版本 · 所有人可查看'}</div></div><div class="canvas-tools">${previewToggle(true)}${deviceSelector(state.device,{state:state.sampleState,states:pageStates(),devices:availableDevices()})}</div></div>${shortcutHelp({hidden:true})}${state.offline&&state.role==='owner'?`<div class="review-notice amber" data-review-id="sync-disconnected">${icon('cloud')}<span><strong>本地暂未连接</strong> · 在线评论不受影响</span>${button('了解同步','sync-info')}</div>`:''}${updatedScene&&!state.original&&(!websiteDemo||state.requests.some(r=>r.status==='review'))?`<div class="review-notice" data-review-id="review-update-banner">${icon('check')}<span><strong>新版本已发布</strong> · ${state.requests.some(r=>mine(r)&&r.status==='review')?'你有 1 项需求待验收':state.role==='owner'||websiteDemo&&state.role==='guest'?'参与者可以分别验收自己的需求':state.requests.some(r=>mine(r)&&r.status==='pending'&&r.result)?'修改意见已保存，等待下一轮处理':'你的本轮验收已完成'}</span>${state.requests.some(r=>mine(r)&&r.status==='review')?button('查看结果','open-review'):''}</div>`:''}${state.original?`<div class="review-notice amber">${icon('history')}<span>正在查看 v04 · 原版本只读</span>${button('返回最新版本','latest')}</div>`:''}<div class="canvas-body"><div class="canvas-caption"><span>${title} · ${state.device==='desktop'?'桌面':'手机'} · ${state.device==='desktop'?'1280 × 800':'390 × 844'}</span>${button(`${icon('history')}v${state.original?'04':state.revision} ${icon('chevron')}`,'history','version-button','aria-label="版本历史" data-review-id="team-history-trigger"')}</div>${websiteDemo ? renderNorthstar(state) : `<section class="artboard" data-device="${state.device}" data-review-id="team-design-canvas"><div class="sample-nav"><strong>山野拾光</strong><div class="sample-links"><span>品牌故事</span><span>山野手记</span><span>联系与到访</span></div></div><div class="sample-content ${state.sampleState==='empty'?'sample-empty-state':''}">${state.sampleState==='empty'?'<p class="empty">这里暂时没有内容，稍后再来看看。</p>':''}<div class="sample-copy"><div class="eyebrow">A LITTLE CLOSER<br>TO NATURE</div><h2 id="hero-title" data-action="select-title" tabindex="0" data-review-id="team-sample-title">在日常里，<br>找到一点旷野。</h2><p>${state.page==='home'?'在喧嚣之外，留一处安静的空白。<br>从山川、草木与手作里，<br>收集那些值得认真对待的日常。':state.page==='story'?'一间小小的工作室，<br>让自然的质感，回到日常。':state.page==='journal'?'记录时节，记录行走。<br>把寻常的小事，认真收藏。':'从一杯茶开始，<br>聊聊你心里的理想日常。'}</p><button id="explore-button" class="sample-cta ${state.target==='button'&&!state.preview?'selected-target':''}" data-action="select-button" data-review-id="team-sample-cta">${updatedScene&&!state.original&&(!websiteDemo||state.requests.some(r=>r.status==='review'))?'预约到访':'慢慢探索'} ${icon('arrow')}${!state.preview?'<span class="pin">03</span>':''}</button></div><img class="sample-image" src="${asset('landscape.svg')}" alt="松林、山峦与一条蜿蜒的小径" data-review-id="team-sample-landscape"></div><div class="sample-foot"><span>MADE WITH TIME & CARE</span><span>山野拾光 © 2026</span></div></section>`}<p class="canvas-footnote">${icon(state.preview?'play':'pointer')}${state.original?'查看历史设计，评论内容保持不变':state.preview?'正在体验原型 · 切回评论模式可选择元素':'点击画布中的元素，留下你的想法'}</p></div><div class="bottom-toolbar"><span>${state.original?'历史版本':'当前版本'} v${state.original?'04':state.revision}<span class="separator"> · </span>${state.original?'11 月 11 日':'今天 14:32'}发布</span>${button(`${icon('history')}查看历史`,'history','quiet')}</div></main>`}
 function elementLabel(target=state.target) {
+  if (websiteDemo) return ({button:'工作台 · 新建项目', title:'工作台 · 标题', search:'工作台 · 搜索项目', grid:'工作台 · 项目列表'})[target];
   const example=archiveExamples[target];if(example)return `${example.pageName} · ${example.tag}${example.selector}`;
   const reviewId=target==='button'?'team-sample-cta':'team-sample-title';
   const element=root.querySelector(`[data-review-id="${reviewId}"]`);
@@ -99,7 +122,7 @@ function requestCard(r) {
   return `<article class="thread-card ${own?'mine':''}" data-review-id="team-request-${r.id}" data-request="${r.id}">
     ${authorHeader(r.authorId===state.actor?state.name:r.author,{id:r.authorId,when:'10 分钟前',status:label})}
     <p class="body">${escape(r.text)}</p>
-    ${r.result?`<div class="result"><div class="row">${icon('check')}修改结果 · v05</div>${escape(r.result)}${r.acceptedBy?`<div class="small" style="margin-top:6px">由 ${escape(r.acceptedBy)}${r.acceptedBy!==r.author?' 代为':''}验收</div>`:''}</div>`:''}
+    ${r.result?`<div class="result"><div class="row">${icon('check')}修改结果 · v${websiteDemo?state.revision:'05'}</div>${websiteDemo?`<p>${escape(r.result)}</p>`:escape(r.result)}${r.acceptedBy?`<div class="small" style="margin-top:6px">由 ${escape(r.acceptedBy)}${r.acceptedBy!==r.author?' 代为':''}验收</div>`:''}</div>`:''}
     <div class="request-actions">
       ${state.role!=='guest'?button('回复',`reply:${r.id}`):''}
       ${canManage(r)&&r.status==='pending'?button(own?'编辑':'代为编辑',`edit:${r.id}`):''}
@@ -113,15 +136,15 @@ function requestCard(r) {
 function discussion() {
   const active=state.requests.filter(r=>r.status!=='resolved');
   const filters=[['all','进行中',active.length],['mine','我的',active.filter(mine).length],['review','待我验收',active.filter(r=>mine(r)&&r.status==='review').length],['archive','已归档',state.requests.filter(r=>r.status==='resolved').length]];
-  const allTargets=[...new Set(state.requests.map(r=>r.target))].filter(target=>currentRequests(target).length||(state.composing&&target===state.target));
+  const allTargets=[...new Set([...state.requests.map(r=>r.target), ...(websiteDemo&&state.composing?[state.target]:[])])].filter(target=>currentRequests(target).length||(state.composing&&target===state.target));
   const pages=Math.max(1,Math.ceil(allTargets.length/20));state.archivePage=Math.max(1,Math.min(pages,state.archivePage));
   const targets=state.archive?allTargets.slice((state.archivePage-1)*20,state.archivePage*20):allTargets;
   const groups=targets.map(target=>{
     const visible=currentRequests(target), currentGroup=state.requests.filter(r=>r.target===target), selected=target===state.target;
-    const suffix=target==='button'?'':'-'+target;const example=archiveExamples[target];const number=example?.number||(target==='button'?'03':'02');const contextName=example?`${example.stateName} · ${example.device==='desktop'?'桌面':'手机'}`:`默认 · ${state.device==='desktop'?'桌面':'手机'}`;
+    const suffix=target==='button'?'':'-'+target;const example=archiveExamples[target];const number=websiteDemo?String(allTargets.indexOf(target)+1).padStart(2,'0'):example?.number||(target==='button'?'03':'02');const contextName=example?`${example.stateName} · ${example.device==='desktop'?'桌面':'手机'}`:`默认 · ${state.device==='desktop'?'桌面':'手机'}`;
     return `<section class="expanded-discussion ${selected?'selected':''}" data-discussion-target="${target}" aria-label="元素讨论 ${number}">
       <div class="discussion-context" data-review-id="team-discussion-context${suffix}"><span class="number" title="元素讨论编号，与画布标记对应">${number}</span><div class="grow"><h3 title="${escape(elementLabel(target))}">${escape(elementLabel(target))}</h3><small>${contextName}</small></div></div>
-      <div class="discussion-tools" data-review-id="team-discussion-tools${suffix}">${button(`${icon('pin')}定位元素`,`locate:${target}`)}${currentGroup.some(r=>r.result)?button(`${icon('history')}查看原版本`,`original:${target}`):''}</div>
+      <div class="discussion-tools" data-review-id="team-discussion-tools${suffix}">${button(`${icon('pin')}定位元素`,`locate:${target}`)}${!websiteDemo&&currentGroup.some(r=>r.result)?button(`${icon('history')}查看原版本`,`original:${target}`):''}</div>
       ${visible.map(requestCard).join('')}
       ${!state.archive&&state.tab==='all'&&target==='button'?replyEntry({id:'owner-note',authorId:'linzhi',author:'林知',when:'8 分钟前',text:'收到，我们会一起处理。修改后各自确认就好。'}):''}
       ${state.replies.filter(reply=>!reply.requestId&&reply.target===target).map(replyEntry).join('')}
@@ -135,9 +158,18 @@ function discussion() {
   </aside>`;
 }
 
-const demoShareLink = () => `https://ruyi.dev.test:34000/?session=${state.rotated?'f62c0861-455f-4d71-a1a1-59e01e3e7c72':'13c06570-cb28-4e17-8da0-52bb6758aa9c'}&hosted=1`;
+function websiteDemoLink() {
+  const url = new URL(location.href);
+  url.searchParams.set('state', 'guest');
+  return url.href;
+}
+const demoShareLink = () => websiteDemo ? websiteDemoLink() : `https://ruyi.dev.test:34000/?session=${state.rotated?'f62c0861-455f-4d71-a1a1-59e01e3e7c72':'13c06570-cb28-4e17-8da0-52bb6758aa9c'}&hosted=1`;
 const repairInstruction = '请检查如意设计 MCP 连接，修复连接异常，并恢复当前项目的同一评审会话。补齐在线评论，保留现有分享链接，不要自动修改设计。';
 function shareDialog() {
+  if (websiteDemo) return {
+    title: '分享评审', description: '每位访客打开链接都会进入自己的演示会话。',
+    body: `<label for="shared-link">评审链接</label><div class="share-link"><input id="shared-link" value="${escape(websiteDemoLink())}" readonly>${button('复制链接','copy','primary')}</div>`,
+  };
   const owner=state.role==='owner',showMembers=state.modal!=='share';
   return {title:owner?'分享评审':'参与评审的人',description:'邀请大家一起体验设计，让每个想法都有回应。',
     tabs:owner?`<div class="modal-tabs">${button('共享链接','share','',`role="tab" aria-selected="${!showMembers}"`)}${button('参与者','members','',`role="tab" aria-selected="${showMembers}"`)}</div>`:'',
@@ -162,9 +194,14 @@ function memberDialog() {
   return {title:name,description:`${role}${id===state.actor?' · 这是你的当前浏览器身份':''}`,body:`<div class="member-profile">${avatar(name,cls)}<div><strong>${escape(name)}</strong><p>${role}</p></div></div>${id===state.actor&&state.role==='member'?`${button('修改我的名字','rename-me','secondary full')}<p class="help">改名保留当前身份与评论权限；重名不共享权限。</p>`:''}${state.role==='owner'&&id!=='linzhi'?`${button('移除此浏览器身份',`remove:${id}`,'secondary full danger')}<p class="help">历史署名保留。持有邀请链接的人仍可能换浏览器重新加入。</p>`:''}`};
 }
 function modalBody(){
+ if (state.modal === 'demo-project') return {
+   title: '让好想法开始生长', description: '给项目起个名字，再邀请伙伴一起向前。',
+   body: `<form id="demo-project-form" data-review-id="demo-project-dialog"><label for="demo-project-name">项目名称</label><input id="demo-project-name" required maxlength="80"><div class="row dialog-actions">${button('取消','dismiss','secondary')}<button class="primary" type="submit">创建项目</button></div></form>`,
+ };
+ if (websiteDemo && state.modal === 'history') return { title: '版本历史', description: '示例包含当前发布版本。', body: '<p>v01 · 发布 Northstar 示例</p>' };
  if(state.modal==='create-share')return createShareDialog();
  if(state.modal==='member')return memberDialog();
- if(state.modal==='name'||state.modal==='identity')return {title:state.modal==='name'?'取个名字，一起评审':'你的评审身份',description:'无需注册，名字会显示在你的评论和需求旁。',body:`<form id="name-form"><label for="reviewer-name">你的名字</label><input type="text" id="reviewer-name" maxlength="24" value="${state.modal==='identity'?escape(state.name):''}" placeholder="例如：小满" required autocomplete="nickname"><p class="help">身份保存在当前浏览器。名字可以修改，重名不会共享权限。换浏览器后将作为新的参与者。</p><button class="primary full" type="submit">${state.modal==='identity'?'保存名字':'加入评审'} ${icon('arrow')}</button><p class="bottom-note">所有人都能查看，你只需验收自己提出的需求。</p></form>`};
+ if(state.modal==='name'||state.modal==='identity')return {title:state.modal==='name'?'取个名字，一起评审':'你的评审身份',description:'无需注册，名字会显示在你的评论和需求旁。',body:`<form id="name-form"><label for="reviewer-name">你的名字</label><input type="text" id="reviewer-name" maxlength="24" value="${state.modal==='identity'?escape(state.name):''}" placeholder="例如：小满" required autocomplete="nickname"><p class="help">${websiteDemo?'名字和评审操作只在当前页面保留，刷新后重置。':'身份保存在当前浏览器。名字可以修改，重名不会共享权限。换浏览器后将作为新的参与者。'}</p><button class="primary full" type="submit">${state.modal==='identity'?'保存名字':'加入评审'} ${icon('arrow')}</button><p class="bottom-note">所有人都能查看，你只需验收自己提出的需求。</p></form>`};
  if(['share','members','participants'].includes(state.modal))return shareDialog();
  if(state.modal==='history')return {title:'版本历史',description:'保留最近的设计，回到原版本查看上下文。',body:`${[['05','今天 14:32','调整按钮文案与留白','当前版'],['04','昨天 17:08','完善首页与移动端布局','查看'],['03','11 月 09 日','第一轮团队评审','已过期']].map(([version,time,label,status])=>button(`<div class="grow"><strong>v${version} <span class="muted" style="font-size:10px;font-weight:400">${time}</span></strong><small>${label}</small></div><span class="pill ${version==='05'?'green':''}">${status}</span>`,version==='05'?'latest':version==='03'?'expired':'view-original',`history-item ${version==='03'?'expired':''}`)).join('')}<p class="help">当前版及最近 9 个历史版本在线保留。归档评论随验收版本过期清理，进行中的需求保留。</p>`};
  if(state.modal==='expired')return {title:'这个历史版本已过期',description:'v03 的设计资源已清理，关联该验收版本的归档评论随之清理；进行中的需求仍保留。',body:`<div class="warning-box">原版本暂不可查看。你可以继续阅读尚未归档的讨论，或返回当前版本体验最新设计。</div>${button('返回当前版本','latest','primary full')}`};
@@ -174,7 +211,7 @@ function modalBody(){
  if(state.modal==='request'||state.modal==='edit')return {title:'编辑评论',description:'围绕同一元素补充你的要求，修改后由你验收。',body:`<form id="request-form"><label for="request-text">你希望如何改进？</label><textarea id="request-text" required maxlength="2000" placeholder="清楚描述你期待的结果…">${state.modal==='edit'?escape(state.requests.find(r=>r.id===state.pendingId)?.text||''):''}</textarea><p class="help">${state.modal==='edit'&&state.role==='owner'?'这是发起人代操作，将保留原作者与实际修改人。':'需求会署上你的名字，不会覆盖他人的需求。'}</p><button type="submit" class="primary full">${state.modal==='edit'?'保存修改':'保存需求'}</button></form>`};
  return {title:'设计系统',description:'页面与组件使用同一套玉绿、暖白和方印品牌。',body:`<div class="share-rule"><h3>颜色与基础控件</h3><p>玉绿用于主操作与选中，暖白衬托画布，状态同时使用明确文案。</p></div>${button('回到评审','dismiss','primary full')}`};
 }
-function renderModal(){root.querySelector('dialog')?.remove();if(state.modal==='sync-info'&&state.role!=='owner')state.modal='';if(!state.modal)return;const data=modalBody();const dialog=document.createElement('dialog');dialog.className='modal';dialog.setAttribute('aria-labelledby','modal-title');dialog.innerHTML=`<div class="modal-top"><div class="grow"><h2 id="modal-title">${data.title}</h2><p>${data.description}</p></div>${button(icon('close'),'dismiss','icon-button','aria-label="关闭弹窗"')}</div>${data.tabs||''}<div class="modal-body">${data.body}</div>`;app.append(dialog);dialog.addEventListener('cancel',event=>{if(state.creating)event.preventDefault();else state.modal=''});if(inlineDialogs)dialog.show();else dialog.showModal()}
+function renderModal(){root.querySelector('dialog')?.remove();if(state.modal==='sync-info'&&state.role!=='owner')state.modal='';if(!state.modal)return;const data=modalBody();const dialog=document.createElement('dialog');dialog.className='modal';dialog.setAttribute('aria-labelledby','modal-title');dialog.innerHTML=`<div class="modal-top"><div class="grow"><h2 id="modal-title">${data.title}</h2><p>${data.description}</p></div>${button(icon('close'),'dismiss','icon-button','aria-label="关闭弹窗"')}</div>${data.tabs||''}<div class="modal-body">${data.body}</div>`;app.append(dialog);dialog.addEventListener('cancel',event=>{if(state.creating)event.preventDefault();else {state.modal='';state.demoPendingComment=false}});if(inlineDialogs)dialog.show();else dialog.showModal()}
 function renderArchivePin(){
   if(initial!=='archive-pagination')return;
   root.querySelectorAll('.artboard .pin').forEach(pin=>pin.remove());
@@ -210,7 +247,7 @@ app.addEventListener('click',event=>{
   if(kind==='remove'){if(state.role==='owner'&&id!=='linzhi'){state.removedMembers.push(id);state.modal='';render();toast('该浏览器身份已撤销，历史署名保留。')}return}
   if(kind==='reply'){closeInline();state.target=state.requests.find(r=>r.id===id)?.target||state.target;activateEditor(id);return}
   if(kind==='new'){closeInline();state.target=id;state.tab='all';state.archive=false;activateEditor();return}
-  if(kind==='locate'){state.target=id;state.original=false;const example=archiveExamples[id];if(example){state.page=example.page;state.device=example.device;state.sampleState=example.sampleState}else state.sampleState='default';render();root.querySelector(example?.selector||(id==='button'?'[data-review-id="team-sample-cta"]':'[data-review-id="team-sample-title"]'))?.scrollIntoView({block:'center'});return}
+  if(kind==='locate'){state.target=id;state.original=false;const example=archiveExamples[id];if(example){state.page=example.page;state.device=example.device;state.sampleState=example.sampleState}else {state.sampleState='default';if(websiteDemo)state.page='home'}render();root.querySelector(example?.selector||({button:'[data-review-id="team-sample-cta"]',search:'[data-review-id="demo-project-search"]',grid:'[data-review-id="demo-project-grid"]'})[id]||'[data-review-id="team-sample-title"]')?.scrollIntoView({block:'center'});return}
   if(kind==='original'){state.target=id;state.original=true;render();return}
   if(kind==='edit'){state.pendingId=id;modal('edit');return}
   if(kind==='accept'){const r=state.requests.find(r=>r.id===id);if(state.role==='owner'&&r.authorId!==state.actor){state.pendingId=id;modal('override')}else accept(id);return}
@@ -218,16 +255,26 @@ app.addEventListener('click',event=>{
   switch(action){
     case 'name':modal('name');break;
     case 'rename-me':modal('identity');break;
-    case 'participants':modal(state.role==='owner'?'members':'participants');break;
+    case 'participants':modal(websiteDemo?'share':state.role==='owner'?'members':'participants');break;
     case 'share':case 'members':if(state.role==='owner')modal(action);break;
     case 'create-share':if(state.role==='owner')modal('create-share');break;
     case 'start-share':beginShare();break;
     case 'history':case 'expired':case 'tokens':case 'components':modal(action);break;
     case 'end':case 'sync-info':if(state.role==='owner')modal(action);break;
-    case 'dismiss':if(!state.creating){state.modal='';renderModal()}break;
+    case 'dismiss':if(!state.creating){state.modal='';state.demoPendingComment=false;renderModal()}break;
     case 'confirm-override':accept(state.pendingId);break;
     case 'toggle-preview':togglePreview();break;
-    case 'select-button':case 'select-title':if(state.preview){toast('正在体验原型。');break}closeInline();state.target=action==='select-title'?'title':'button';state.tab='all';state.archive=false;activateEditor();break;
+    case 'select-search':case 'select-button':case 'select-title':
+      if (websiteDemo) {
+        if (state.preview) { if (action === 'select-button') modal('demo-project'); break; }
+        closeInline();
+        state.target = action === 'select-title' ? 'title' : action === 'select-search' ? 'search' : 'button';
+        state.tab = 'all'; state.archive = false; state.sheet = true;
+        if (state.requests.some(request => request.target === state.target && request.status !== 'resolved')) { render(); break; }
+        if (state.role === 'guest') { state.demoPendingComment = true; modal('name'); break; }
+        activateEditor(); break;
+      }
+      if(state.preview){toast('正在体验原型。');break}closeInline();state.target=action==='select-title'?'title':'button';state.tab='all';state.archive=false;activateEditor();break;
     case 'locate-selected':state.original=false;state.sampleState='default';render();root.querySelector(state.target==='button'?'[data-review-id="team-sample-cta"]':'[data-review-id="team-sample-title"]')?.scrollIntoView({block:'center',behavior:'smooth'});toast('已在当前设计中定位。');break;
     case 'original-group':state.original=true;render();break;
     case 'other-discussion':closeInline();state.target=state.target==='button'?'title':'button';render();break;
@@ -245,7 +292,13 @@ app.addEventListener('click',event=>{
     case 'confirm-end':if(state.discarded&&state.role==='owner'){state.ended=true;state.modal='';render()}break;
   }
 });
-app.addEventListener('input',event=>{if(event.target.id==='team-reply')state.draft=event.target.value});
+app.addEventListener('input',event=>{
+  if(event.target.id==='team-reply')state.draft=event.target.value;
+  if(websiteDemo && event.target.id==='northstar-search') {
+    const query = event.target.value.trim().toLowerCase();
+    app.querySelectorAll('.northstar-card').forEach(card => {card.hidden=!card.querySelector('h3').textContent.toLowerCase().includes(query)});
+  }
+});
 app.addEventListener('change',event=>{
   if(event.target.id==='device')chooseDevice(event.target.value);
   if(event.target.id==='scene')chooseState(event.target.value);
@@ -261,9 +314,15 @@ app.addEventListener('submit',event=>{
     else state.requests.push({id:newMessageId(),authorId:state.actor,author:state.name,text,status:'pending',target:state.target,result:''});
     delete state.drafts[editorKey()];state.reply='';state.composing=false;state.draft='';state.replyIntent='discussion';render();toast(changed?'回复已保存，对应需求已回到待处理。':'评论已保存。');
   }
+  if(websiteDemo && event.target.id==='demo-project-form'){
+    const name = root.getElementById('demo-project-name').value.trim();
+    if(!name)return;
+    state.demoProjects.unshift({name, detail:'新项目', progress:0});
+    state.sampleState='default';state.modal='';render();toast('项目已创建。');
+  }
   if(event.target.id==='name-form'){
     const name=root.getElementById('reviewer-name').value.trim();if(!name)return;state.name=name;
-    if(state.role==='guest'){state.role='member';state.actor='new-participant'}state.modal='';render();toast('名字已保存，你可以继续参与评审。');
+    if(state.role==='guest'){state.role='member';state.actor='new-participant'}state.modal='';if(websiteDemo&&state.demoPendingComment){state.demoPendingComment=false;activateEditor();}else render();toast('名字已保存，你可以继续参与评审。');
   }
   if(event.target.id==='request-form'){
     const text=root.getElementById('request-text').value.trim();if(!text)return;const r=state.requests.find(r=>r.id===state.pendingId);
